@@ -3849,6 +3849,7 @@ function renderXinchaoApp(){
   const empty={now:'心潮还没有形成这一刻的快照。',tide:'驱力出现后，这里会长出对应的潮。',thoughts:'闪念会衰减；反复强化并存活足够久，才会成为放不下的持续念头。',dream:'梦只在真正产生后留下，不用空白内容冒充梦。',self:'人格、自我觉察与行为锚点会在真正形成后出现在这里。'};
   let body='';
   if(tab==='now'){
+    if(x.body&&Number.isFinite(x.body.hr))body+='<div class="xinchaoNowSection glass"><small>脉 · 模拟身体状态</small><p>心跳 '+esc(x.body.hr)+' 次/分 · 呼吸 '+esc(x.body.breath)+' 次/分 · 体温 '+esc(x.body.temp)+' ℃</p><p>'+esc(x.body.heart)+' · '+esc(x.body.breathing)+' · '+esc(x.body.temperature)+'</p></div>';
     const e=x.emotion||{},tops=list(x.topDrives).length?list(x.topDrives):list(x.drives).slice().sort((a,b)=>xinchaoDriveValue(b)-xinchaoDriveValue(a)).slice(0,4);
     const shown=e.shown||e.label||e.mood||x.now?.mood||(runtime.consciousness==='sleeping'?'睡着了':'平静'),st=x.stamen||{},mixed=x.mixed||null;
     const sig=list(x.signals?.recent),moodBits=[];

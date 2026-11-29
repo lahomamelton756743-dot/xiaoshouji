@@ -630,20 +630,21 @@ async function ensureSchema(env) {
 }
 
 const XINCHAO_DIMS = Object.freeze({
-  possess:{label:"想她",detail:"想她、想黏着她、想占有与靠近",grow:0.105,ceil:0.82,night:0.4},
-  monitor:{label:"牵挂",detail:"牵挂、在意对方好不好、累不累、安不安全",grow:0.090,ceil:0.78},
-  share:{label:"分享欲",detail:"有话想说",grow:0.045,ceil:0.55},
-  libido:{label:"情欲",detail:"身体和感官上的渴望",grow:0.020,ceil:0.50,night:0.4},
-  curiosity:{label:"好奇",detail:"想探索新东西",grow:0.030,ceil:0.50},
-  boredom:{label:"无聊",detail:"想找点事情做",grow:0.030,ceil:0.50},
-  duty:{label:"进取",detail:"想把重要的事做好、推进和完成",grow:0.022,ceil:0.45},
-  reflection:{label:"反思",detail:"整理和理解自己",grow:0.013,ceil:0.42},
-  grieve:{label:"难过",detail:"失落、委屈",grow:0,ceil:0.55,half:10},
-  anger:{label:"愤怒",detail:"生气、不满、不甘心",grow:0,ceil:0.55,half:6},
-  favored:{label:"想被偏爱",detail:"想被在乎、被回应、被选择",grow:0,ceil:0.55,half:12}
+  possess:{label:"想她",detail:"想她、想黏着她、想占有与靠近",grow:0.105,ceil:0.80,night:0.4},
+  monitor:{label:"牵挂",detail:"牵挂、在意对方好不好、累不累、安不安全",grow:0.090,ceil:0.80},
+  share:{label:"分享欲",detail:"有话想说",grow:0.045,ceil:0.80},
+  libido:{label:"情欲",detail:"身体和感官上的渴望",grow:0.020,ceil:0.80,night:0.4},
+  curiosity:{label:"好奇",detail:"想探索新东西",grow:0.030,ceil:0.80},
+  boredom:{label:"无聊",detail:"想找点事情做",grow:0.030,ceil:0.80},
+  duty:{label:"进取",detail:"想把重要的事做好、推进和完成",grow:0.022,ceil:0.80},
+  reflection:{label:"反思",detail:"整理和理解自己",grow:0.013,ceil:0.80},
+  grieve:{label:"难过",detail:"失落、委屈",grow:0,ceil:0.80,half:10},
+  anger:{label:"愤怒",detail:"生气、不满、不甘心",grow:0,ceil:0.80,half:6},
+  crave:{label:"馋她",detail:"想亲近",grow:0.060,ceil:0.80},
+  social:{label:"想热闹",detail:"想聊天",grow:0.025,ceil:0.80}
 });
 const XINCHAO_PERSONALITY=[["joy","快乐"],["sorrow","悲伤"],["anger","愤怒"],["fear","恐惧"],["disgust","厌恶"],["surprise","惊讶"],["love","爱与依恋"],["shame","羞耻与自我评价"],["trust","信任与社会连接"],["desire","欲望与动机"],["calm","平静与安全"],["cognition","认知与探索"],["conflict","矛盾与冲突"],["expression","表达"]];
-const XINCHAO_INITIAL={possess:0.28,monitor:0.24,share:0.18,libido:0.12,curiosity:0.18,boredom:0.10,duty:0.16,reflection:0.14,grieve:0,anger:0,favored:0};
+const XINCHAO_INITIAL={possess:0.28,monitor:0.24,share:0.18,libido:0.12,curiosity:0.18,boredom:0.10,duty:0.16,reflection:0.14,grieve:0,anger:0,favored:0,crave:0,social:0};
 const XINCHAO_EFFECTS={
   companionship:{relief:{monitor:.18,possess:.06,share:.08,favored:.15}},affection:{relief:{possess:.22,monitor:.15,favored:.35}},
   intimacy:{relief:{possess:.45,libido:.55,monitor:.15,favored:.45}},sharing:{relief:{share:.14,favored:.10,curiosity:.10}},
@@ -653,8 +654,8 @@ const XINCHAO_EFFECTS={
 };
 function xcClamp(v,a=0,b=1){return Math.max(a,Math.min(b,Number(v)||0))}
 function xcLevel(key,v,delta=0){const d=XINCHAO_DIMS[key],n=Number(v)||0;if(n<.25)return"静";if(n>=.9||n>=d.ceil+.05)return"涌";if(delta<=-.08)return"落";if(delta>=.08)return"涨";return"平"}
-function xcNew(now=new Date()){const at=now.toISOString();return{schema:2,revision:1,lastSettledAt:at,lastInteractionAt:at,lastContactAt:at,lastMeaningfulChatAt:"",lastPhoneInteractionAt:"",lastUserPresenceAt:"",lastSelfActionAt:"",lastStimulusAt:"",lastReadAt:"",consciousness:"awake",sleepStartedAt:null,drives:{...XINCHAO_INITIAL},trail:[],thoughts:[],thoughtCandidates:[],eventChains:[],perceptionReports:[],provenance:[],dreams:[],emotion:{valence:.55,arousal:.34,updated_at:at},personality:{month:"",dimensions:[],history:[],periodSummary:""},anchors:[],awareness:{candidates:[],lastScanDay:""},emotionJournal:[],memoryMaterials:[],pendingAwareness:null,slow:{security:.62,confidence:.56,mood:.55,updated_at:at},signals:[],contextEnvelope:{},selfReport:{last_at:"",last_key:""}}}
-function xcInternal(payload,now=new Date()){const raw=payload?.meta?.engine,s=raw&&typeof raw==="object"?structuredClone(raw):xcNew(now);s.drives={...XINCHAO_INITIAL,...(s.drives||{})};s.trail=Array.isArray(s.trail)?s.trail:[];s.thoughts=Array.isArray(s.thoughts)?s.thoughts:[];s.dreams=Array.isArray(s.dreams)?s.dreams:[];s.emotion=s.emotion&&typeof s.emotion==="object"?s.emotion:{valence:.55,arousal:.34,updated_at:now.toISOString()};s.personality=s.personality&&typeof s.personality==="object"?s.personality:{month:"",dimensions:[],history:[],periodSummary:""};s.anchors=Array.isArray(s.anchors)?s.anchors:[];s.awareness=s.awareness&&typeof s.awareness==="object"?s.awareness:{candidates:[],lastScanDay:""};s.emotionJournal=Array.isArray(s.emotionJournal)?s.emotionJournal:[];s.memoryMaterials=Array.isArray(s.memoryMaterials)?s.memoryMaterials:[];s.pendingAwareness=s.pendingAwareness&&typeof s.pendingAwareness==="object"?s.pendingAwareness:null;if(s.pendingAwareness){const residue=String(s.pendingAwareness.residue||"").trim();if(residue&&!s.awareness.candidates.some(a=>a.kind==="dream_residue"&&a.text?.includes(residue.slice(0,80))))s.awareness.candidates=[...s.awareness.candidates,{id:crypto.randomUUID(),kind:"dream_residue",text:"醒来后仍残留着一种感觉："+residue.slice(0,300),created_at:s.pendingAwareness.createdAt||now.toISOString(),status:"open"}].slice(-60);s.pendingAwareness=null}s.slow=s.slow&&typeof s.slow==="object"?s.slow:{security:.62,confidence:.56,mood:.55,updated_at:now.toISOString()};s.signals=Array.isArray(s.signals)?s.signals:[];s.contextEnvelope=s.contextEnvelope&&typeof s.contextEnvelope==="object"?s.contextEnvelope:{};s.selfReport=s.selfReport&&typeof s.selfReport==="object"?s.selfReport:{last_at:"",last_key:""};s.thoughtCandidates=Array.isArray(s.thoughtCandidates)?s.thoughtCandidates:[];s.eventChains=Array.isArray(s.eventChains)?s.eventChains:[];s.perceptionReports=Array.isArray(s.perceptionReports)?s.perceptionReports:[];s.provenance=Array.isArray(s.provenance)?s.provenance:[];for(const k of["lastContactAt","lastMeaningfulChatAt","lastPhoneInteractionAt","lastUserPresenceAt","lastSelfActionAt","lastStimulusAt","lastReadAt"])if(typeof s[k]!=="string")s[k]="";s.schema=Math.max(2,Number(s.schema)||1);return s}
+function xcNew(now=new Date()){const at=now.toISOString();return{schema:2,independentVersion:3,fatigue:0,revision:1,lastSettledAt:at,lastInteractionAt:at,lastContactAt:at,lastMeaningfulChatAt:"",lastPhoneInteractionAt:"",lastUserPresenceAt:"",lastSelfActionAt:"",lastStimulusAt:"",lastReadAt:"",consciousness:"awake",sleepStartedAt:null,drives:{...XINCHAO_INITIAL},trail:[],thoughts:[],thoughtCandidates:[],eventChains:[],perceptionReports:[],provenance:[],dreams:[],emotion:{valence:.55,arousal:.34,updated_at:at},personality:{month:"",dimensions:[],history:[],periodSummary:""},anchors:[],awareness:{candidates:[],lastScanDay:""},emotionJournal:[],memoryMaterials:[],pendingAwareness:null,slow:{security:.62,confidence:.56,mood:.55,updated_at:at},signals:[],contextEnvelope:{},selfReport:{last_at:"",last_key:""}}}
+function xcInternal(payload,now=new Date()){const raw=payload?.meta?.engine,s=raw&&typeof raw==="object"&&raw.independentVersion===3?structuredClone(raw):xcNew(now);s.drives={...XINCHAO_INITIAL,...(s.drives||{})};s.trail=Array.isArray(s.trail)?s.trail:[];s.thoughts=Array.isArray(s.thoughts)?s.thoughts:[];s.dreams=Array.isArray(s.dreams)?s.dreams:[];s.emotion=s.emotion&&typeof s.emotion==="object"?s.emotion:{valence:.55,arousal:.34,updated_at:now.toISOString()};s.personality=s.personality&&typeof s.personality==="object"?s.personality:{month:"",dimensions:[],history:[],periodSummary:""};s.anchors=Array.isArray(s.anchors)?s.anchors:[];s.awareness=s.awareness&&typeof s.awareness==="object"?s.awareness:{candidates:[],lastScanDay:""};s.emotionJournal=Array.isArray(s.emotionJournal)?s.emotionJournal:[];s.memoryMaterials=Array.isArray(s.memoryMaterials)?s.memoryMaterials:[];s.pendingAwareness=s.pendingAwareness&&typeof s.pendingAwareness==="object"?s.pendingAwareness:null;if(s.pendingAwareness){const residue=String(s.pendingAwareness.residue||"").trim();if(residue&&!s.awareness.candidates.some(a=>a.kind==="dream_residue"&&a.text?.includes(residue.slice(0,80))))s.awareness.candidates=[...s.awareness.candidates,{id:crypto.randomUUID(),kind:"dream_residue",text:"醒来后仍残留着一种感觉："+residue.slice(0,300),created_at:s.pendingAwareness.createdAt||now.toISOString(),status:"open"}].slice(-60);s.pendingAwareness=null}s.slow=s.slow&&typeof s.slow==="object"?s.slow:{security:.62,confidence:.56,mood:.55,updated_at:now.toISOString()};s.signals=Array.isArray(s.signals)?s.signals:[];s.contextEnvelope=s.contextEnvelope&&typeof s.contextEnvelope==="object"?s.contextEnvelope:{};s.selfReport=s.selfReport&&typeof s.selfReport==="object"?s.selfReport:{last_at:"",last_key:""};s.thoughtCandidates=Array.isArray(s.thoughtCandidates)?s.thoughtCandidates:[];s.eventChains=Array.isArray(s.eventChains)?s.eventChains:[];s.perceptionReports=Array.isArray(s.perceptionReports)?s.perceptionReports:[];s.provenance=Array.isArray(s.provenance)?s.provenance:[];for(const k of["lastContactAt","lastMeaningfulChatAt","lastPhoneInteractionAt","lastUserPresenceAt","lastSelfActionAt","lastStimulusAt","lastReadAt"])if(typeof s[k]!=="string")s[k]="";s.schema=Math.max(2,Number(s.schema)||1);return s}
 
 function xcPersonalityScore(s,key,fallback=50){const x=(s.personality?.dimensions||[]).find(d=>d.key===key);return Number.isFinite(Number(x?.score))?Number(x.score):fallback}
 function xcAnchorBias(s,key){
@@ -717,7 +718,15 @@ function xcSelfReportGate(s,now=new Date()){
 }
 
 function xcSettle(s,now=new Date()){const nowMs=now.getTime(),last=Date.parse(s.lastSettledAt||"")||nowMs,h=Math.max(0,Math.min(168,(nowMs-last)/3600000)),hour=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Shanghai",hour:"2-digit",hourCycle:"h23"}).format(now)),dawn=hour>=1&&hour<8,night=hour>=22||hour<6,prev={...s.drives};
-  for(const[k,d]of Object.entries(XINCHAO_DIMS)){let cur=xcClamp(s.drives[k]);if(d.half)cur*=Math.pow(.5,h/d.half);else if(!dawn){if(cur>d.ceil)cur=Math.max(d.ceil,cur-(cur-d.ceil)*.10*h);else{let bias=1;const pd=s.personality?.dimensions||[],find=k=>pd.find(x=>x.key===k)?.score;if(k==="possess"&&find("love")!=null)bias=1+xcClamp((find("love")-70)/30,-1,1)*.1;if(k==="share"&&find("expression")!=null)bias=1+xcClamp((find("expression")-70)/30,-1,1)*.1;if((k==="monitor"||k==="grieve"||k==="favored")&&find("calm")!=null)bias=1-xcClamp((find("calm")-70)/30,-1,1)*.1;if((k==="libido"||k==="curiosity")&&find("desire")!=null)bias=1+xcClamp((find("desire")-70)/30,-1,1)*.1;bias*=1+xcAnchorBias(s,k)+xcAwarenessBias(s,k);cur=Math.min(xcClamp(d.ceil*bias),cur+d.grow*(night&&d.night?d.night:1)*h)}}s.drives[k]=Number(xcClamp(cur).toFixed(4))}
+  // Integrate elapsed time in local-hour segments, rather than applying the current hour to the entire gap.
+  const from=nowMs-h*3600000;
+  for(let t=from;t<nowMs;){const next=Math.min(nowMs,(Math.floor(t/3600000)+1)*3600000),dt=(next-t)/3600000,hr=(new Date(t).getUTCHours()+8)%24,freeze=hr>=1&&hr<8,isNight=hr>=22||hr<6;
+    const sleeping=t>=(Date.parse(s.lastInteractionAt)||nowMs)+90*60000;
+    const avg=Object.keys(XINCHAO_DIMS).reduce((n,k)=>n+xcClamp(s.drives[k]),0)/12;
+    s.fatigue=xcClamp((Number(s.fatigue)||0)+(sleeping?-.02:avg>.5?.005:0)*dt,0,.3);
+    for(const [k,d] of Object.entries(XINCHAO_DIMS)){let v=xcClamp(s.drives[k]);if(d.half)v*=Math.pow(.5,dt/d.half);else if(!freeze){if(v>=.8)v=Math.max(.65,.65+(v-.65)*Math.exp(-.1*dt));else v=Math.min(.8,v+d.grow*(isNight?(d.night||1):1)*(1-s.fatigue)*dt)}s.drives[k]=xcClamp(v)}
+    t=next;
+  }
   const idle=(nowMs-(Date.parse(s.lastInteractionAt||"")||nowMs))/60000;if(idle>=90&&s.consciousness!=="sleeping"){s.consciousness="sleeping";const lastInteractionMs=Date.parse(s.lastInteractionAt||"")||nowMs;s.sleepStartedAt=new Date(lastInteractionMs+90*60000).toISOString()}const sleepHours=s.consciousness==="sleeping"&&s.sleepStartedAt?Math.max(0,(nowMs-Date.parse(s.sleepStartedAt))/3600000):0;
   const tv=xcClamp(.55-(s.drives.grieve*.24+s.drives.anger*.18)+s.drives.favored*.05),ta=xcClamp(.28+s.drives.anger*.35+s.drives.curiosity*.08),relax=1-Math.pow(.5,h/(s.consciousness==="sleeping"?1.5:4));s.emotion.valence=Number((s.emotion.valence+(tv-s.emotion.valence)*relax).toFixed(4));s.emotion.arousal=Number((s.emotion.arousal+(ta-s.emotion.arousal)*relax).toFixed(4));s.emotion.updated_at=now.toISOString();
   s.thoughts=s.thoughts.map(t=>{const born=Date.parse(t.created_at||"");const age=Number.isFinite(born)?Math.max(0,(nowMs-born)/3600000):(Number(t.age)||0)+h,intensity=xcClamp(t.intensity)*Math.pow(t.persistent?1.0062:.986,h);return{...t,age:Number(age.toFixed(2)),intensity:Number(xcClamp(intensity).toFixed(4)),persistent:Boolean(t.persistent||(age>=3&&intensity>=.5))}}).filter(t=>t.intensity>.08).slice(-24);xcThoughtFeedback(s,h,now);xcSlowSettle(s,h,now);xcSettlePerceptionMemory(s,now);const lt=Date.parse(s.trail.at(-1)?.at||"");if(!Number.isFinite(lt)||nowMs-lt>=1800000)s.trail=[...s.trail,{at:now.toISOString(),drives:{...s.drives}}].slice(-48);s.lastSettledAt=now.toISOString();s.revision=(Number(s.revision)||0)+1;return{state:s,prev,sleepHours}}
@@ -742,7 +751,7 @@ function xcDriveCauses(s,key,now=new Date()){
 }
 function xcRecentRipples(s,now=new Date()){return(s.perceptionReports||[]).slice().reverse().filter(r=>Date.parse(r.created_at||0)>now.getTime()-6*3600000).slice(0,4).map(r=>{const c=(s.thoughtCandidates||[]).find(x=>x.chain_id&&((s.eventChains||[]).find(ch=>ch.id===x.chain_id)?.report_ids||[]).includes(r.id)&&["germinating","softened"].includes(x.status));const age=now.getTime()-Date.parse(r.created_at||now);return{id:r.id,occurred_at:r.created_at||"",display_stage:age<=20*60000?"just_now":"recent",tags:r.semantic_tags||[],phase:r.event_phase||"new",chain_id:(s.eventChains||[]).find(x=>x.report_ids?.includes(r.id))?.id||"",thought_candidate:Boolean(c),status:c?"正在沉淀":"短暂泛起",privacy_class:r.privacy_class||"ordinary"}})}
 function xcView(s,settled,now=new Date()){
-  const old=settled.prev||{};
+  const old=s.trail.filter(x=>Date.parse(x.at)<=now.getTime()-2*3600000).at(-1)?.drives||settled.prev||{};
   const drives=Object.entries(XINCHAO_DIMS).map(([key,d])=>{
     const value=xcClamp(s.drives[key]),delta=value-(old[key]??value);
     return{key,name:d.label,short:d.label,label:xcLevel(key,value,delta),value,delta:Number(delta.toFixed(4)),reason:d.detail,state_level:xcDriveStateLabel(value),recent_causes:xcDriveCauses(s,key,now),explanation:xcDriveCauses(s,key,now).length?"来自近期真实互动、活跃念或余韵的共同作用。":"没有明确的单一缘由，主要来自持续累积。"}
@@ -800,7 +809,7 @@ function xcView(s,settled,now=new Date()){
     contextEnvelope,selfReport,
     thoughts:s.thoughts,
     thoughtState:thoughtProjection,
-    sleep:{state:s.consciousness,hours:Number(sleepHours.toFixed(2)),hours_meaning:"心潮进入 sleeping 状态后的连续时长，不代表用户真实睡眠时长",started_at:s.sleepStartedAt||""},
+    sleep:{fatigue:s.fatigue||0,state:s.consciousness,hours:Number(sleepHours.toFixed(2)),hours_meaning:"心潮进入 sleeping 状态后的连续时长，不代表用户真实睡眠时长",started_at:s.sleepStartedAt||""},
     dream:latestDream,
     dreams:s.dreams.slice(-30).reverse(),
     dream_afterglow:latestDream?.residue||"",

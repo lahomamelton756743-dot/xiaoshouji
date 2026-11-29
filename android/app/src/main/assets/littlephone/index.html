@@ -4583,7 +4583,7 @@ $$('[data-presence]').forEach(b=>b.onclick=()=>{state.statusPresence=b.dataset.p
 if($('#connectionButton'))$('#connectionButton').onclick=()=>{if(hasNative())window.LittlePhoneNative.openConnectionSettings()};$('#offlineBanner').onclick=async()=>{if(!state.conn.connected){if(hasNative())window.LittlePhoneNative.openConnectionSettings();return}toast('正在重新测试连接…');await loadRemote();toast(state.remoteError?`还是没连上：${friendlyRemoteError(state.lastRemoteError)}`:'server 已重新连上')};
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)hide('#'+m.id)}));if($('#journalBack'))$('#journalBack').onclick=()=>go('home');
 document.addEventListener('visibilitychange',()=>{if(document.hidden){state.hiddenAt=Date.now()}else if(state.hiddenAt&&Date.now()-state.hiddenAt>=600000){selectPaper(true);renderTraceHub();state.hiddenAt=0}});setInterval(()=>{const now=Date.now(),changed=Number(localStorage.getItem('lp_v051_paper_changed')||0);if(state.papers.length&&now-changed>=600000){selectPaper(true);renderTraceHub()}},60000);
-function handleBack(){if(closeTopOverlay())return true;if(state.page==='settings-detail'){go('settings',false);return true}if(state.page!=='desktop'){go('desktop',false);return true}return false}
+function handleBack(){if(window.GuiqiChatApiBack?.())return true;if(closeTopOverlay())return true;if(state.page==='settings-detail'){go('settings',false);return true}if(state.page!=='desktop'){go('desktop',false);return true}return false}
 
 
 const DESKTOP_LAYOUT_KEY='lp_v081_desktop_layout_v3';

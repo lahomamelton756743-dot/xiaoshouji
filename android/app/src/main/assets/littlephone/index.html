@@ -3849,16 +3849,18 @@ function renderXinchaoApp(){
   const empty={now:'心潮还没有形成这一刻的快照。',tide:'驱力出现后，这里会长出对应的潮。',thoughts:'闪念会衰减；反复强化并存活足够久，才会成为放不下的持续念头。',dream:'梦只在真正产生后留下，不用空白内容冒充梦。',self:'人格、自我觉察与行为锚点会在真正形成后出现在这里。'};
   let body='';
   if(tab==='now'){
-    if(x.body&&Number.isFinite(x.body.hr))body+='<div class="xinchaoNowSection glass"><small>脉 · 模拟身体状态</small><p>心跳 '+esc(x.body.hr)+' 次/分 · 呼吸 '+esc(x.body.breath)+' 次/分 · 体温 '+esc(x.body.temp)+' ℃</p><p>'+esc(x.body.heart)+' · '+esc(x.body.breathing)+' · '+esc(x.body.temperature)+'</p></div>';
+
     const e=x.emotion||{},tops=list(x.topDrives).length?list(x.topDrives):list(x.drives).slice().sort((a,b)=>xinchaoDriveValue(b)-xinchaoDriveValue(a)).slice(0,4);
     const shown=e.shown||e.label||e.mood||x.now?.mood||(runtime.consciousness==='sleeping'?'睡着了':'平静'),st=x.stamen||{},mixed=x.mixed||null;
     const sig=list(x.signals?.recent),moodBits=[];
     if(e.valence!=null)moodBits.push('愉悦 '+pct(e.valence));if(e.arousal!=null)moodBits.push('唤醒 '+pct(e.arousal));
     body=xinchaoRippleHtml(x)+'<div class="xinchaoNowHero glass"><small>'+esc(dn)+' · 此刻</small><div class="xinchaoNowMood"><h3>'+esc(shown)+'</h3><span>'+esc(moodBits.join(' · ')||(runtime.consciousness==='sleeping'?'睡眠中的内在天气':'此刻的内在天气'))+'</span></div>'+(mixed?'<div class="xinchaoNowMixed">'+esc(mixed.name||mixed.id||'两股劲儿正在拧着')+'</div>':'')+'</div>';
+    if(x.body&&Number.isFinite(x.body.hr))body+='<div class="xinchaoNowSection glass"><small>脉 · 模拟身体状态</small><p>心跳 '+esc(x.body.hr)+' 次/分 · 呼吸 '+esc(x.body.breath)+' 次/分 · 体温 '+esc(x.body.temp)+' ℃</p><p>'+esc(x.body.heart)+' · '+esc(x.body.breathing)+' · '+esc(x.body.temperature)+'</p></div>';
     if(tops.length)body+='<div class="xinchaoNowSection glass"><small>最强的几股潮</small>'+tops.map(d=>'<div class="xinchaoNowDrive"><span>'+esc(d.short||d.label||d.name||d.key)+'</span><i><b style="width:'+pct(xinchaoDriveValue(d))+'%"></b></i><strong>'+pct(xinchaoDriveValue(d))+'</strong></div>').join('')+'</div>';
     if(st.security!=null||st.confidence!=null)body+='<div class="xinchaoNowAxes"><div class="glass"><small>安全感</small><b>'+pct(st.security)+'</b></div><div class="glass"><small>自信</small><b>'+pct(st.confidence)+'</b></div></div>';
     if(st.mood!=null)body+='<div class="xinchaoNowSection glass"><small>慢变底色 · 心境</small><p>'+Math.round(Number(st.mood)*100)+'</p></div>';
     if(sig.length)body+='<div class="xinchaoNowSection glass"><small>心潮自己记下的变化</small>'+sig.slice(0,5).map(a=>'<p>'+esc(a.text||a.subject||a.kind||'')+(a.at?' <span class="xinchaoMeta">'+esc(ago(a.at))+'</span>':'')+'</p>').join('')+'</div>';
+    if(x.contextEnvelope?.now_text)body+='<div class="xinchaoNowSection glass"><small>模型可读取的此刻上下文</small><p style="white-space:pre-wrap">'+esc(x.contextEnvelope.now_text)+'</p></div>';
     if(x.now?.summary||x.now?.text)body+='<div class="xinchaoNowSection glass"><small>此刻的一句话</small><p>'+esc(x.now.summary||x.now.text)+'</p></div>';
   }
   if(tab==='tide'){
@@ -3875,10 +3877,12 @@ function renderXinchaoApp(){
     if(items.length)body='<div class="xinchaoNowSection glass"><small>念头池 · '+(t.obsessionCount!=null?t.obsessionCount:items.filter(a=>a.kind==='obsession'||a.persistent).length)+' 个放不下 · '+(t.flashCount!=null?t.flashCount:items.filter(a=>a.kind!=='obsession'&&!a.persistent).length)+' 个闪念</small>'+items.map(a=>{const persistent=a.kind==='obsession'||a.persistent;return '<div class="xinchaoThoughtRow"><div><b>'+esc(a.text||a.content||a.label||a.key||'一阵念头')+'</b><span>'+(persistent?'持续念头':'闪念')+(a.age!=null?' · 已结算 '+esc(a.age)+' 次':'')+(a.feedbacks!=null?' · 回推 '+esc(a.feedbacks)+'/3':'')+'</span></div><strong>'+pct(a.intensity??a.value??0)+'</strong></div>'}).join('')+'</div>';
     else if(t.flashCount||t.obsessionCount)body='<div class="xinchaoNowSection glass"><small>念头池</small><p>现在有 '+Number(t.flashCount||0)+' 个闪念、'+Number(t.obsessionCount||0)+' 个持续念头。当前快照没有开放念头正文。</p></div>';
   }
+  if(tab==='thoughts'){const jar=x.drivePool,bridge=x.bridge;body+='<div class="xinchaoNowSection glass"><small>念头罐</small>'+ (jar?'<p>库存 '+esc(jar.total??0)+' 条</p>':'<p>服务端尚未开放念头罐接口，暂不可用。</p>')+'</div><div class="xinchaoNowSection glass"><small>动态桥</small>'+(bridge?'<p>'+esc(bridge.enabled?'已启用':'已关闭')+'</p>':'<p>服务端尚未开放动态桥接口，暂不可用。</p>')+'</div>';}
   if(tab==='dream'){
     const dreams=list(x.dreams),sleep=x.sleep||{},con=runtime.consciousness||sleep.state;
-    if(Number.isFinite(sleep.fatigue))body+='<div class="xinchaoNowSection glass"><small>模拟疲惫 · 独立心潮</small><p>'+Math.round(sleep.fatigue/0.3*100)+'%（相对疲惫上限）</p></div>';
+
     body='<div class="xinchaoCard glass"><small>'+esc(dn)+' 的睡眠</small><h3>'+esc(con==='sleeping'?'睡着了':con==='awake'?'醒着':sleep.state||'此刻没有睡眠状态')+'</h3>'+(sleep.hours!=null?'<span>已持续 '+Number(sleep.hours).toFixed(1)+' 小时</span>':'')+'</div>';
+    if(Number.isFinite((sleep.fatigue??raw.sleep?.fatigue)))body+='<div class="xinchaoNowSection glass"><small>模拟疲惫 · 独立心潮</small><p>'+Math.round((sleep.fatigue??raw.sleep?.fatigue)/0.3*100)+'%（相对疲惫上限）</p></div>';
     if(dreams.length)body+=dreams.slice(0,12).map(d=>'<div class="xinchaoCard glass"><small>梦'+(d.createdAt||d.created_at?' · '+esc(fmt(d.createdAt||d.created_at)):'')+(d.source?' · '+esc(d.source):'')+'</small><h3>'+esc(d.image||d.mood?.label||'留下的一场梦')+'</h3>'+(d.dream||d.summary||d.awareness?'<p>'+esc(d.dream||d.summary||d.awareness)+'</p>':'<p>这场梦已经留下记录，但正文没有在当前快照开放。</p>')+(d.residue?'<span>余韵：'+esc(d.residue)+'</span>':'')+(d.mood&&d.mood.valence!=null?'<span>醒来情绪：愉悦 '+pct(d.mood.valence)+' · 唤醒 '+pct(d.mood.arousal)+'</span>':'')+'</div>').join('');
   }
   if(tab==='self'){

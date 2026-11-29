@@ -69,6 +69,8 @@ public class LittlePhoneActivity extends Activity {
     private static final int BACKGROUND_PICK_REQUEST = 9044;
     private static final int MEMORY_EXPORT_REQUEST = 9045;
     private String pendingMemoryExport = null;
+    private static final int APP_ARCHIVE_REQUEST = 9046;
+    private String pendingAppArchive = null;
     private String avatarPickWho = "";
     private String backgroundPickPage = "";
 
@@ -189,6 +191,22 @@ public class LittlePhoneActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if(requestCode==APP_ARCHIVE_REQUEST){
+            final String payload=pendingAppArchive;pendingAppArchive=null;
+            if(resultCode==RESULT_OK && data!=null && data.getData()!=null && payload!=null){
+                final Uri destination=data.getData();
+                new Thread(()->{boolean ok=false;try(OutputStream output=getContentResolver().openOutputStream(destination,"w")){
+                    if(output==null)throw new java.io.IOException("no output");
+                    try(java.util.zip.ZipOutputStream zip=new java.util.zip.ZipOutputStream(output)){
+                        JSONObject obj=new JSONObject(payload);JSONObject records=obj.getJSONObject("data");
+                        zip.putNextEntry(new java.util.zip.ZipEntry("records.json"));zip.write(obj.toString(2).getBytes(StandardCharsets.UTF_8));zip.closeEntry();
+                        StringBuilder doc=new StringBuilder("归栖 "+obj.optString("app")+"\n导出时间："+obj.optString("exported_at")+"\n仅包含当前已加载记录，非完整云端备份。\n");
+                        java.util.Iterator<String> it=records.keys();while(it.hasNext()){String k=it.next();org.json.JSONArray arr=records.optJSONArray(k);if(arr==null)continue;doc.append("\n==== ").append(k).append(" ====\n");for(int n=0;n<arr.length();n++){Object item=arr.get(n);doc.append("\n---- ").append(n+1).append(" ----\n");if(item instanceof JSONObject){JSONObject row=(JSONObject)item;java.util.Iterator<String> fields=row.keys();while(fields.hasNext()){String f=fields.next();doc.append(f).append(": ").append(row.optString(f)).append("\n");}}else doc.append(item).append("\n");}}
+                        zip.putNextEntry(new java.util.zip.ZipEntry("阅读文档.txt"));zip.write(doc.toString().getBytes(StandardCharsets.UTF_8));zip.closeEntry();zip.finish();
+                    }ok=true;
+                }catch(Exception e){Log.e(HTTP_TAG,"App archive failed",e);}final boolean saved=ok;runOnUiThread(()->Toast.makeText(this,saved?"压缩包已保存":"导出失败，请重试",Toast.LENGTH_LONG).show());},"app-archive").start();
+            }return;
+        }
         if (requestCode == MEMORY_EXPORT_REQUEST) {
             final String payload = pendingMemoryExport;
             pendingMemoryExport = null;
@@ -469,6 +487,22 @@ public class LittlePhoneActivity extends Activity {
     }
 
     public final class NativeBridge {
+        @JavascriptInterface public boolean exportAppArchive(String payload) {
+            if(payload==null || payload.length()>20000000 || pendingAppArchive!=null) return false;
+            try {
+                JSONObject obj=new JSONObject(payload);
+                String app=obj.optString("app");
+                if(!"guiqi-app-archive".equals(obj.optString("format")) || !("日记".equals(app)||"纸条".equals(app)||"信箱".equals(app))) return false;
+                pendingAppArchive=payload;
+                runOnUiThread(()->{try{
+                    Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/zip");
+                    i.putExtra(Intent.EXTRA_TITLE,"归栖-"+app+"-"+new java.text.SimpleDateFormat("yyyyMMdd-HHmmss",Locale.US).format(new java.util.Date())+".zip");
+                    startActivityForResult(i,APP_ARCHIVE_REQUEST);
+                }catch(Exception e){pendingAppArchive=null;Toast.makeText(LittlePhoneActivity.this,"无法打开保存位置",Toast.LENGTH_SHORT).show();}});
+                return true;
+            }catch(Exception e){return false;}
+        }
+
         @JavascriptInterface public String getChatLocation() { return locationForChat(); }
         @JavascriptInterface
         public boolean exportMemorySnapshot(String json) {

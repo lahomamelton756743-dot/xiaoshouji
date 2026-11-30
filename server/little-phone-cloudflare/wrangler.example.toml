@@ -16,6 +16,15 @@ database_id = "把你现有 D1 database_id 填在这里"
 # Token 不写在这个文件里。部署前执行：
 # npx wrangler secret put LINJIAN_TOKEN
 
+# 可选：让归栖聊天直接调用 OpenAI-compatible 模型。密钥只放 Worker Secret，
+# 不写进 APK、网页、本文件或 D1。OpenAI、DeepSeek、OpenRouter 等兼容接口均可。
+# [vars]
+# LLM_MODEL = "gpt-5-mini"
+# LLM_BASE_URL = "https://api.openai.com/v1"
+# LLM_PROVIDER = "openai-compatible"
+# LLM_PERSONA = "可选的顾知归人格补充；长文本建议改用 Secret"
+# npx wrangler secret put LLM_API_KEY
+
 # 可选：小米健康主动刷新。Bridge URL 可以作为普通变量配置；Bridge Token 必须用 secret。
 # [vars]
 # XIAOMI_HEALTH_BRIDGE_URL = "https://your-health-bridge.example.com"

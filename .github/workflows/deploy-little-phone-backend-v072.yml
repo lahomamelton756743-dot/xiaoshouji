@@ -53,7 +53,13 @@ jobs:
 
       - name: 检查 Worker JS 语法
         working-directory: server/little-phone-cloudflare
-        run: node --check worker.js
+        run: |
+          node --check worker.js
+          node --check chat-service.mjs
+
+      - name: 运行聊天、记忆与核心服务测试
+        working-directory: server/little-phone-cloudflare
+        run: node --test chat-service.test.mjs memory-search.test.mjs
 
       - name: 运行婚姻册 D1 回归测试（必需通过）
         working-directory: server/little-phone-cloudflare

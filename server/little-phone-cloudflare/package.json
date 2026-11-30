@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test.mjs",
+    "test": "node --test chat-service.test.mjs memory-search.test.mjs",
     "check": "node --check worker.js",
     "deploy": "wrangler deploy"
   },

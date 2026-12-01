@@ -1,9 +1,11 @@
 import { listGifts, openGift, createGift, deleteGift, creatorListGifts, creatorReadGift, updateGift, giftVersions, restoreGiftVersion, restoreGift, addGiftDesignNote, listGiftDesignNotes } from "./gifts.mjs";
-import { searchLittlePhoneMemory } from "./memory-search.mjs";
+import { searchLittlePhoneMemory, buildLittlePhoneMemorySea } from "./memory-search.mjs";
+import { buildChatPrompt, chatApiConfig, requestChatCompletion } from "./chat-service.mjs";
 import { dreamAction } from "./dream-service.mjs";
+import { chatMcp } from "./chat-mcp.mjs";
 import { listMarriage, saveUserMarriage, saveDaddyMarriageVow, marriageDocuments } from "./marriage.mjs";
 // @ts-nocheck
-const VERSION = "0.8.5-24-marriage-archive";
+const VERSION = "0.8.5-25-guiqi-home-api";
 const IMPORTANT_DATE_NOTE_MAX = 8000;
 function noteLength(value) { return Array.from(String(value ?? "")).length; }
 function validateImportantDateNote(value) { const actual = noteLength(value); return actual > IMPORTANT_DATE_NOTE_MAX ? {ok:false,error:"important_date_note_too_long",actual_characters:actual,max_characters:IMPORTANT_DATE_NOTE_MAX,message:`重要日期正文有 ${actual} 个 Unicode 字符，最多允许 ${IMPORTANT_DATE_NOTE_MAX} 个；未保存，正文不会被截断。`} : null; }
@@ -71,6 +73,8 @@ async function handle(request, env) {
     if (path === "/api/littlephone/gifts") return listGifts(env);
     if (path.startsWith("/api/littlephone/gifts/") && path.endsWith("/open") && path.split("/").length === 6) return openGift(env, decodeURIComponent(path.split("/")[4]));
     if (path === "/api/littlephone/memory-search") return searchMemoryApi(env, url);
+    if (path === "/api/littlephone/memory-sea") return memorySeaApi(env, url);
+    if (path === "/api/littlephone/chat/config") return json({ok:true,...chatApiConfig(env)});
     if (path === "/api/littlephone/xinchao") return getXinchaoApi(env);
     if (path === "/api/littlephone/visit/latest") return getLatestVisitApi(env, url);
     if (path === "/api/littlephone/events") return listEventsApi(env, url);
@@ -103,6 +107,10 @@ async function handle(request, env) {
   }
 
   if (request.method === "POST") {
+    if (path === "/api/littlephone/chat/mcp") {
+      try { return json({ok:true,...await chatMcp(env,await readJson(request))}); }
+      catch (e) { return json({ok:false,error:"mcp_failed",message:String(e.message).startsWith('MCP HTTP')?e.message:'连接或调用失败，请检查服务授权、网络及 JSON 传输支持。'},400); }
+    }
     if (path === "/api/littlephone/visit") return queueVisitApi(env, await readJson(request));
     if (path === "/api/littlephone/xinchao") return putXinchaoApi(env, await readJson(request));
     if (path === "/api/littlephone/xinchao/event") return applyXinchaoEventApi(env, await readJson(request));
@@ -124,6 +132,7 @@ async function handle(request, env) {
     if (path === "/api/littlephone/diaries/update") return updateDiaryApi(env, await readJson(request));
     if (path === "/api/littlephone/diary-annotations") return addDiaryAnnotationApi(env, await readJson(request));
     if (path === "/api/littlephone/chat") return addChatMessageApi(env, await readJson(request));
+    if (path === "/api/littlephone/chat/generate") return generateChatReplyApi(env, await readJson(request));
     if (path === "/api/littlephone/chat/attachment") return addChatAttachmentApi(env, await readJson(request));
     if (path === "/api/littlephone/mcp-events/test") return emitLittlePhoneTestEventApi(env, await readJson(request));
     if (path === "/api/littlephone/chat/delete") return deleteRowApi(env, "lp_chat_messages", await readJson(request));
@@ -1310,6 +1319,46 @@ async function listChatMessagesApi(env,url){
   return json({ok:true,messages:await listChatMessages(env,asLimit(url,300,1000),afterCreatedAt,afterId)});
 }
 
+async function memoryCollections(env) {
+  const [diaries,memories,papers,mail,capsules,chat,dailybook,dates,annotations]=await Promise.all([
+    listDiaries(env,300),listMemories(env,300),listPapers(env,300),
+    listMail(env,300),listCapsules(env,300),listChatMessages(env,500),
+    listDailybook(env,300),listDates(env,300),listDiaryAnnotations(env,"",500)
+  ]);
+  return {diaries,memories,papers,mail,capsules,chat,dailybook,dates,annotations};
+}
+
+async function generateChatReplyApi(env,body={}) {
+  const content=clip(body.content||"",6000).trim();
+  if(!content)return json({ok:false,error:"content_required"},400);
+  if(!chatApiConfig(env).enabled)return json({ok:false,error:"llm_not_configured",message:"请先为 Worker 配置 LLM_API_KEY 和 LLM_MODEL。"},503);
+  let userMessage=null;
+  if(body.persist_user!==false){
+    userMessage=await addChatMessage(env,{content,author:"user",client_id:body.client_id});
+    if(userMessage.error)return json({ok:false,error:userMessage.error},400);
+  }
+  const [recent,xinchaoResponse]=await Promise.all([
+    env.DB.prepare("SELECT id,author,content FROM lp_chat_messages ORDER BY created_at DESC,id DESC LIMIT 30").all(),
+    getXinchaoApi(env)
+  ]);
+  const history=(recent.results||[]).reverse().filter(message =>
+    message.id!==userMessage?.id && !/^\[(位置|附件)[:\]\s]/u.test(message.content)
+  );
+  history.push({author:"user",content});
+  let xinchaoPayload={};try{xinchaoPayload=await xinchaoResponse.json()}catch{}
+  // Only explicitly confirmed memory entries may leave the phone service on opt-in.
+  const memories=body.include_confirmed_memories===true
+    ? (await listMemories(env,300)).filter(entry=>entry.confirmed)
+    : [];
+  const memory=searchLittlePhoneMemory({memories},{query:content,limit:4});
+  const prompt=buildChatPrompt({messages:history,memories:memory.results,xinchao:xinchaoPayload?.xinchao||xinchaoPayload,persona:String(env.LLM_PERSONA||"")});
+  let completion;
+  try{completion=await requestChatCompletion(env,prompt)}catch(e){completion={ok:false,error:"llm_unreachable",detail:clip(String(e?.message||e),240)}}
+  if(!completion.ok)return json({ok:false,error:completion.error,detail:completion.detail||"",user_message:userMessage},502);
+  const reply=await addChatMessage(env,{content:completion.content,author:"daddy",thinking:"",client_id:body.reply_client_id});
+  return json({ok:true,user_message:userMessage,reply,model:completion.model,usage:completion.usage,memory_refs:memory.results.map(x=>({source:x.source,id:x.id,date:x.date}))});
+}
+
 async function searchMemoryApi(env,url){
   const query=String(url.searchParams.get("q")||"").slice(0,160);
   const sources=url.searchParams.getAll("source").flatMap(s=>s.split(",")).filter(Boolean);
@@ -1317,14 +1366,15 @@ async function searchMemoryApi(env,url){
   const to=String(url.searchParams.get("to")||"").slice(0,10);
   const limit=Math.max(1,Math.min(100,Number(url.searchParams.get("limit"))||30));
   // Read-only. Use the existing authorized D1 readers, never mutate records.
-  const [diaries,memories,papers,mail,capsules,chat,dailybook,dates]=await Promise.all([
-    listDiaries(env,300),listMemories(env,300),listPapers(env,300),
-    listMail(env,300),listCapsules(env,300),listChatMessages(env,500),
-    listDailybook(env,300),listDates(env,300)
-  ]);
-  const result=searchLittlePhoneMemory({diaries,memories,papers,mail,capsules,chat,dailybook,dates},
+  const result=searchLittlePhoneMemory(await memoryCollections(env),
     {query,sources:sources.length?sources:undefined,from,to,limit});
   return json({ok:true,...result,scope:"recent_records",note:"Searches records available through current collection readers; not guaranteed full archive."});
+}
+
+async function memorySeaApi(env,url){
+  const limit=Math.max(1,Math.min(300,Number(url.searchParams.get("limit"))||160));
+  const graph=buildLittlePhoneMemorySea(await memoryCollections(env),{limit});
+  return json({ok:true,...graph,scope:"recent_records",note:"每颗星都对应真实记录；连线只表示可解释的共有标题词。"});
 }
 
 async function bootstrapApi(env){
@@ -1945,11 +1995,7 @@ async function callTool(name,args,env){
     case "create_memory":
     case "create_little_phone_memory": {const x=await addMemory(env,args);return mcpText(x.error?{ok:false,error:x.error}:{ok:true,memory:x},Boolean(x.error));}
     case "search_little_phone_memories": {
-      const [diaries,memories,papers,mail,capsules,chat,dailybook,dates]=await Promise.all([
-        listDiaries(env,300),listMemories(env,300),listPapers(env,300),listMail(env,300),
-        listCapsules(env,300),listChatMessages(env,500),listDailybook(env,300),listDates(env,300)
-      ]);
-      return mcpText({ok:true,...searchLittlePhoneMemory({diaries,memories,papers,mail,capsules,chat,dailybook,dates},
+      return mcpText({ok:true,...searchLittlePhoneMemory(await memoryCollections(env),
         {query:String(args.query||"").slice(0,160),sources:args.sources,from:args.from,to:args.to,limit:args.limit}),
         scope:"recent_records",full_archive:false});
     }

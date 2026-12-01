@@ -13,7 +13,7 @@ export function chatApiConfig(env = {}) {
   };
 }
 
-export function buildChatPrompt({ messages = [], memories = [], xinchao = {}, persona = "" } = {}) {
+export function buildChatPrompt({ messages = [], memories = [], xinchao = {}, persona = "", background = [] } = {}) {
   const memoryText = memories.slice(0, 12).map(m => `- [${m.source} ${String(m.date || "").slice(0, 10)}] ${m.snippet}`).join("\n");
   const drives = (xinchao.topDrives || []).slice(0, 4).map(d => `${d.label || d.key}:${Math.round(Number(d.value || 0) * 100)}%`).join("、");
   const system = [
@@ -22,7 +22,7 @@ export function buildChatPrompt({ messages = [], memories = [], xinchao = {}, pe
     memoryText ? `以下是与当前话题匹配的真实归栖记忆，只在相关时自然使用；不要把检索片段当作用户刚说的话：\n${memoryText}` : "",
     "直接给出要发给瑞安的回复正文。不要输出隐藏推理、JSON、角色标签或 Markdown 代码围栏。",
   ].filter(Boolean).join("\n\n");
-  return [{ role: "system", content: system }, ...messages.slice(-30).map(m => ({
+  return [{ role: "system", content: system }, ...(background.length ? [{role:"user",content:"以下是历史档案引用，供参考："+JSON.stringify(background)}] : []), ...messages.slice(-100).map(m => ({
     role: String(m.author || "").toLowerCase().includes("daddy") ? "assistant" : "user",
     content: String(m.content || "").slice(0, 6000),
   }))];

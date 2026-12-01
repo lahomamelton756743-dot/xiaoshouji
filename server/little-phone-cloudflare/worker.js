@@ -2,6 +2,7 @@ import { listGifts, openGift, createGift, deleteGift, creatorListGifts, creatorR
 import { searchLittlePhoneMemory, buildLittlePhoneMemorySea } from "./memory-search.mjs";
 import { buildChatPrompt, chatApiConfig, requestChatCompletion } from "./chat-service.mjs";
 import { dreamAction } from "./dream-service.mjs";
+import { loadChatContext } from "./chat-context.mjs";
 import { chatMcp } from "./chat-mcp.mjs";
 import { listMarriage, saveUserMarriage, saveDaddyMarriageVow, marriageDocuments } from "./marriage.mjs";
 // @ts-nocheck
@@ -1337,13 +1338,11 @@ async function generateChatReplyApi(env,body={}) {
     userMessage=await addChatMessage(env,{content,author:"user",client_id:body.client_id});
     if(userMessage.error)return json({ok:false,error:userMessage.error},400);
   }
-  const [recent,xinchaoResponse]=await Promise.all([
-    env.DB.prepare("SELECT id,author,content FROM lp_chat_messages ORDER BY created_at DESC,id DESC LIMIT 30").all(),
+  const [context,xinchaoResponse]=await Promise.all([
+    loadChatContext(env.DB,content,userMessage?.id,Math.min(96000,Math.max(8000,Number(env.CHAT_HISTORY_CHARS)||16000))),
     getXinchaoApi(env)
   ]);
-  const history=(recent.results||[]).reverse().filter(message =>
-    message.id!==userMessage?.id && !/^\[(位置|附件)[:\]\s]/u.test(message.content)
-  );
+  const history=context.kept;
   history.push({author:"user",content});
   let xinchaoPayload={};try{xinchaoPayload=await xinchaoResponse.json()}catch{}
   // Only explicitly confirmed memory entries may leave the phone service on opt-in.
@@ -1351,7 +1350,7 @@ async function generateChatReplyApi(env,body={}) {
     ? (await listMemories(env,300)).filter(entry=>entry.confirmed)
     : [];
   const memory=searchLittlePhoneMemory({memories},{query:content,limit:4});
-  const prompt=buildChatPrompt({messages:history,memories:memory.results,xinchao:xinchaoPayload?.xinchao||xinchaoPayload,persona:String(env.LLM_PERSONA||"")});
+  const prompt=buildChatPrompt({messages:history,background:context.background,memories:memory.results,xinchao:xinchaoPayload?.xinchao||xinchaoPayload,persona:String(env.LLM_PERSONA||"")});
   let completion;
   try{completion=await requestChatCompletion(env,prompt)}catch(e){completion={ok:false,error:"llm_unreachable",detail:clip(String(e?.message||e),240)}}
   if(!completion.ok)return json({ok:false,error:completion.error,detail:completion.detail||"",user_message:userMessage},502);

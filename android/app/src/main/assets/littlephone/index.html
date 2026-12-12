@@ -2643,8 +2643,6 @@ html,body,.shell,.page{background-color:transparent!important}
 <style id="clean-v2-styles">
 #journalBook>.journalV2Page{position:relative!important}
 #journalBook .journalV2Scroll{height:calc(100% - 108px);overflow-y:auto;overflow-x:hidden;padding:0 18px 34px 0;overscroll-behavior:contain}
-#journalBook .journalV2Rail{position:absolute;right:12px;top:118px;bottom:58px;width:4px;border-radius:9px;background:rgba(105,116,145,.09);z-index:5}
-#journalBook .journalV2Rail i{display:block;width:4px;min-height:32px;border-radius:9px;background:rgba(117,104,169,.45);transition:transform .08s linear,height .15s ease}
 .journalV2Tabs{position:absolute;right:-1px;top:0;z-index:12}.journalV2Tab{position:absolute;right:0;width:34px;height:34px;border:0;border-radius:14px 0 0 14px;background:rgba(255,255,255,.82);color:#9b83c8;font-size:17px;box-shadow:0 4px 12px rgba(90,80,120,.08)}.journalV2Add{color:#59647c}
 .journalV2NoteLayer{display:none;position:absolute;inset:0;z-index:30;background:rgba(248,246,241,.32);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:28px}.journalV2NoteLayer.open{display:flex}.journalV2Note{display:none;width:100%;max-width:310px;padding:20px;border-radius:20px;background:rgba(255,253,247,.96);box-shadow:0 18px 40px rgba(70,65,85,.16);line-height:1.8}.journalV2Note.active,.journalV2Compose.active{display:block}.journalV2Note small{display:block;margin:12px 0;color:#8c8992}.journalV2Note button{border:0;border-radius:14px;padding:9px 12px;background:rgba(255,255,255,.72)}.journalV2Compose textarea{width:100%;min-height:120px;border:0;outline:0;background:transparent;resize:none;font:inherit}.journalV2Compose>div{display:flex;justify-content:flex-end;gap:8px}
 .healthV2State{padding:22px;display:grid;gap:7px}.healthV2State small{color:#8c95a6}.healthV2Hero{padding:20px;margin-bottom:12px;display:grid;gap:6px}.healthV2Hero small,.healthV2Grid small{color:#8d96a8}.healthV2Hero b{font-size:34px;font-weight:500}.healthV2Hero span{font-size:12px;color:#7f899b}.healthV2Grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.healthV2Grid>div{min-height:102px;padding:16px;display:grid;align-content:center;gap:7px}.healthV2Grid b{font-size:22px;font-weight:520}.healthV2Section{margin-top:20px}.healthV2Section h3{font-size:14px;font-weight:600;margin:0 4px 8px}.healthV2Rows{padding:5px 15px}.healthV2Rows p{display:flex;justify-content:space-between;gap:16px;margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.55)}.healthV2Rows p:last-child{border-bottom:0}.healthV2Rows span{color:#8b94a5}.healthV2Rows b{font-weight:550}.healthV2Foot{padding:14px 5px 80px;font-size:10px;color:#98a0af}
@@ -2664,7 +2662,6 @@ html,body,.shell,.page{background-color:transparent!important}
 #journalBook>.journalV2Page{padding-top:72px!important}
 #journalBook .journalPaperMeta{margin-top:0!important}
 #journalBook .journalV2Scroll{height:calc(100% - 92px)!important}
-#journalBook .journalV2Rail{top:102px!important}
 #journalBook .journalV2Tabs{left:42px!important;top:-14px!important;height:48px!important;display:block!important}
 #journalBook .journalV2Tab.journalV2Bookmark{width:32px!important;height:43px!important;padding:0!important;border-radius:7px 7px 4px 4px!important;background:linear-gradient(180deg,#f7eef1,#eadde4)!important;border:1px solid rgba(173,145,159,.35)!important;box-shadow:0 3px 7px rgba(74,61,71,.10)!important;color:#9d7aa2!important}
 #journalBook .journalV2Tab.journalV2Bookmark:after{content:"";position:absolute;left:7px;right:7px;bottom:-1px;height:9px;background:#f3e8ed;clip-path:polygon(0 0,50% 100%,100% 0)}
@@ -3777,13 +3774,12 @@ function journalV2Page(d,index,total){
   const side=authorSide(d.author||'daddy');
   return '<article class="bookPage journalPhysicalPage journalV2Page" data-jv2-id="'+esc(d.id||'')+'">'+
     journalV2Annotations(d)+'<div class="journalPaperMeta"><span>'+esc(d.date||'')+'</span><span>'+esc(actorName(d.author||'daddy'))+'</span></div>'+
-    '<div class="journalTitle">'+esc(d.title||'今天')+'</div>'+
-    '<div class="journalV2Scroll"><div class="journalText authoredText '+side+'">'+esc(d.content||'')+'</div><div class="itemActions journalEndActions"><button class="softBtn" data-jv2-edit>编辑</button><button class="dangerBtn" data-jv2-delete-entry>删除这一篇</button></div></div>'+
-    '<div class="journalV2Rail"><i></i></div><div class="journalFolio">'+(index+1)+' / '+total+'</div></article>';
+    '<div class="journalV2Scroll"><div class="journalTitle">'+esc(d.title||'今天')+'</div>'+
+    '<div class="journalText authoredText '+side+'">'+esc(d.content||'')+'</div><div class="itemActions journalEndActions"><button class="softBtn" data-jv2-edit>编辑</button><button class="dangerBtn" data-jv2-delete-entry>删除这一篇</button></div></div>'+
+    '<div class="journalFolio">'+(index+1)+' / '+total+'</div></article>';
 }
 function bindJournalV2(d,list){
-  const root=$('#journalBook'),sc=root?.querySelector('.journalV2Scroll'),thumb=root?.querySelector('.journalV2Rail i');
-  if(sc&&thumb){const sync=()=>{const max=Math.max(0,sc.scrollHeight-sc.clientHeight),rail=Math.max(1,sc.clientHeight-16),ratio=Math.min(1,sc.clientHeight/Math.max(1,sc.scrollHeight)),h=Math.max(32,rail*ratio),top=max?(sc.scrollTop/max)*(rail-h):0;thumb.style.height=h+'px';thumb.style.transform='translateY('+top+'px)';thumb.style.opacity=max>2?'1':'.25'};sc.addEventListener('scroll',sync,{passive:true});requestAnimationFrame(sync)}
+  const root=$('#journalBook');
   root?.querySelector('[data-jv2-edit]')?.addEventListener('click',e=>{e.stopPropagation();openCompose('diary-edit',d)});
   root?.querySelector('[data-jv2-delete-entry]')?.addEventListener('click',e=>{e.stopPropagation();deleteItem('/api/littlephone/diaries/delete',d.id,'这篇日记',()=>{state.journalIndex=Math.max(0,state.journalIndex-1);renderJournalV2()})});
   const layer=root?.querySelector('[data-jv2-layer]'),compose=root?.querySelector('[data-jv2-compose]');
@@ -4110,7 +4106,9 @@ document.addEventListener('click',async function(e){
    }
    if(typeof html!=='string')throw Error('礼物尚未保存到本机，请联网打开');
    if(state.page!=='app-gift'||giftStore.view!=='detail'||giftStore.selected!==g)return;
-   const frame=$('#giftFrame');frame.srcdoc=html;
+   const frame=$('#giftFrame');// Apply the same visual preference inside sandboxed gifts without changing stored HTML.
+   const rails='<style>html,body,*{scrollbar-width:none!important;scrollbar-gutter:auto!important}::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>';
+   frame.srcdoc=html.replace(/^(\s*(?:<!doctype[^>]*>)?)/i,'$1'+rails);
    giftStore.view='viewer';renderGiftApp();
   }catch(err){toast(err.message||'礼物打开失败');}
  }
@@ -4904,9 +4902,7 @@ body[data-page="app-todo"] .shell,body[data-page="app-xinchao"] .shell{height:10
 body[data-page="app-todo"] main,body[data-page="app-xinchao"] main{height:100%!important;min-height:0!important;overflow:hidden!important}
 #page-app-todo.active,#page-app-xinchao.active{display:flex!important;flex-direction:column!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;overflow:hidden!important;box-sizing:border-box!important;padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
 #page-app-todo .miniAppHead,#page-app-xinchao .xinchaoHead,#page-app-xinchao .xinchaoTabs{flex:0 0 auto!important}
-#todoAppList,#xinchaoBody{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y!important;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#a69ab9 transparent;padding-right:7px!important;padding-bottom:24px!important}
-#todoAppList::-webkit-scrollbar,#xinchaoBody::-webkit-scrollbar{width:5px}
-#todoAppList::-webkit-scrollbar-thumb,#xinchaoBody::-webkit-scrollbar-thumb{background:#a69ab9;border-radius:8px}
+#todoAppList,#xinchaoBody{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y!important;overscroll-behavior-y:contain;padding-bottom:24px!important}
 body.diaryMode #page-diary .journalIntegratedHead,#page-diary.active .journalIntegratedHead{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;width:116px!important;min-width:116px!important;max-width:116px!important;height:44px!important}
 body.diaryMode #page-diary .journalSearchBtn,#page-diary.active .journalSearchBtn{position:static!important;inset:auto!important;flex:0 0 42px!important}
 #page-diary .journalArchiveExport{position:static!important;pointer-events:auto!important;flex:0 0 64px!important;width:64px!important;height:42px!important;margin:0!important;padding:0!important}
@@ -4938,22 +4934,32 @@ body.miniAppMode .shell>main>:is(#page-app-home,#page-app-marriage).active{
 :is(#page-app-home,#page-app-marriage).active>iframe{width:100%!important;height:100%!important;display:block}
 #todoAppList,#xinchaoBody{align-content:start;grid-auto-rows:max-content}
 #todoAppList>*,#xinchaoBody>*{flex-shrink:0}
-body.miniAppMode .page.active,body.miniAppMode .page.active *,body .modalCard{
- scrollbar-width:auto!important;scrollbar-color:auto!important
-}
-body.miniAppMode .page.active::-webkit-scrollbar,body.miniAppMode .page.active *::-webkit-scrollbar,body .modalCard::-webkit-scrollbar{
- display:block!important;width:5px!important
-}
-body.miniAppMode .page.active::-webkit-scrollbar-thumb,body.miniAppMode .page.active *::-webkit-scrollbar-thumb,body .modalCard::-webkit-scrollbar-thumb{
- background:rgba(87,101,133,.55);border-radius:6px
-}
-body.diaryMode #journalBook .journalV2Scroll{scrollbar-width:none!important}
-body.miniAppMode .page.active *::-webkit-scrollbar:horizontal{height:0!important}
+/* Keep scroll gestures, keyboard scrolling and scroll position, without rails. */
+html,body,*{scrollbar-width:none!important;scrollbar-gutter:auto!important}
+::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 body .modal.show .modalCard{overflow-y:auto;overscroll-behavior-y:contain}
+body.diaryMode #page-diary.active{position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+body.diaryMode #page-diary .journalIntegratedHead{top:5px!important;right:10px!important}
+body.diaryMode #page-diary #journalBook.bookStage{
+ position:absolute!important;inset:56px 0 0!important;transform:none!important;
+ width:100%!important;height:calc(100% - 56px)!important;max-height:none!important
+}
+body.diaryMode #page-diary #journalBook>:is(.journalCover076,.journalPhysicalPage,.journalSheet){border-radius:0!important}
+body.diaryMode #page-diary #journalBook>.bookPage.journalV2Page{
+ display:flex!important;flex-direction:column!important;overflow:visible!important;
+ padding:26px clamp(22px,7vw,84px) calc(32px + env(safe-area-inset-bottom))!important
+}
+body.diaryMode #journalBook .journalPaperMeta{flex:none;margin:0 0 12px!important}
+body.diaryMode #journalBook .journalV2Scroll{
+ flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+ overflow-y:auto!important;padding:0 0 14px!important;touch-action:pan-y
+}
+body.diaryMode #journalBook .journalV2Scroll .journalTitle{overflow-wrap:anywhere}
+body.diaryMode #journalBook .journalV2Tabs{top:-44px!important;left:16px!important}
+body.diaryMode #journalBook .journalFolio{bottom:calc(10px + env(safe-area-inset-bottom))!important}
+body.diaryMode #journalBook .journalRail,body.diaryMode .journalTurnLegend{display:none!important}
 @media(max-height:520px){
- body.diaryMode #journalBook>.journalV2Page{padding-block:48px 8px!important}
- body.diaryMode #journalBook .journalV2Scroll{height:calc(100% - 44px)!important}
- body.diaryMode #journalBook .journalV2Rail{top:84px!important;bottom:12px!important}
+ body.diaryMode #page-diary #journalBook>.bookPage.journalV2Page{padding-top:12px!important}
  #page-app-river .memorySeaViewport{min-height:0;height:54dvh}
  #page-app-river .riverAppVerticalShell{min-height:0!important}
 }

@@ -112,6 +112,8 @@ public class LittlePhoneActivity extends Activity {
         applyImmersiveMode();
 
         webView = new WebView(this);
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
         webView.setBackgroundColor(Color.rgb(238, 247, 255));
         setContentView(webView);
 

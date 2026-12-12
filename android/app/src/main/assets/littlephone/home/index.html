@@ -24,6 +24,8 @@ dialog{max-width:90%}dialog::backdrop{background:#29153388}dialog button{margin:
 #choices button{display:block;margin:10px auto;width:92%;font-size:14px}
 #choices button[aria-pressed=true]{background:var(--accent);color:#fff5dd}
 #choices i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #b98c78;vertical-align:middle;margin-right:5px}
+html,body,*{scrollbar-width:none!important;scrollbar-gutter:auto!important}
+::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 </style>
 <main>
 <header><div><h1>归栖小屋</h1><small id="time"></small></div><select aria-label="选择房间" id="room"></select><button id="light">夜晚</button></header>

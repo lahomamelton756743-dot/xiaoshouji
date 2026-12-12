@@ -17,13 +17,21 @@ canvas{display:block;image-rendering:pixelated;width:min(100%,61dvh);height:auto
 #time{margin-right:auto}#hug{background:var(--accent);color:#fff4d6}
 dialog{max-width:90%}dialog::backdrop{background:#29153388}dialog button{margin:4px}dialog h2{font:700 18px serif}
 @media(max-height:560px) and (orientation:landscape){main{display:grid;grid-template-columns:1fr 180px;max-width:760px}canvas{grid-area:1/1/4/2;width: min(100%,78dvh)}header,nav{flex-wrap:wrap}nav button{flex-basis:40%}}
+#closet{width:340px;text-align:center;padding:16px;cursor:auto}
+#closet h2{margin:5px 0}#closet p{font-size:13px;font-weight:400}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+#choices section{border:1px solid var(--rule);border-radius:9px;padding:10px 3px}
+#choices button{display:block;margin:10px auto;width:92%;font-size:14px}
+#choices button[aria-pressed=true]{background:var(--accent);color:#fff5dd}
+#choices i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #b98c78;vertical-align:middle;margin-right:5px}
 </style>
 <main>
 <header><div><h1>归栖小屋</h1><small id="time"></small></div><select aria-label="选择房间" id="room"></select><button id="light">夜晚</button></header>
 <canvas width="240" height="284" aria-label="瑞安和知归的家，点地板走动，触碰物品互动"></canvas>
-<p id="msg" aria-live="polite">欢迎回家。点点地板，去窗边走走吧。</p>
-<nav><button id="hand">牵手</button><button id="hug">抱抱</button><button id="sit">坐下</button><button id="talk">说话</button><button id="more">更多</button></nav>
+<p id="msg" aria-live="polite">欢迎回家。点衣柜，试试情侣睡衣吧。</p>
+<nav><button id="hand">牵手</button><button id="hug">抱抱</button><button id="sit">坐下</button><button id="talk">说话</button><button id="dress">衣柜</button><button id="more">更多</button></nav>
 </main>
 <dialog><h2>小屋设置</h2><button id="sound"></button><button id="reset">回到地毯</button><button id="done">返回</button></dialog>
+<dialog id="closet" aria-labelledby="title"><h2 id="title">卧室衣柜</h2><p>星星和小猫 · 情侣睡衣</p><div id="choices"></div><p id="worn" aria-live="polite"></p><button id="pair">一键穿情侣装</button><button id="closeCloset">穿好了</button></dialog>
 <script src="pixel.js"></script>
 </html>

@@ -6,6 +6,8 @@ const rooms=['客厅','厨房','卧室','浴室','书房','阳台'],key='guiqi.h
 let s={room:0,night:false,sound:false},mode='hand',tick=0,seed=42;
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)||localStorage.getItem('guiqi.home.v01')||'{}'))}catch{}
 if(!Number.isInteger(s.room)||!rooms[s.room])s.room=0;
+const colors=['#364467','#ffe5b9'],names=['藏蓝','奶油白'];
+s.pjs=[0,1].map(i=>[0,1].includes(s.pjs?.[i])?s.pjs[i]:i);
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(s))}catch{}};
 const dark='#402336',wood='#864039',rust='#b9573d',oak='#dc8648',light='#ffbb62',cream='#ffe8a3',white='#fff7dc',red='#d94952',rose='#ff8180',teal='#317475',mint='#77c1a5',green='#478453',leaf='#98bf52';
 const rand=()=>((seed=seed*16807%2147483647)/2147483647);
@@ -148,6 +150,19 @@ function room(){
  }
  if(n===4){table(119,132);books(97,103,5);shelf(177,83)}
  if(n===5)for(const x of [31,57,180,209])pot(x,127,true);
+ else if(n===2){
+  lamp(201,129);
+  for(const x of [21,56])frame(x,123,7,9,wood);
+  frame(18,44,47,82,wood);panel(16,40,51,8,oak);
+  for(const x of [20,42]){
+   frame(x,49,21,63,oak);frame(x+3,53,15,54,'#b96540',wood);
+   r(x+4,54,1,50,'#e18d53');panel(x===20?34:44,79,5,7,light);
+  }
+  frame(20,112,43,12,oak);r(38,116,6,3,wood);heart(37,57);
+  panel(26,24,31,12,cream);
+  for(let j=0;j<3;j++)r(39-j,36+j,6-j*2,1,cream);
+  r(39,26,5,2,wood);r(37,28,9,2,wood);r(35,30,13,2,wood);r(38,31,7,3,wood);
+ }
  else {shelf(18,63);pot(39,59,true);if(n!==4)lamp(201,129)}
  frame(187,28,29,28,wood);frame(189,30,25,24,cream);
  heart(198,39);r(193,49,17,1,oak);
@@ -201,67 +216,38 @@ const girl=[
 'khhhhkkksssskkkhhhhk',
 'khahhkhkkkkkkhkhhahk',
 'khahhk        khhahk'];
-const manCoat=[
-'      kttttk      ',
-'    kkclttlfkk    ',
-'   kfcccffcccfk   ',
-'  klfcclfflccflk  ',
-'  kcfcccggcccfck  ',
-'  kcfccccgcccfck  ',
-'  kcfccccgcccfck  ',
-'  kcfccccgcccfck  ',
-'  kcfccccgcccfck  ',
-'  kcfccccgcccfck  ',
-'  kcfccccgcccfck  ',
-'  kcfccccgcccfck  ',
-'  kcfccccgcccfck  ',
-'  ksfkkkkkkkkfsk  ',
-'  kttk      kttk  ',
-'   kk        kk   '];
-const girlCoat=[
-'      kttttk      ',
-'    kkllllllkk    ',
-'   kcccllllccck   ',
-'  klcccgllgccclk  ',
-'  klfcccg gccflk  ',
-'  klfcccccc cflk  ',
-'  klfccccccc c lk ',
-'  klfccccccccflk  ',
-'  klfccccccccflk  ',
-'  klfccccccccflk  ',
-'  klfccccccccflk  ',
-'  ktfddddddddftk  ',
-'  ktsddddddddstk  ',
-'   kkddddddddkk   ',
-'    kddddddddk    ',
-'   kddddddddddk   ',
-'   kffffffffffk   ',
-'    kkkkkkkkkk    '].map(l=>l.trimEnd().padEnd(18).replace(/g g/,'gcg').replace('cc c','cccc').replace('c lk','cflk'));
-const people=[{x:100,y:212},{x:140,y:212}];
+const people=[{x:103,y:211},{x:137,y:211}];
 const poses={hand:[[103,211],[137,211]],hug:[[108,208],[132,214]],sit:[[104,151],[137,151]],talk:[[99,212],[141,212]],rest:[[92,211],[148,211]]};
 let anim=null;
 function figure(g,x,y,walking){
  const bob=walking?(tick%2)*2:0;
  const seated=mode==='sit'&&!walking;
  const Y=y-(g?82:91)+(seated?11:0)-bob;
- const pal={k:dark,h:g?'#743839':'#33283c',a:g?'#b15c44':'#574059',s:'#ee9b71',t:'#ffdab0',p:'#f37873',w:white,c:g?'#fee1b4':'#384862',l:g?'#fff6de':'#7793a7',f:g?'#c68265':'#273149',d:'#ac4559',g:'#f9b554'};
+ const pal={k:dark,h:'#191724',a:'#454355',s:'#ee9b71',t:'#ffdab0',p:'#f37873',w:white,c:colors[s.pjs[g]],l:g?'#fff6de':'#7793a7',f:g?'#c68265':'#273149',d:'#ac4559',g:'#f9b554'};
  ctx.save();ctx.translate(x,Y);ctx.scale(2,2);
  if(g)ctx.scale(-1,1);
  if(g){
   soft(-10,10,20,21,dark);soft(-9,12,18,17,pal.h);
   for(let i of [-8,7])r(i,18,1,9,pal.a);
  }
+ const trim=colors[1-s.pjs[g]],gold=s.pjs[g]?'#dc883a':'#ffd878',top=g?17:19;
  for(let j of [-1,1]){
-  const px=j<0?-5:1;
-  const py=(g?32:30)+(walking?(tick%4===1&&j===1||tick%4===3&&j===-1?-2:0):0);
-  const h=(g?7:13)-(seated?5:0);
-  frame(px,py,5,h+1,g?cream:'#372e47');
-  if(!g)r(px+1,py+1,1,h-1,'#575269');
-  panel(px,py+h-1,6,4,g?rust:'#473440');r(px+1,py+h,4,1,g?rose:oak);
+  const px=j<0?-5:0,py=top+10+(walking?(tick%4===1&&j===1||tick%4===3&&j===-1?-2:0):0);
+  const h=(g?12:15)-(seated?5:0);
+  frame(px,py,6,h,pal.c);r(px+1,py+h-2,4,1,trim);
+  r(px+2,py+3,1,2,gold);r(px+3,py+6,1,1,gold);
+  panel(px,py+h-2,6,4,white);for(let k of [1,4])r(px+k,py+h-3,1,2,'#ffaf97');
+  const arm=j<0?-8:5;
+  if(j<0||walking||!['hand','hug'].includes(mode)){
+   frame(arm,top+1,4,13,pal.t);r(arm+1,top+2,2,8,pal.c);r(arm+1,top+9,2,1,trim);
+  }
  }
- let coat=g?girlCoat:manCoat;
- if(!walking&&['hand','hug'].includes(mode))coat=coat.map((l,i)=>i>=(g?11:12)?l.slice(0,13)+'     ':l);
- sprite(coat,-9,g?16:18,pal);
+ frame(-6,top,12,13,pal.c);r(-5,top+11,10,1,trim);
+ for(let i=0;i<3;i++){r(-3+i,top+1+i,2,1,trim);r(2-i,top+1+i,2,1,trim);r(0,top+5+i*2,1,1,trim)}
+ const u=g?-5:1;
+ r(u,top+6,4,3,'#83b4d9');r(u,top+4,4,2,white);
+ for(let i of [0,3]){r(u+i,top+3,1,1,rose);r(u+i,top+5,1,1,dark)}
+ r(g?2:-4,top+6,3,1,gold);r(g?3:-3,top+5,1,3,gold);
  if(g){for(let j of [-8,6]){r(j,16,3,10,pal.h);r(j+1,19,1,6,pal.a)}}
  const blink=mode==='hug'&&!walking||tick%37===0;
  const head=(g?girl:boy).map((l,i)=>{
@@ -271,7 +257,7 @@ function figure(g,x,y,walking){
  });
  sprite(head,-10,0,pal);
  if(!g){r(-6,15,3,1,'#faac85');r(3,15,3,1,'#faac85')}
- if(g){soft(-10,6,4,4,red);r(-9,7,2,2,cream);r(-9,10,1,2,light)}
+
  if(!walking&&mode==='hand'){
   const Y0=g?24:27;
   const L=9;
@@ -295,7 +281,7 @@ function draw(){
  for(let k of order)figure(k,P[k].x,P[k].y,walking);
  if(!walking&&mode==='hug'){
   const {x,y}=P[0];
-  panel(x-12,y-37,38,9,'#384862');soft(x+23,y-36,7,7,dark);r(x+24,y-35,5,4,'#ffdab0');
+  panel(x-12,y-37,38,9,colors[s.pjs[0]]);soft(x+23,y-36,7,7,dark);r(x+24,y-35,5,4,'#ffdab0');
  }
  if(!walking&&['hug','hand','talk'].includes(mode)){
   const y=105+Math.round(Math.sin(tick*.22)*2);
@@ -334,7 +320,7 @@ function sync(){
  save();draw();
 }
 rooms.forEach((label,i)=>$('room').add(new Option(label,i)));
-$('room').onchange=e=>{s.room=Number(e.target.value);sync();move('rest');say(['欢迎回家，宝宝。','辣椒只放一点点。','窗帘拉好了，晚安。','热水准备好了。','翻翻以前的手账吧。','陪我一起看晚霞吧。'][s.room])};
+$('room').onchange=e=>{s.room=Number(e.target.value);sync();move('rest');say(['欢迎回家，宝宝。','辣椒只放一点点。','点床左边的双门衣柜换睡衣。','热水准备好了。','翻翻以前的手账吧。','陪我一起看晚霞吧。'][s.room])};
 $('light').onclick=()=>{s.night=!s.night;sync();say(s.night?'灯亮了。再坐一会吧。':'早，宝宝。')};
 $('hand').onclick=()=>{move('hand');say('手给我，慢慢走。')};
 $('hug').onclick=()=>{move('hug');say('今天的抱抱，想多留一会。')};
@@ -345,8 +331,29 @@ const dialog=document.querySelector('dialog');
 $('more').onclick=()=>dialog.showModal();$('done').onclick=()=>dialog.close();
 $('sound').onclick=()=>{s.sound=!s.sound;sync();ding()};
 $('reset').onclick=()=>{dialog.close();move('rest');say('回到地毯上了。')};
+function wear(){
+ sync();
+ for(const b of $('choices').querySelectorAll('button'))b.setAttribute('aria-pressed',String(s.pjs[b.dataset.who]===Number(b.value)));
+ $('worn').textContent='瑞安穿'+names[s.pjs[1]]+' · 知归穿'+names[s.pjs[0]];
+}
+for(const who of [1,0]){
+ const col=document.createElement('section');col.textContent=who?'瑞安':'知归';
+ names.forEach((name,i)=>{
+  const b=document.createElement('button');b.dataset.who=who;b.value=i;
+  b.innerHTML='<i style="background:'+colors[i]+'"></i>'+name;
+  b.onclick=()=>{s.pjs[who]=i;wear();ding()};col.append(b);
+ });$('choices').append(col);
+}
+$('dress').onclick=()=>{
+ if(s.room!==2){s.room=2;move('rest')}
+ wear();$('closet').showModal();
+};
+$('pair').onclick=()=>{s.pjs=[0,1];wear();ding()};
+$('closeCloset').onclick=()=>$('closet').close();
+$('closet').onclose=()=>say($('worn').textContent);
 canvas.onclick=e=>{
  const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*240/rect.width,y=(e.clientY-rect.top)*284/rect.height;
+ if(s.room===2&&x<69&&y<135)return $("dress").click();
  if(people.some(p=>Math.abs(p.x-x)<17&&p.y-y>=0&&p.y-y<86))return $('hug').click();
  if(x>173&&y>196)return say('小猫水杯在这里。记得喝水哦。');
  if(x>186&&y<133)return $('light').click();

@@ -2518,7 +2518,14 @@ body.diaryMode #page-diary .journalSearchBtn{margin:0!important}
 #page-app-gift .giftInfoRow:last-child{border:0}
 #page-app-gift .giftAction{display:block;width:100%;margin-top:18px;padding:13px;border:0;border-radius:15px;background:#748bad;color:white;font-size:14px}
 #page-app-gift .giftAction:disabled{background:#dbe2ed;color:#7788a2}
-#page-app-gift #giftFrame{width:100%;height:calc(100dvh - 175px);min-height:340px;border:0;border-radius:15px;background:white}
+/* Modal top layer keeps the gift above page headers, banners and navigation. */
+#giftViewer{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:white;box-sizing:border-box}
+#giftViewer:not([open]){display:none}
+#giftViewer::backdrop{background:white}
+html.giftViewing,html.giftViewing body{overflow:hidden;overscroll-behavior:none}
+#page-app-gift #giftFrame{display:block;width:100%;height:100%;border:0;border-radius:0;background:white}
+#giftViewer .giftDismiss{position:absolute;z-index:1;top:calc(6px + env(safe-area-inset-top,0px));right:calc(6px + env(safe-area-inset-right,0px));width:44px;height:44px;padding:0;border:0;background:transparent;display:grid;place-items:center}
+#giftViewer .giftDismiss span{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;color:white;background:rgba(27,51,66,.72);box-shadow:0 1px 5px #16374922;font:22px/1 sans-serif}
 
 .giftDesktopMark{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
@@ -3158,7 +3165,7 @@ body.settingsMode #page-settings-detail.active > #settingsDetailBody{
   <div id="giftList" class="appList"></div>
  </div>
  <div id="giftDetail" hidden><button type="button" class="giftBack" data-gift-back="gallery">‹ 返回礼物馆</button><div id="giftDetailBody"></div></div>
- <div id="giftViewer" hidden><button type="button" class="giftBack" data-gift-back="detail">‹ 关闭礼物</button><iframe id="giftFrame" title="礼物内容" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></div>
+ <dialog id="giftViewer" aria-label="全屏礼物"><button type="button" class="giftDismiss" aria-label="关闭礼物" data-gift-back="detail" autofocus><span aria-hidden="true">×</span></button><iframe id="giftFrame" title="礼物内容" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></dialog>
 </section>
 <section class="page phoneAppPage" id="page-app-mail">
       <div class="miniAppHead"><div class="miniAppTitle">信箱<small>普通信与未来信</small></div><div class="miniAppActions"><button class="softBtn" data-compose="capsule">未来信</button><button class="softBtn" data-compose="mail">写信</button></div></div>
@@ -3399,6 +3406,7 @@ function go(page,push=true){
   if(page==='traces')page='app-river';
   if(page==='mail')page='app-mail';
   if(!pageMeta[page])return;
+  if(state.page==='app-gift'&&page!==state.page&&giftStore.view==='viewer')giftCloseViewer();
   const same=page===state.page;
   if(!same&&push&&state.page)state.navHistory.push(state.page);
   state.page=page;
@@ -4057,7 +4065,10 @@ function giftPublic(g){return g&&g.unlocked!==false&&g.status!=='locked'&&g.lock
 function giftAllowedText(g){return [g.title,g.name,g.message,g.preview_message,g.created_at,g.unlock_at].filter(Boolean).join(' ');}
 function renderGiftApp(){
  const gallery=$('#giftGallery'),detail=$('#giftDetail'),viewer=$('#giftViewer');if(!gallery||!detail||!viewer)return;
- gallery.hidden=giftStore.view!=='gallery';detail.hidden=giftStore.view!=='detail';viewer.hidden=giftStore.view!=='viewer';
+ gallery.hidden=giftStore.view!=='gallery';detail.hidden=giftStore.view!=='detail';const full=giftStore.view==='viewer';
+ if(full&&!viewer.open)viewer.showModal();
+ if(!full&&viewer.open)viewer.close();
+ document.documentElement.classList.toggle('giftViewing',full);
  const list=$('#giftList');const items=giftStore.items;
  $('#giftCount').textContent=String(items.length).padStart(2,'0');$('#giftWaiting').textContent='份礼物 · '+items.filter(g=>!giftPublic(g)).length+' 份等待开启';
  const q=giftStore.query.trim().toLocaleLowerCase();const found=items.filter(g=>giftAllowedText(g).toLocaleLowerCase().includes(q));
@@ -4068,6 +4079,7 @@ function renderGiftDetail(){const g=giftStore.selected;if(!g)return;const unlock
  $('#giftDetailBody').innerHTML='<div class="giftCover">'+(unlocked?'✧':'♧')+'</div><div class="giftTitle">'+esc(title)+'</div><div class="giftStatus">'+(unlocked?'已经解锁':'等待开启')+'</div><div class="giftInfo"><div class="giftInfoRow"><span>赠送者</span><span>知归</span></div><div class="giftInfoRow"><span>'+(unlocked?'收到时间':'解锁时间')+'</span><span>'+esc(date||'暂不公开')+'</span></div><div>知归的话</div><div>'+esc(note)+'</div></div><button class="giftAction" data-gift-open '+(unlocked?'':'disabled')+'>'+(unlocked?'打开礼物':'尚未解锁')+'</button>';
 }
 async function loadGiftApp(){if(giftStore.loading)return;giftStore.loading=true;renderGiftApp();try{const cached=await giftLocalMetadata();if(cached.length){giftStore.items=cached;giftStore.loaded=true;renderGiftApp();}if(!state.conn.connected)return;const d=await nativeRequest('GET','/api/littlephone/gifts');giftStore.items=(Array.isArray(d)?d:Array.isArray(d.gifts)?d.gifts:[]).filter(g=>g&&g.id!=null);giftStore.items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));const liveIds=new Set(giftStore.items.filter(g=>giftPublic(g)).map(g=>String(g.id)));const obsolete=cached.filter(g=>!liveIds.has(String(g.id)));for(const g of obsolete)await giftLocalDelete(g.id);if(giftStore.selected&&!giftStore.items.some(g=>String(g.id)===String(giftStore.selected.id)&&giftPublic(g))){giftStore.selected=null;giftStore.view='gallery';const frame=$('#giftFrame');if(frame)frame.removeAttribute('srcdoc');}giftStore.loaded=true;await giftSaveMetadata(giftStore.items);}catch(e){console.warn('gift list unavailable',e);if(!giftStore.loaded)giftStore.loaded=false;}finally{giftStore.loading=false;renderGiftApp();}}
+$('#giftViewer').addEventListener('cancel',e=>{e.preventDefault();giftCloseViewer();});
 function giftCloseViewer(){const frame=$('#giftFrame');if(frame){frame.removeAttribute('src');frame.removeAttribute('srcdoc');}giftStore.view='detail';renderGiftApp();}
 document.addEventListener('click',async function(e){
  const toggle=e.target.closest('[data-search-toggle="gift"]');if(toggle){e.preventDefault();const bar=$('[data-search-bar="gift"]');bar.hidden=false;$('[data-search-input="gift"]').focus();return;}
@@ -4094,6 +4106,7 @@ document.addEventListener('click',async function(e){
     }
    }
    if(typeof html!=='string')throw Error('礼物尚未保存到本机，请联网打开');
+   if(state.page!=='app-gift'||giftStore.view!=='detail'||giftStore.selected!==g)return;
    const frame=$('#giftFrame');frame.srcdoc=html;
    giftStore.view='viewer';renderGiftApp();
   }catch(err){toast(err.message||'礼物打开失败');}
@@ -4588,7 +4601,7 @@ $$('[data-presence]').forEach(b=>b.onclick=()=>{state.statusPresence=b.dataset.p
 if($('#connectionButton'))$('#connectionButton').onclick=()=>{if(hasNative())window.LittlePhoneNative.openConnectionSettings()};$('#offlineBanner').onclick=async()=>{if(!state.conn.connected){if(hasNative())window.LittlePhoneNative.openConnectionSettings();return}toast('正在重新测试连接…');await loadRemote();toast(state.remoteError?`还是没连上：${friendlyRemoteError(state.lastRemoteError)}`:'server 已重新连上')};
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)hide('#'+m.id)}));if($('#journalBack'))$('#journalBack').onclick=()=>go('home');
 document.addEventListener('visibilitychange',()=>{if(document.hidden){state.hiddenAt=Date.now()}else if(state.hiddenAt&&Date.now()-state.hiddenAt>=600000){selectPaper(true);renderTraceHub();state.hiddenAt=0}});setInterval(()=>{const now=Date.now(),changed=Number(localStorage.getItem('lp_v051_paper_changed')||0);if(state.papers.length&&now-changed>=600000){selectPaper(true);renderTraceHub()}},60000);
-function handleBack(){if(window.GuiqiChatApiBack?.())return true;if(closeTopOverlay())return true;if(state.page==='settings-detail'){go('settings',false);return true}if(state.page!=='desktop'){go('desktop',false);return true}return false}
+function handleBack(){if(giftStore.view==="viewer"){giftCloseViewer();return true}if(window.GuiqiChatApiBack?.())return true;if(closeTopOverlay())return true;if(state.page==='settings-detail'){go('settings',false);return true}if(state.page!=='desktop'){go('desktop',false);return true}return false}
 
 
 const DESKTOP_LAYOUT_KEY='lp_v081_desktop_layout_v3';

@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { searchLittlePhoneMemory } from "./memory-search.mjs";
+import {memorySources, memoryStore} from "./memory-store.mjs";
 const VERSION = "0.8.3-xinchao-engine-10.3-events-test1";
 const DEFAULT_DEVICE = "android-phone";
 const MCP_MODERN_PROTOCOL_VERSION = "2026-07-28";
@@ -991,15 +992,19 @@ async function addMailApi(env,body){ const item=await addMail(env,body); return 
 async function listMail(env,limit=80){ const rows=await env.DB.prepare("SELECT * FROM lp_mail ORDER BY created_at DESC LIMIT ?").bind(limit).all(); return (rows.results||[]).map(rowMail); }
 async function listMailApi(env,url){ return json({ok:true,mail:await listMail(env,asLimit(url,80,300))}); }
 async function markMailSeen(env,body,defaultActor="user"){
-  const id=clip(body.id||"",100), actor=String(body.actor||defaultActor).toLowerCase()==="daddy"?"daddy":"user";
-  const col=actor==="daddy"?"daddy_seen":"user_seen"; let res;
-  if(id) res=await env.DB.prepare(`UPDATE lp_mail SET ${col}=1${actor==="user"?", seen=1":""} WHERE id=? AND ${col}=0`).bind(id).run();
-  else res=await env.DB.prepare(`UPDATE lp_mail SET ${col}=1${actor==="user"?", seen=1":""} WHERE ${col}=0`).run();
+  const id = typeof body?.id === "string" ? body.id.trim() : "";
+  const actor = String(body?.actor ?? defaultActor).toLowerCase();
+  if (!id || id.length > 100) return {ok:false,error:"invalid_mail_id"};
+  if (actor !== "daddy" && actor !== "user") return {ok:false,error:"invalid_actor"};
+  const sql = actor === "daddy"
+    ? "UPDATE lp_mail SET daddy_seen=1 WHERE id=? AND daddy_seen=0"
+    : "UPDATE lp_mail SET user_seen=1, seen=1 WHERE id=? AND user_seen=0";
+  const res = await env.DB.prepare(sql).bind(id).run();
   const changed=Number(res.meta?.changes ?? res.changes ?? 0);
   if(changed>0) await insertEvent(env,{actor,type:"mail_open",title:actor==="daddy"?"daddy 拆开了一封信":"瑞安拆开了一封信",content:"",metadata:{mail_id:id,event_key:`mail_open:${actor}:${id}`}});
   return {ok:true,marked:changed,actor};
 }
-async function markMailSeenApi(env,body){ return json(await markMailSeen(env,body,"user")); }
+async function markMailSeenApi(env,body){ const result=await markMailSeen(env,body); return json(result,result.ok?200:400); }
 
 function todayUtc(){ return new Date().toISOString().slice(0,10); }
 async function addCapsule(env,body){
@@ -1135,28 +1140,13 @@ async function listChatMessagesApi(env,url){
   return json({ok:true,messages:await listChatMessages(env,asLimit(url,300,1000),afterCreatedAt,afterId)});
 }
 
-async function allMemoryRows(env,table,mapper=x=>x){
-  const rows=[];let offset=0;
-  while(true){
-    const page=(await env.DB.prepare("SELECT * FROM "+table+" LIMIT 250 OFFSET ?").bind(offset).all()).results||[];
-    rows.push(...page.map(mapper));
-    if(page.length<250)break;
-    offset+=250;
-  }
-  return rows;
-}
-async function memorySearchCollections(env){
-  const [diaries,memories,papers,mail,capsules,chat,dailybook,dates]=await Promise.all([
-    allMemoryRows(env,"lp_diaries",rowDiary),
-    allMemoryRows(env,"lp_memories",rowMemory),
-    allMemoryRows(env,"lp_papers"),
-    allMemoryRows(env,"lp_mail",rowMail),
-    allMemoryRows(env,"lp_capsules",r=>String(r.unlock_at||"9999-12-31")>todayUtc()?lockedCapsulePublic(r):r),
-    allMemoryRows(env,"lp_chat_messages"),
-    allMemoryRows(env,"lp_dailybook",rowDaily),
-    allMemoryRows(env,"lp_dates",rowDate)
-  ]);
-  return {diaries,memories,papers,mail,capsules,chat,dailybook,dates};
+function archive(env) {
+  const today = todayUtc();
+  return memoryStore(env.DB, {
+    diaries: rowDiary, memories: rowMemory, mail: rowMail,
+    dailybook: rowDaily, dates: rowDate, annotations: rowDiaryAnnotation,
+    capsules: row => String(row.unlock_at || "9999-12-31") > today ? lockedCapsulePublic(row) : row,
+  });
 }
 async function searchMemoryApi(env,url){
   const query=String(url.searchParams.get("q")||"").slice(0,160);
@@ -1167,7 +1157,7 @@ async function searchMemoryApi(env,url){
   const to=String(url.searchParams.get("to")||"").slice(0,10);
   const limit=Math.max(1,Math.min(100,Number(url.searchParams.get("limit"))||30));
   // Read-only. Use the existing authorized D1 readers, never mutate records.
-  const collections=await memorySearchCollections(env);
+  const collections=await archive(env).collections(sources);
   const result=searchLittlePhoneMemory(collections,
     {query,queries:queries.length?queries:undefined,mode,phrases:url.searchParams.getAll("phrases"),must_terms:url.searchParams.getAll("must_terms"),should_terms:url.searchParams.getAll("should_terms"),exclude_terms:url.searchParams.getAll("exclude_terms"),sources:sources.length?sources:undefined,from,to,limit});
   return json({ok:true,...result,scope:"all_stored_records"});
@@ -1478,8 +1468,8 @@ const MCP_TOOLS = [
   tool("send_chat_message","在小手机“聊天”App里发送一条消息。",{content:{type:"string"},author:{type:"string",default:"daddy"}},["content"]),
   tool("list_chat_messages","读取小手机“聊天”App的消息，按时间从早到晚排列。",{limit:{type:"integer",minimum:1,maximum:1000,default:300}}),
   tool("delete_chat_message","删除聊天中的一条消息。",{id:{type:"string"}},["id"]),
-  tool("search_little_phone_memories","跨日记、信件、纸条、聊天、日常册和GPT记得检索真实记忆；只读，不删除或修改。返回来源、日期和片段。全库检索，单次返回结果有数量限制。",{query:{type:"string"},mode:{type:"string",enum:["auto","exact","fuzzy"],default:"auto"},queries:{type:"array",items:{type:"string"},maxItems:12},phrases:{type:"array",items:{type:"string"}},must_terms:{type:"array",items:{type:"string"}},should_terms:{type:"array",items:{type:"string"}},exclude_terms:{type:"array",items:{type:"string"}},sources:{type:"array",items:{type:"string"}},from:{type:"string"},to:{type:"string"},limit:{type:"integer",minimum:1,maximum:100,default:30}}),
-  tool("gpt_get_little_phone_memory_item","按检索结果的 source 和 id 读取完整原文；只读，未解锁的未来信不会泄露正文。",{source:{type:"string",enum:["diaries","memories","papers","mail","capsules","chat","dailybook","dates"]},id:{type:"string"}},["source","id"]),
+  tool("search_little_phone_memories","跨日记、批注、信件、纸条、聊天、日常册和GPT记得检索真实记忆；只读，不删除或修改。返回来源、日期和片段。全库检索，单次返回结果有数量限制。",{query:{type:"string"},mode:{type:"string",enum:["auto","exact","fuzzy"],default:"auto"},queries:{type:"array",items:{type:"string"},maxItems:12},phrases:{type:"array",items:{type:"string"}},must_terms:{type:"array",items:{type:"string"}},should_terms:{type:"array",items:{type:"string"}},exclude_terms:{type:"array",items:{type:"string"}},sources:{type:"array",items:{type:"string"}},from:{type:"string"},to:{type:"string"},limit:{type:"integer",minimum:1,maximum:100,default:30}}),
+  tool("gpt_get_little_phone_memory_item","按检索结果的 source 和 id 读取完整原文；只读，未解锁的未来信不会泄露正文。",{source:{type:"string",enum:memorySources},id:{type:"string"}},["source","id"]),
   tool("get_gpt_memories","读取 GPT 记得里的真实条目。",{limit:{type:"integer",minimum:1,maximum:300,default:80}}),
   tool("gpt_remember","把 GPT 当前形成的一条理解写入“GPT记得”。这是 GPT 记得的首选写入工具。",{content:{type:"string"},category:{type:"string",default:"noticed"},confidence:{type:"string",enum:["remembered","tentative"],default:"remembered"},confirmed:{type:"boolean",default:false}},["content"]),
   tool("edit_gpt_memory","修改一条 GPT 记得，保持原 ID。",{id:{type:"string"},content:{type:"string"},category:{type:"string"},confidence:{type:"string",enum:["remembered","tentative"]},confirmed:{type:"boolean"}},["id"]),
@@ -1684,7 +1674,7 @@ async function callTool(name,args,env){
     case "list_little_phone_papers": return mcpText({ok:true,papers:await listPapers(env,Math.max(1,Math.min(500,Number(args.limit||200))))});
     case "send_little_phone_letter": {const mail=await addMail(env,args);return mcpText(mail.error?{ok:false,error:mail.error}:{ok:true,mail},Boolean(mail.error));}
     case "list_little_phone_mail": return mcpText({ok:true,mail:await listMail(env,Math.max(1,Math.min(300,Number(args.limit||80))))});
-    case "mark_little_phone_letter_read": return mcpText(await markMailSeen(env,{id:args.id,actor:"daddy"},"daddy"));
+    case "mark_little_phone_letter_read": {const result=await markMailSeen(env,{id:args.id,actor:"daddy"}); return mcpText(result,!result.ok);}
     case "send_future_letter": {const c=await addCapsule(env,args);if(c.error)return mcpText({ok:false,error:c.error},true);const out={...c,locked:String(c.unlock_at)>todayUtc()};if(out.locked)delete out.content;return mcpText({ok:true,capsule:out});}
     case "list_future_letters": return mcpText({ok:true,capsules:await listCapsules(env,Math.max(1,Math.min(100,Number(args.limit||30))))});
     case "mark_future_letter_read": {const r=await markCapsuleSeen(env,{id:args.id,actor:"daddy"},"daddy");return mcpText(r,!r.ok);}
@@ -1734,19 +1724,14 @@ async function callTool(name,args,env){
     case "create_memory":
     case "create_little_phone_memory": {const x=await addMemory(env,args);return mcpText(x.error?{ok:false,error:x.error}:{ok:true,memory:x},Boolean(x.error));}
     case "search_little_phone_memories": {
-      const collections=await memorySearchCollections(env);
+      const collections=await archive(env).collections(args.sources);
       return mcpText({ok:true,...searchLittlePhoneMemory(collections,
         {query:String(args.query||"").slice(0,160),queries:args.queries,mode:args.mode,phrases:args.phrases,must_terms:args.must_terms,should_terms:args.should_terms,exclude_terms:args.exclude_terms,sources:args.sources,from:args.from,to:args.to,limit:args.limit}),
         scope:"all_stored_records",full_archive:true});
     }
     case "gpt_get_little_phone_memory_item": {
-      const tables={diaries:"lp_diaries",memories:"lp_memories",papers:"lp_papers",mail:"lp_mail",capsules:"lp_capsules",chat:"lp_chat_messages",dailybook:"lp_dailybook",dates:"lp_dates"};
-      const source=String(args.source||""),id=clip(args.id||"",120);
-      if(!Object.hasOwn(tables,source)||!id)return mcpText({ok:false,error:"invalid_source_or_id"},true);
-      const raw=await env.DB.prepare("SELECT * FROM "+tables[source]+" WHERE id=?").bind(id).first();
-      if(!raw)return mcpText({ok:false,error:"not_found"},true);
-      const item=source==="diaries"?rowDiary(raw):source==="memories"?rowMemory(raw):source==="mail"?rowMail(raw):source==="dailybook"?rowDaily(raw):source==="dates"?rowDate(raw):source==="capsules"&&String(raw.unlock_at||"9999-12-31")>todayUtc()?lockedCapsulePublic(raw):raw;
-      return mcpText({ok:true,source,id,item});
+      const result = await archive(env).item(String(args.source || ""), clip(args.id,120));
+      return mcpText(result,!result.ok);
     }
     case "get_gpt_memories":
     case "list_memories":

@@ -29,7 +29,7 @@ async function req(path, { method='GET', body, headers=auth }={}) {
 }
 
 let r = await req('/health', { headers:{} });
-assert.equal(r.status, 200); assert.equal(r.data.version, '0.7.6-little-phone'); assert.equal(r.data.screenshot, false);
+assert.equal(r.status, 200); assert.match(r.data.version, /^\d+\.\d+\.\d+/); const version = r.data.version; assert.equal(r.data.screenshot, false);
 
 r = await req('/api/mail', { method:'POST', headers:{'Content-Type':'application/json'}, body:{content:'x'} });
 assert.equal(r.status, 403);
@@ -165,8 +165,11 @@ env.DB.db.prepare('UPDATE lp_visits SET expires_at_epoch=1').run();
 r = await req('/api/littlephone/visit/latest'); assert.equal(r.data.visit.expired,true); assert.equal(r.data.visit.fresh,false);
 
 // MCP 初始化 + 工具列表 + 写纸条。
-let m = await worker.fetch(new Request(base+'/mcp',{method:'POST',headers:auth,body:JSON.stringify({jsonrpc:'2.0',id:1,method:'initialize',params:{}})}),env); let mj=await m.json(); assert.equal(mj.result.serverInfo.name,'little-phone');
-m = await worker.fetch(new Request(base+'/mcp',{method:'POST',headers:auth,body:JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/list',params:{}})}),env); mj=await m.json(); assert.ok(mj.result.tools.some(t=>t.name==='visit_little_phone')); assert.ok(mj.result.tools.some(t=>t.name==='update_important_date')); assert.ok(mj.result.tools.some(t=>t.name==='add_cycle_period')); assert.ok(mj.result.tools.some(t=>t.name==='lock_little_phone_app')); assert.ok(mj.result.tools.some(t=>t.name==='open_little_phone_app')); assert.ok(mj.result.tools.some(t=>t.name==='set_little_phone_status')); assert.ok(mj.result.tools.some(t=>t.name==='call_little_phone')); assert.ok(mj.result.tools.some(t=>t.name==='get_health_summary')); assert.ok(mj.result.tools.some(t=>t.name==='get_sleep')); assert.ok(mj.result.tools.some(t=>t.name==='get_heart_rate')); assert.ok(mj.result.tools.some(t=>t.name==='get_steps')); assert.ok(mj.result.tools.some(t=>t.name==='refresh_health_data')); assert.ok(mj.result.tools.some(t=>t.name==='get_sleep_summary')); assert.ok(mj.result.tools.some(t=>t.name==='list_memories')); assert.ok(mj.result.tools.some(t=>t.name==='create_memory')); assert.ok(mj.result.tools.some(t=>t.name==='update_memory')); assert.ok(mj.result.tools.some(t=>t.name==='confirm_memory')); assert.ok(mj.result.tools.some(t=>t.name==='correct_memory')); assert.ok(mj.result.tools.some(t=>t.name==='delete_memory')); assert.ok(mj.result.tools.some(t=>t.name==='list_little_phone_memories')); assert.ok(mj.result.tools.some(t=>t.name==='get_gpt_memories')); assert.ok(mj.result.tools.some(t=>t.name==='write_gpt_memory')); assert.ok(mj.result.tools.some(t=>t.name==='edit_gpt_memory')); assert.ok(mj.result.tools.some(t=>t.name==='delete_gpt_memory'));
+let m = await worker.fetch(new Request(base+'/mcp',{method:'POST',headers:auth,body:JSON.stringify({jsonrpc:'2.0',id:1,method:'initialize',params:{}})}),env); let mj=await m.json(); assert.equal(mj.result.serverInfo.name,'little-phone'); assert.equal(mj.result.protocolVersion,"2025-11-25"); assert.equal(mj.result.serverInfo.version,version);
+m = await worker.fetch(new Request(base+'/mcp',{method:'POST',headers:auth,body:JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/list',params:{}})}),env); mj=await m.json();
+// Published names differ from legacy aliases exercised below.
+const catalog = new Set(mj.result.tools.map(t => t.name));
+for (const name of ['visit_little_phone', 'update_important_date', 'lock_little_phone_app', 'open_little_phone_app', 'set_little_phone_status', 'call_little_phone', 'get_health_summary', 'get_sleep', 'get_heart_rate', 'get_steps', 'refresh_health_data', 'get_gpt_memories', 'gpt_remember', 'edit_gpt_memory', 'confirm_gpt_memory', 'delete_gpt_memory', 'search_little_phone_memories', 'gpt_get_little_phone_memory_item', 'mark_little_phone_letter_read']) assert.ok(catalog.has(name),name);
 m = await worker.fetch(new Request(base+'/mcp',{method:'POST',headers:auth,body:JSON.stringify({jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'leave_little_phone_paper',arguments:{content:'MCP 测试纸条',author:'daddy'}}})}),env); mj=await m.json(); assert.equal(mj.result.structuredContent.ok,true);
 m = await worker.fetch(new Request(base+'/mcp',{method:'POST',headers:auth,body:JSON.stringify({jsonrpc:'2.0',id:4,method:'tools/call',params:{name:'set_little_phone_status',arguments:{actor:'daddy',text:'等你回来',presence:'away'}}})}),env); mj=await m.json(); assert.equal(mj.result.structuredContent.status.text,'等你回来');
 m = await worker.fetch(new Request(base+'/mcp',{method:'POST',headers:auth,body:JSON.stringify({jsonrpc:'2.0',id:5,method:'tools/call',params:{name:'get_health_summary',arguments:{}}})}),env); mj=await m.json(); assert.equal(mj.result.structuredContent.sleep.total_minutes,438);
@@ -210,7 +213,7 @@ let modern = await worker.fetch(new Request(base+'/mcp',{
 }),env);
 assert.equal(modern.status,200); let modernJson=await modern.json();
 assert.ok(modernJson.result.supportedVersions.includes('2026-07-28'));
-assert.ok(modernJson.result.supportedVersions.includes('2025-11-25'));
+// Legacy initialize is checked separately from modern discovery.
 assert.ok(modernJson.result.capabilities.tools);
 assert.equal(modernJson.result._meta['io.modelcontextprotocol/serverInfo'].name,'little-phone');
 
@@ -280,7 +283,7 @@ ox = await worker.fetch(new Request(base+'/token',{method:'POST',headers:{'Conte
 assert.equal(ox.status,200); oj=await ox.json(); const accessToken=oj.access_token, refreshToken=oj.refresh_token; assert.ok(accessToken); assert.ok(refreshToken); assert.equal(oj.token_type,'Bearer');
 
 ox = await worker.fetch(new Request(base+'/mcp',{method:'POST',headers:{Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:92,method:'tools/list',params:{}})}),env);
-assert.equal(ox.status,200); oj=await ox.json(); assert.ok(oj.result.tools.some(t=>t.name==='list_little_phone_papers')); assert.ok(oj.result.tools.some(t=>t.name==='get_gpt_profile')); assert.ok(oj.result.tools.some(t=>t.name==='set_gpt_profile')); assert.ok(oj.result.tools.some(t=>t.name==='list_little_phone_memories')); assert.ok(oj.result.tools.some(t=>t.name==='create_little_phone_memory'));
+assert.equal(ox.status,200); oj=await ox.json(); assert.ok(oj.result.tools.some(t=>t.name==='list_little_phone_papers')); assert.ok(oj.result.tools.some(t=>t.name==='get_gpt_profile')); assert.ok(oj.result.tools.some(t=>t.name==='set_gpt_profile')); assert.ok(oj.result.tools.some(t=>t.name==='get_gpt_memories')); assert.ok(oj.result.tools.some(t=>t.name==='gpt_remember'));
 
 const refreshForm=new URLSearchParams({grant_type:'refresh_token',client_id:oauthClient,refresh_token:refreshToken});
 ox = await worker.fetch(new Request(base+'/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:refreshForm.toString()}),env);
@@ -288,5 +291,5 @@ assert.equal(ox.status,200); oj=await ox.json(); assert.ok(oj.access_token); ass
 
 r = await req('/api/peek',{method:'POST',body:{}}); assert.equal(r.status,410); assert.equal(r.data.error,'screenshot_disabled');
 
-console.log('PASS little-phone backend v0.7.6');
+console.log('PASS little-phone backend', version);
 console.log(JSON.stringify({mail_two_seen:true,paper_reply:true,capsule_lock:true,dailybook_update:true,profiles:true,memories:true,unlock_request:true,popup_isolated:true,diaries:true,bootstrap:true,todos:true,dates:true,cycle:true,deletes:true,visit_once:true,failed_visit_no_trace:true,snapshot_expiry:true,mcp:true,command_guard:true,statuses:true,calls:true,delayed_call:true,health_bridge_contract:true,health_daily:true,memory_alias_crud:true,oauth21:true,inline_dailybook_image:true,screenshot_disabled:true},null,2));

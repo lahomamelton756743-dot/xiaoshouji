@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test.mjs",
+    "test": "node test.mjs && node memory-search.test.mjs && node memory-search.integration.test.mjs && node mailbox-ui.test.mjs",
     "check": "node --check worker.js",
     "deploy": "wrangler deploy"
   },

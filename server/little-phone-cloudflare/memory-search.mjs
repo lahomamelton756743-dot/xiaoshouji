@@ -1,7 +1,7 @@
 /** 0.8.5: read-only memory search over already fetched Little Phone records.
  * No storage mutation, network calls, or synthetic memories.
  */
-const SOURCES = Object.freeze(["diaries","memories","papers","mail","capsules","chat","dailybook","dates","annotations"]);
+import {memorySources as SOURCES} from "./memory-store.mjs";
 const LIMIT_MAX = 1000000;
 
 

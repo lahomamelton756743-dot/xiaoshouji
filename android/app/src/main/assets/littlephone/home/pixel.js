@@ -217,10 +217,10 @@ const girl=[
 'khahhkhkkkkkkhkhhahk',
 'khahhk        khhahk'];
 const people=[{x:103,y:211},{x:137,y:211}];
-const poses={hand:[[103,211],[137,211]],hug:[[108,208],[132,214]],sit:[[104,151],[137,151]],talk:[[99,212],[141,212]],rest:[[92,211],[148,211]]};
+const poses={hand:[[103,211],[137,211]],hug:[[107,209],[133,213]],sit:[[104,151],[137,151]],talk:[[99,212],[141,212]],rest:[[92,211],[148,211]]};
 let anim=null;
 function figure(g,x,y,walking){
- const bob=walking?(tick%2)*2:0;
+ const bob=walking?Math.round(Math.abs(people[g].stride)*2):0;
  const seated=mode==='sit'&&!walking;
  const Y=y-(g?82:91)+(seated?11:0)-bob;
  const pal={k:dark,h:'#191724',a:'#454355',s:'#ee9b71',t:'#ffdab0',p:'#f37873',w:white,c:colors[s.pjs[g]],l:g?'#fff6de':'#7793a7',f:g?'#c68265':'#273149',d:'#ac4559',g:'#f9b554'};
@@ -232,7 +232,7 @@ function figure(g,x,y,walking){
  }
  const trim=colors[1-s.pjs[g]],gold=s.pjs[g]?'#dc883a':'#ffd878',top=g?17:19;
  for(let j of [-1,1]){
-  const px=j<0?-5:0,py=top+10+(walking?(tick%4===1&&j===1||tick%4===3&&j===-1?-2:0):0);
+  const px=j<0?-5:0,py=top+10+(walking?(people[g].stride*j>.3?-2:0):0);
   const h=(g?12:15)-(seated?5:0);
   frame(px,py,6,h,pal.c);r(px+1,py+h-2,4,1,trim);
   r(px+2,py+3,1,2,gold);r(px+3,py+6,1,1,gold);
@@ -266,6 +266,46 @@ function figure(g,x,y,walking){
  }
  ctx.restore();
 }
+let embrace=0;
+function side(g,p,dir,stride,close){
+ const blue=colors[s.pjs[g]],skin='#ffdab0',trim=colors[1-s.pjs[g]];
+ const h=g?24:28;
+ ctx.save();ctx.translate(p.x,p.y);ctx.scale(dir*2,2);
+ const swing=Math.round(stride*4);
+ for(const j of [-1,1]){
+  const x=j*(swing+1)-3, lift=j*stride>0?1:0;
+  for(let y=1;y<h-10;y++){const u=Math.round(x*y/(h-10));r(u,-h+10+y-lift,6,1,dark);r(u+1,-h+10+y-lift,4,1,blue)}
+  panel(x,-4-lift,8,4,white);r(x+5,-5-lift,2,2,rose);
+ }
+ ctx.translate(0,-h-Math.round(Math.abs(stride)));
+ panel(-5,0,11,14,blue);r(-4,12,9,1,trim);r(3,3,2,3,white);r(3,6,2,2,'#86a8c8');
+ if(g){soft(-9,-10,8,23,dark);soft(-8,-9,6,21,'#191724');r(-7,1,1,7,'#454355')}
+ const gold=s.pjs[g]?'#dc883a':'#ffd878';
+ r(-3,10,2,1,gold);r(2,9,1,2,gold);
+ ctx.save();ctx.translate(Math.round(close*1.5),g?-14:-16);
+ const hair='#191724';
+ soft(-8,0,15,15,dark);soft(-9,3,17,9,dark);soft(-8,3,15,10,hair);
+ soft(-6,1,12,11,hair);soft(-3,4,11,12,dark);soft(-2,5,9,10,skin);
+ r(7,10,2,2,skin);r(7,12,1,1,dark);
+ soft(-7,2,10,7,hair);r(-4,3,9,2,hair);r(-5,3,4,1,'#454355');r(-2,2,4,1,'#454355');
+ soft(-4,9,3,3,skin);r(-3,10,1,1,rose);
+ if(g){r(-5,5,3,12,hair);r(-4,12,2,8,hair)}
+ else {r(1,4,2,3,hair);r(5,3,3,2,hair)}
+ r(3,7,3,1,dark);r(3,10,3,1,dark);
+ if(close<.45&&tick%37)r(4,9,2,3,dark);
+ r(1,12,3,1,rose);r(5,13,2,1,dark);
+ ctx.restore();
+ // Shoulder, elbow and wrist. Two rigid links rotate inward.
+ const a=1.57+stride*.5-close*(g?1.14:.94),b=1.28+stride*.45-close*(g?1.92:1.53);
+ const X=6*Math.cos(a),Y=3+6*Math.sin(a),W=X+6*Math.cos(b),H=Y+6*Math.sin(b);
+ for(const d of [2,1])for(let i=0;i<=6;i++){
+  const t=i/6,c=d===2?dark:blue;
+  r(X*t-d,3+(Y-3)*t-d,2*d+1,2*d+1,c);
+  r(X+(W-X)*t-d,Y+(H-Y)*t-d,2*d+1,2*d+1,c);
+ }
+ panel(Math.round(W)-2,Math.round(H)-2,5,5,skin);
+ ctx.restore();
+}
 function draw(){
  ctx.clearRect(0,0,240,284);room();
  if(s.night){
@@ -278,10 +318,12 @@ function draw(){
  const P=people.map(p=>({x:Math.round(p.x),y:Math.round(p.y)}));
  for(const p of P)oval(p.x,p.y,16,3,'#5a223863');
  const order=P[0].y<=P[1].y?[0,1]:[1,0];
- for(let k of order)figure(k,P[k].x,P[k].y,walking);
- if(!walking&&mode==='hug'){
-  const {x,y}=P[0];
-  panel(x-12,y-37,38,9,colors[s.pjs[0]]);soft(x+23,y-36,7,7,dark);r(x+24,y-35,5,4,'#ffdab0');
+ for(const k of order){
+  const q=people[k],dir=k?-1:1;
+  if(mode==='hug'&&q.ready)side(k,P[k],dir,0,embrace);
+  else if(mode==='talk'&&q.ready)side(k,P[k],dir,0,0);
+  else if(walking&&!q.ready&&q.dx)side(k,P[k],q.dx,q.stride,0);
+  else figure(k,P[k].x,P[k].y,walking&&!q.ready);
  }
  if(!walking&&['hug','hand','talk'].includes(mode)){
   const y=105+Math.round(Math.sin(tick*.22)*2);
@@ -300,19 +342,25 @@ function ding(){
 }
 function say(text){$('msg').textContent=text;ding()}
 function move(next,targets=poses[next]){
- mode=next;
+ mode=next;embrace=0;
  const start=performance.now(),initial=people.map(p=>({...p}));
+ const lengths=initial.map((p,i)=>Math.hypot(targets[i][0]-p.x,targets[i][1]-p.y));
+ const duration=Math.max(200,...lengths.map(v=>v*9));
  function step(now){
   if(anim!==step)return;
-  const f=Math.min(1,(now-start)/480);
+  const t=Math.max(0,now-start),f=Math.min(1,t/duration);
   people.forEach((p,i)=>{
-    p.x=initial[i].x+(targets[i][0]-initial[i].x)*f;
-    p.y=initial[i].y+(targets[i][1]-initial[i].y)*f;
+   const dx=targets[i][0]-initial[i].x,dy=targets[i][1]-initial[i].y;
+   p.dx=Math.abs(dx)>Math.abs(dy)*.5?Math.sign(dx):0;
+   p.stride=Math.sin(f*lengths[i]*Math.PI/11);
+   p.ready=f===1||lengths[i]<1;
+   p.x=initial[i].x+dx*f;p.y=initial[i].y+dy*f;
   });
-  if(f<1)requestAnimationFrame(step);else anim=null;
+  if(next==='hug')embrace=Math.min(1,Math.max(0,(t-duration)/350));
+  if(f<1||(next==='hug'&&embrace<1))requestAnimationFrame(step);else anim=null;
   draw();
  }
- anim=step;requestAnimationFrame(step);
+ anim=step;step(start);
 }
 function sync(){
  $('room').value=s.room;document.body.classList.toggle('night',s.night);
@@ -360,8 +408,8 @@ canvas.onclick=e=>{
  if(x<61&&y<136)return say('手账翻到了九月十四日。');
  if(y<144&&[0,5].includes(s.room))return $('sit').click();
  const z=Math.min(259,Math.max(168,Math.round(y)));
- const a=Math.max(55,Math.min(178,x));
- move('walk',[[a>110?a-42:a+42,z-2],[a,z]]);say('走到这里，陪你。');
+ const a=Math.max(z>190?106:84,Math.min(z>190?154:180,x+21));
+ move('walk',[[a-42,z-2],[a,z]]);say('走到这里，陪你。');
 };
 function clock(){$('time').textContent=new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})+'  ·  瑞安 & 知归'}
 clock();sync();setInterval(clock,30000);setInterval(()=>{if(!document.hidden){tick++;if(!anim)draw()}},135);

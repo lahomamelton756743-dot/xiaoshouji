@@ -1,17 +1,29 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>归栖 · 我们的家</title>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>归栖 · 像素小屋</title>
 <style>
-*{box-sizing:border-box}body{--ink:#503d40;--milk:#fffaf0e6;margin:0;background:radial-gradient(ellipse at 58% 42%,#fffbec,#f3dfcb 73%,#e9cbb9);color:var(--ink);font:15px system-ui,sans-serif;overflow:hidden;user-select:none}body.dark{--ink:#fcebd9;--milk:#393651ef;background:radial-gradient(ellipse at 45% 38%,#646281,#29253f 75%)}
-canvas{width:100%;height:100dvh;display:block;touch-action:none}header,footer{position:absolute;left:0;right:0;max-width:660px;margin:auto;padding:0 5%;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}header{top:max(16px,env(safe-area-inset-top))}footer{bottom:max(15px,env(safe-area-inset-bottom));flex-direction:column}button,a{pointer-events:auto;cursor:pointer;color:inherit;font:inherit;border:0;border-radius:24px;background:var(--milk);padding:11px 16px;box-shadow:0 4px 14px #67342411;text-decoration:none}button:active{transform:scale(.96)}h1{font:700 25px serif;letter-spacing:3px;margin:0 0 4px}small{font-size:12px;opacity:.76}header div{margin-right:auto}header button{width:43px;height:43px;padding:0;font-size:21px}nav{display:flex;gap:8px;align-items:center}#together{background:#934939;color:#fffaf4;padding-inline:22px}#note{font-size:13px;text-align:center;min-height:23px}dialog{color:inherit;background:var(--milk);border:1px solid #fffd;border-radius:28px;width:min(345px,92%);padding:22px;backdrop-filter:blur(18px)}dialog::backdrop{background:#28142445}h2{margin:0;font: bold 21px serif}#choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}#close{width:100%;background:#914f40;color:white}#fallback{position:absolute;top:40%;text-align:center;width:100%}a{font-size:12px} @media(min-width:690px){header,footer{padding:0 15px}}@media(max-height:500px){h1{font-size:19px}header{top:6px}footer{bottom:6px}#note{display:none}button{padding:7px 13px}}
-#place{position:absolute;top:15%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}#name{font:700 19px serif;letter-spacing:.24em;margin:0 0 3px .24em}#period{letter-spacing:.16em;font-size:11px}#note{font-family:sans-serif}
-@media(max-height:660px),(min-aspect-ratio:3/4){#place{display:none}}@media(min-aspect-ratio:3/4){footer{flex-direction:row}#note{display:none}nav{margin:auto}}
-header{padding-block:8px;top:0;background:linear-gradient(var(--milk),transparent)}
-#note{background:var(--milk);font:13px system-ui;padding:5px 12px;border-radius:14px}
-#view svg{vertical-align:middle}#view:not(.near) svg{transform:scale(.72)}</style>
-<canvas aria-label="三维房间，拖动旋转，双指缩放"></canvas>
-<header><div><h1>我们的家</h1><small id="clock"></small></div><button style="width:60px;font-size:14px" id="view" aria-label="远景"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button><button id="center" aria-label="视角复位">⟲</button><button id="light" aria-label="切换昼夜">☀</button></header>
-<div id="place"><div id="name"></div><small id="period"></small></div><footer><div id="note" aria-live="polite">拖动旋转 · 双指缩放 · 点地面走动</div><nav><button id="rooms">换房间</button><button id="together">♡ 一起</button><button id="audio">音效关</button></nav></footer>
-<dialog><h2></h2><div id="choices"></div><button id="close">返回</button></dialog>
-<div id="fallback" hidden>设备暂时无法启动 3D<br><br><a href="classic.html">打开旧版小屋</a></div>
-<script src="three.min.js"></script><script src="room.js"></script></html>
+*{box-sizing:border-box}
+body{margin:0;--bg:#ffeac5;--paper:#fff3d6;--ink:#552e38;--rule:#905141;--accent:#a44940;background:radial-gradient(#ce854628 1px,transparent 1px) 0 0/13px 13px,var(--bg);color:var(--ink);font:15px system-ui,sans-serif;user-select:none}
+body.night{--bg:#292442;--paper:#443657;--ink:#ffe5be;--rule:#b98c78;--accent:#9e4c5d}
+main{margin:auto;max-width:580px;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2vh,20px);padding:12px 14px max(16px,env(safe-area-inset-bottom))}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:9px}
+h1{font: bold 22px serif;letter-spacing:2px;margin:0}small{font:12px monospace;letter-spacing:1px}
+button,select,dialog{font:inherit;font-weight:bold;color:inherit;background:var(--paper);border:2px solid var(--rule);box-shadow:0 3px var(--rule);border-radius:7px;padding:8px 10px;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:none}
+nav button{flex:1;font-size:14px;padding:10px 2px}
+canvas{display:block;image-rendering:pixelated;width:min(100%,61dvh);height:auto;margin:auto;touch-action:manipulation}
+#msg{font-size:14px;line-height:1.6;text-align:center;min-height:24px;margin:0}
+#time{margin-right:auto}#hug{background:var(--accent);color:#fff4d6}
+dialog{max-width:90%}dialog::backdrop{background:#29153388}dialog button{margin:4px}dialog h2{font:700 18px serif}
+@media(max-height:560px) and (orientation:landscape){main{display:grid;grid-template-columns:1fr 180px;max-width:760px}canvas{grid-area:1/1/4/2;width: min(100%,78dvh)}header,nav{flex-wrap:wrap}nav button{flex-basis:40%}}
+</style>
+<main>
+<header><div><h1>归栖小屋</h1><small id="time"></small></div><select aria-label="选择房间" id="room"></select><button id="light">夜晚</button></header>
+<canvas width="240" height="284" aria-label="瑞安和知归的家，点地板走动，触碰物品互动"></canvas>
+<p id="msg" aria-live="polite">欢迎回家。点点地板，去窗边走走吧。</p>
+<nav><button id="hand">牵手</button><button id="hug">抱抱</button><button id="sit">坐下</button><button id="talk">说话</button><button id="more">更多</button></nav>
+</main>
+<dialog><h2>小屋设置</h2><button id="sound"></button><button id="reset">回到地毯</button><button id="done">返回</button></dialog>
+<script src="pixel.js"></script>
+</html>

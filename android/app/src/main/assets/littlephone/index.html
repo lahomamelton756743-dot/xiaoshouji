@@ -2580,7 +2580,10 @@ body.dreamMode #page-app-dream{height:auto!important;max-height:none!important;m
 body.dreamMode #page-app-dream .dreamPanel,body.dreamMode #page-app-dream .dreamCard{max-height:none!important;overflow:visible!important}
 body.dreamMode #page-app-dream .dreamTabs{touch-action:pan-y!important}
  .dreamDateWithSleep{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 10px}.dreamSleepInline{font-size:11px;font-weight:400;letter-spacing:0;opacity:.72;white-space:normal;line-height:1.5}
-body[data-page="app-marriage"] #page-app-marriage{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;background:#f8f4ed!important;z-index:1000!important;overflow:hidden!important;border-radius:0!important}body[data-page="app-marriage"] #marriageFrame{width:100%!important;height:100%!important;display:block!important;border:0!important}body[data-page="app-marriage"]{background:#f8f4ed!important}</style>\n\n<style>\n/* v0.8.2-12 — avatar / insets / identity-color repair */
+body[data-page="app-marriage"] #page-app-marriage{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;background:#f8f4ed!important;z-index:1000!important;overflow:hidden!important;border-radius:0!important}body[data-page="app-marriage"] #marriageFrame{width:100%!important;height:100%!important;display:block!important;border:0!important}body[data-page="app-marriage"]{background:#f8f4ed!important}</style>
+
+<style>
+/* v0.8.2-12 — avatar / insets / identity-color repair */
 /* Android already lays the WebView below the system status bar. Do not add that inset a second time. */
 body.miniAppMode .shell{padding-top:8px!important;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important;min-height:100dvh!important;background:transparent!important}
 .phoneAppPage{min-height:calc(100dvh - 8px)!important;padding-top:0!important;padding-bottom:calc(26px + env(safe-area-inset-bottom))!important;background:transparent!important}
@@ -4901,12 +4904,59 @@ body[data-page="app-todo"] .shell,body[data-page="app-xinchao"] .shell{height:10
 body[data-page="app-todo"] main,body[data-page="app-xinchao"] main{height:100%!important;min-height:0!important;overflow:hidden!important}
 #page-app-todo.active,#page-app-xinchao.active{display:flex!important;flex-direction:column!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;overflow:hidden!important;box-sizing:border-box!important;padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
 #page-app-todo .miniAppHead,#page-app-xinchao .xinchaoHead,#page-app-xinchao .xinchaoTabs{flex:0 0 auto!important}
-#todoAppList,#xinchaoBody{flex:1 1 0!important;min-height:0!important;overflow-y:scroll!important;overflow-x:hidden!important;touch-action:pan-y!important;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#a69ab9 transparent;padding-right:7px!important;padding-bottom:24px!important}
+#todoAppList,#xinchaoBody{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y!important;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#a69ab9 transparent;padding-right:7px!important;padding-bottom:24px!important}
 #todoAppList::-webkit-scrollbar,#xinchaoBody::-webkit-scrollbar{width:5px}
 #todoAppList::-webkit-scrollbar-thumb,#xinchaoBody::-webkit-scrollbar-thumb{background:#a69ab9;border-radius:8px}
 body.diaryMode #page-diary .journalIntegratedHead,#page-diary.active .journalIntegratedHead{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;width:116px!important;min-width:116px!important;max-width:116px!important;height:44px!important}
 body.diaryMode #page-diary .journalSearchBtn,#page-diary.active .journalSearchBtn{position:static!important;inset:auto!important;flex:0 0 42px!important}
 #page-diary .journalArchiveExport{position:static!important;pointer-events:auto!important;flex:0 0 64px!important;width:64px!important;height:42px!important;margin:0!important;padding:0!important}
+/* The Android WebView already excludes system bars. Let only the active page
+   (or its dedicated reader/list) scroll; never clip a second viewport below a banner. */
+html:has(>body.miniAppMode),html body.miniAppMode:not(.desktopMode),
+html body.miniAppMode:not(.desktopMode) .shell,
+html body.miniAppMode:not(.desktopMode) .shell>main{
+ height:100vh!important;height:100dvh!important;max-height:100dvh!important;
+ min-height:0!important;overflow:hidden!important;box-sizing:border-box!important;
+ padding-block:0!important;margin-block:0!important;animation:none!important;transform:none!important
+}
+body.miniAppMode #offlineBanner{display:none!important}
+body.miniAppMode .shell>main>.page.active{
+ margin-block:0!important;box-sizing:border-box!important;
+ height:100%!important;max-height:100%!important;min-height:0!important;
+ animation:none!important;transform:none!important
+}
+/* Keep the desktop, diary, chat composer and fixed-header lists independent. */
+body.miniAppMode .shell>main>.page.active:is(#page-status,#page-us,#page-app-gift,#page-app-health,#page-app-river,#page-app-dream,#page-app-phone,#page-app-calendar,#page-settings,#page-settings-detail){
+ overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;
+ padding-bottom:calc(32px + env(safe-area-inset-bottom))!important
+}
+body.miniAppMode .shell>main>#page-app-dream.active{height:100%!important;max-height:100%!important;min-height:0!important;padding-top:6px!important}
+body.miniAppMode .shell>main>:is(#page-app-home,#page-app-marriage).active{
+ position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;
+ padding:0!important;margin:0!important;overflow:hidden!important
+}
+:is(#page-app-home,#page-app-marriage).active>iframe{width:100%!important;height:100%!important;display:block}
+#todoAppList,#xinchaoBody{align-content:start;grid-auto-rows:max-content}
+#todoAppList>*,#xinchaoBody>*{flex-shrink:0}
+body.miniAppMode .page.active,body.miniAppMode .page.active *,body .modalCard{
+ scrollbar-width:auto!important;scrollbar-color:auto!important
+}
+body.miniAppMode .page.active::-webkit-scrollbar,body.miniAppMode .page.active *::-webkit-scrollbar,body .modalCard::-webkit-scrollbar{
+ display:block!important;width:5px!important
+}
+body.miniAppMode .page.active::-webkit-scrollbar-thumb,body.miniAppMode .page.active *::-webkit-scrollbar-thumb,body .modalCard::-webkit-scrollbar-thumb{
+ background:rgba(87,101,133,.55);border-radius:6px
+}
+body.diaryMode #journalBook .journalV2Scroll{scrollbar-width:none!important}
+body.miniAppMode .page.active *::-webkit-scrollbar:horizontal{height:0!important}
+body .modal.show .modalCard{overflow-y:auto;overscroll-behavior-y:contain}
+@media(max-height:520px){
+ body.diaryMode #journalBook>.journalV2Page{padding-block:48px 8px!important}
+ body.diaryMode #journalBook .journalV2Scroll{height:calc(100% - 44px)!important}
+ body.diaryMode #journalBook .journalV2Rail{top:84px!important;bottom:12px!important}
+ #page-app-river .memorySeaViewport{min-height:0;height:54dvh}
+ #page-app-river .riverAppVerticalShell{min-height:0!important}
+}
 `;document.head.append(__lpScrollFix);
 function bindArchiveExports(){for(const [page,selector,label,keys] of [['diary','.journalIntegratedHead','日记',['diaries']],['app-papers','.miniAppActions','纸条',['papers']],['app-mail','.miniAppActions','信箱',['mail','capsules']]]){const host=document.querySelector('#page-'+page+' '+selector);if(!host)continue;const b=document.createElement('button');b.type='button';b.className=page==='diary'?'softBtn journalArchiveExport':'softBtn';b.textContent='导出';b.onclick=()=>{if(!hasNative()||!window.LittlePhoneNative.exportAppArchive)return toast('请在新版 Android 归栖中使用');if(!confirm('导出当前已加载的'+label+'记录为 ZIP？未同步的云端记录可能不在其中。'))return;const data={};for(const k of keys)data[k]=state[k]||[];const payload=JSON.stringify({format:'guiqi-app-archive',version:1,app:label,exported_at:new Date().toISOString(),complete:false,data});if(!window.LittlePhoneNative.exportAppArchive(payload))toast('无法开始导出，请重试')};host.append(b)}}bindArchiveExports();
 mergeStatuses({});try{readNative()}catch(e){console.warn('readNative boot',e)}loadPendingEvents();loadChatCache();loadBackgrounds();loadGlassPrefs();loadDesktopLayout();tick();setInterval(tick,1000);calcDays();applyAvatars();go('desktop',false);loadRemote().then(logOpenOnce).catch(()=>{});setInterval(()=>{try{readNative()}catch(e){console.warn('readNative timer',e)}if(document.hidden||state.page==='desktop')return;loadRemote().catch(()=>{})},60000);

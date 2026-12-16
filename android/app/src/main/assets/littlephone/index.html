@@ -3455,19 +3455,45 @@ function mountNavigation(){
   if(b){drawer.close();const k=b.dataset.route;if(['appearance','connection'].includes(k))openSettingsSection(k);else openMiniApp(k)}
   else if(e.target===drawer||e.target.closest('#gClose'))drawer.close();
  };
+ // Subpages without a shared header need a tap target even when Android takes edge swipes.
+ const edge=document.createElement('button');
+ edge.type='button';edge.id='gEdge';edge.ariaLabel='打开归栖菜单';edge.innerHTML=symbolFor('menu');
+ edge.onclick=showDrawer;document.body.append(edge);
  let origin;
- document.addEventListener('touchstart',e=>{
-  origin=null;if(!togetherMode||e.touches.length!==1||(!rootPages.includes(state.page)&&!drawer.open)||modalStack.length||document.querySelector('.chatSettingsLayer:not([hidden])'))return;
-  const t=e.touches[0];if(drawer.open||t.clientX<=29)origin=[t.clientX,t.clientY,drawer.open];
- },{passive:true});
- document.addEventListener('touchend',e=>{
-  if(!origin)return;const [x,y,open]=origin;origin=null;const t=e.changedTouches[0],dx=t.clientX-x;
-  if(Math.abs(dx)<55||Math.abs(t.clientY-y)>Math.abs(dx)*.6)return;
-  if(open&&dx<0)drawer.close();else if(!open&&dx>0)showDrawer();
- },{passive:true});
- document.addEventListener('touchcancel',()=>origin=null);
+ const capture={passive:true,capture:true};
+ function bindEdge(doc){
+  doc.addEventListener('touchstart',e=>{
+   origin=null;
+   if(!togetherMode||e.touches.length!==1||(!drawer.open&&!canUseDrawer()))return;
+   const t=e.touches[0];
+   if(drawer.open||t.clientX<=36)origin={x:t.clientX,y:t.clientY,open:drawer.open,page:state.page};
+  },capture);
+  doc.addEventListener('touchend',e=>{
+   if(!origin)return;
+   const {x,y,open,page}=origin;origin=null;
+   if(page!==state.page||!e.changedTouches.length)return;
+   const t=e.changedTouches[0],dx=t.clientX-x;
+   if(Math.abs(dx)<52||Math.abs(t.clientY-y)>Math.abs(dx)*.6)return;
+   if(open&&dx<0)drawer.close();else if(!open&&dx>0)showDrawer();
+  },capture);
+  doc.addEventListener('touchcancel',()=>origin=null,capture);
+ }
+ bindEdge(document);
+ // Touch events inside embedded pages never bubble into the parent.
+ const bound=new WeakSet();
+ for(const frame of document.querySelectorAll('#page-app-home iframe,#page-app-marriage iframe')){
+  const attach=()=>{try{
+   const doc=frame.contentDocument;
+   if(doc&&!bound.has(doc)){bindEdge(doc);bound.add(doc)}
+  }catch{/* Cross-origin frames still have the parent menu button. */}};
+  frame.addEventListener('load',attach);attach();
+ }
+}
+function canUseDrawer(){
+ return togetherMode&&!modalStack.length&&!document.querySelector('dialog[open]:not(#gDrawer),.chatSettingsLayer:not([hidden])');
 }
 function showDrawer(){
+ if(!canUseDrawer())return;
  const pair=$('#gPair');pair.replaceChildren();
  for(const who of ['ryan','daddy']){
   const src=getAvatarSrc(who),av=document.createElement(src?'img':'span');
@@ -3479,7 +3505,7 @@ function showDrawer(){
  $('#gCloud').innerHTML=symbolFor('cloud')+(!state.conn.connected?'未连接':state.remoteError?'同步异常':syncState.active?'同步中':state.pendingWrites.length||state.pendingEvents.length?'待同步':syncState.last?'已同步':'连接');
  const drawer=$('#gDrawer');
  if(drawer.open)return;
- const active={'app-phone':'calls',status:'phone',diary:'diary'}[state.page]||state.page.replace(/^app-/,'');
+ const active={'app-phone':'calls',status:'phone',diary:'diary','settings-detail':state.settingsSection}[state.page]||state.page.replace(/^app-/,'');
  drawer.querySelectorAll('[data-route]').forEach(el=>el.setAttribute('aria-current',el.dataset.route===active?'page':'false'));
  drawer.showModal();
  document.body.classList.add("gDrawerOpen");
@@ -3492,6 +3518,7 @@ function updateNav(){
  if(main)lastTab=state.page;
  document.body.classList.toggle('gTogether',togetherMode);
  document.body.classList.toggle('gRoot',main);
+ $('#gEdge').hidden=!togetherMode||main;
 }
 function layoutPicker(host){
  host.insertAdjacentHTML('afterbegin',`<section class="glass gChoose"><strong>界面布局</strong><div>${['小手机','归栖'].map((t,i)=>'<button aria-pressed="'+(togetherMode===!!i)+'" data-mode="'+i+'"><i>'+symbolFor(i?'chat':'home')+'</i><b>'+t+'</b><small>'+(i?'聊天 · 侧边栏':'桌面 · 小组件')+'</small></button>').join('')}</div>
@@ -5273,6 +5300,14 @@ body.gRoot #page-app-mail .miniAppActions{gap:2px!important}
 /* Android WebView can leave text sharp behind a modal. Soften the page itself, keeping the separate wallpaper visible. */
 body.gDrawerOpen > .shell{filter:blur(15px)!important;opacity:.32!important}
 body.gDrawerOpen #gDrawer .gGroup button{font-weight:500}
+#gEdge{display:none}
+body.gTogether:not(.gRoot) #gEdge:not([hidden]){
+ display:grid;place-items:center;position:fixed;left:0;top:43%;z-index:105;width:34px;height:52px;
+ border:1px solid #ffffffc9;border-left:none;border-radius:0 18px 18px 0;
+ color:var(--gInk);background:#edf6ffbc;backdrop-filter:blur(14px);
+ box-shadow:1px 3px 12px #233b5e25;touch-action:pan-y;padding:0 3px 0 0
+}
+#gEdge svg{width:18px}
 `;document.head.append(gStyle);mountNavigation();
 mergeStatuses({});try{readNative()}catch(e){console.warn('readNative boot',e)}loadPendingEvents();loadChatCache();loadBackgrounds();loadGlassPrefs();loadDesktopLayout();tick();setInterval(tick,1000);calcDays();applyAvatars();go('desktop',false);loadRemote().then(logOpenOnce).catch(()=>{});setInterval(()=>{try{readNative()}catch(e){console.warn('readNative timer',e)}syncTick()},60000);
 setInterval(()=>{refreshChatMessages().catch(()=>{})},3000);

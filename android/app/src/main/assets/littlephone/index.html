@@ -3404,9 +3404,11 @@ function openMiniApp(app){
 // GUIQI — navigation only. Keep the original desktop and all storage keys intact.
 const layoutKey='guiqi.layout.1', toneKey='guiqi.accent.1';
 const tabs=['app-chat','diary','app-mail','app-papers'];
+const archivePages=['diary','app-calendar','app-river'];
+const rootPages=[...tabs,...archivePages.slice(1)];
 const routes=['chat','diary','mail','papers'];
 const tones=[['初雪','#436fa6','#e1edff'],['山茶','#a75070','#fae3eb'],['薄荷','#24776c','#d5f2eb'],['暮紫','#7053a4','#ede3fc']];
-let togetherMode=localStorage.getItem(layoutKey)==='together',lastTab=tabs[0],reading=false;
+let togetherMode=localStorage.getItem(layoutKey)==='together',lastTab=tabs[0];
 const glyphs={
  chat:'M9 19l-5 2 1-5a9 8 0 1 1 4 3 M8 10h8 M8 14h4',
  diary:'M5 20V5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0 0 4h12 M14 3v9l-2-2-2 2V3',
@@ -3430,24 +3432,27 @@ const glyphs={
  menu:'M3 6h18M3 12h14M3 18h18'
 };
 const symbolFor=k=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="'+glyphs[k]+'"/></svg>';
-const groups=[['我们的家','home','marriage','gift','calendar'],['知归','memory','river','dream','xinchao'],['生活','health','todo','phone','calls']];
+const groups=[['我们的家','home','marriage','gift' ],['知归','memory','dream','xinchao'],['生活','health','todo','phone','calls']];
 const scene=`<svg viewBox="0 0 360 164" preserveAspectRatio="none" aria-hidden="true"><circle cx="294" cy="50" r="29" fill="#fff7e6"/><path fill="#fff" opacity=".44" d="M0 105Q100 140 204 87T360 90V164H0Z"/><path fill="currentColor" opacity=".19" d="M0 103Q99 69 201 121L360 89V164H0Z"/><path fill="currentColor" opacity=".23" d="M0 136Q140 174 290 116L360 130V164H0Z"/><path d="M240 50l6 3 6-6m1-9 6 3 6-6" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.6"/></svg>`;
 function setAccent(i){
  const [,a,b]=tones[i]||tones[0];
  document.body.style.setProperty('--gInk',a);document.body.style.setProperty('--gFog',b);
 }
 function mountNavigation(){
- $('#page-app-papers .miniAppActions').insertAdjacentHTML('afterbegin','<button class="softBtn" id="gPaperStyle"></button>');switchPapers();
  setAccent(localStorage.getItem(toneKey));
- document.body.insertAdjacentHTML('beforeend',`<nav id="gTabs" aria-label="归栖导航">${routes.map((k,i)=>'<button data-tab="'+i+'">'+symbolFor(k)+DESKTOP_APPS[k].label+'</button>').join('')}</nav>
+ document.body.insertAdjacentHTML('beforeend',`<nav id="gTabs" aria-label="归栖导航">${routes.map((k,i)=>'<button data-tab="'+i+'">'+symbolFor(k)+(i===1?'藏忆馆':DESKTOP_APPS[k].label)+'</button>').join('')}</nav>
  <dialog id="gDrawer" aria-label="归栖菜单"><div class="gPanel"><div class="gScene">${scene}<button id="gClose" aria-label="收起菜单">×</button><div id="gPair"></div><strong id="gNames"></strong><small id="gDays"></small></div>
  ${groups.map(([label,...keys])=>'<div class="gGroup"><small>'+label+'</small>'+keys.map(k=>'<button data-route="'+k+'">'+symbolFor(k)+(k==='home'?'像素小屋':DESKTOP_APPS[k].label)+'</button>').join('')+'</div>').join('')}
  <footer><button data-route="appearance">${symbolFor('paint')}装扮</button><button data-route="settings">${symbolFor('settings')}设置</button><button data-route="connection" id="gCloud"></button></footer></div></dialog>`);
- for(const page of tabs){
+ for(const page of rootPages){
   const root=$('#page-'+page),head=root.querySelector('.miniAppHead,.journalIntegratedHead,.chatAppHead');
-  const btn=document.createElement('button');btn.className='gMenu';btn.ariaLabel='打开归栖菜单';btn.innerHTML=symbolFor('menu');btn.onclick=()=>reading?closeReader():showDrawer();head.prepend(btn);
+  const btn=document.createElement('button');btn.className='gMenu';btn.ariaLabel='打开归栖菜单';btn.innerHTML=symbolFor('menu');btn.onclick=()=>showDrawer();head.prepend(btn);
  }
- $('#page-diary').insertAdjacentHTML('beforeend','<div id="gShelf"></div>');
+ const bar=document.createElement('nav');bar.id='gArchive';bar.ariaLabel='藏忆馆';
+ ['日记','日历','记忆星海'].forEach((name,i)=>{
+  const b=document.createElement('button');b.textContent=name;b.onclick=()=>go(archivePages[i],false);bar.append(b);
+ });
+ document.body.append(bar);
  $('#gTabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){document.activeElement.blur();go(tabs[+b.dataset.tab],false)}};
  const drawer=$('#gDrawer');
  drawer.onclick=e=>{
@@ -3457,7 +3462,7 @@ function mountNavigation(){
  };
  let origin;
  document.addEventListener('touchstart',e=>{
-  origin=null;if(!togetherMode||e.touches.length!==1||reading||!tabs.includes(state.page)||modalStack.length||document.querySelector('.chatSettingsLayer:not([hidden])'))return;
+  origin=null;if(!togetherMode||e.touches.length!==1||!rootPages.includes(state.page)||modalStack.length||document.querySelector('.chatSettingsLayer:not([hidden])'))return;
   const t=e.touches[0];if(drawer.open||t.clientX<=29)origin=[t.clientX,t.clientY,drawer.open];
  },{passive:true});
  document.addEventListener('touchend',e=>{
@@ -3481,24 +3486,15 @@ function showDrawer(){
  $('#gCloud').innerHTML=symbolFor('cloud')+(!state.conn.connected?'未连接':state.remoteError?'同步异常':syncState.active?'同步中':state.pendingWrites.length||state.pendingEvents.length?'待同步':syncState.last?'已同步':'连接');
  $('#gDrawer').showModal();
 }
-function drawShelf(){
- const shelf=$('#gShelf');if(!shelf||!togetherMode||state.page!=='diary')return;
- const list=journalSorted();
- shelf.innerHTML='<h2>日记 <small>'+list.length+' 篇</small></h2>'+(!list.length?'<p>这里还没有日记</p>':'')+
- list.map((d,i)=>'<button data-entry="'+i+'"><small>'+esc(d.date||'')+'</small><b>'+esc(d.title||'无题')+'</b><span>'+esc(String(d.content||'').slice(0,95))+'</span></button>').reverse().join('');
- shelfTools(shelf,list);
- shelf.onclick=e=>{const b=e.target.closest('[data-entry]');if(!b)return;state.journalCoverOpen=false;state.journalIndex=+b.dataset.entry;renderJournalV2()};
-}
-function closeReader(){state.journalCoverOpen=true;renderJournalV2()}
 function updateNav(){
- const main=togetherMode&&tabs.includes(state.page);
+ const main=togetherMode&&rootPages.includes(state.page);
  if(main)lastTab=state.page;
- reading=main&&state.page==='diary'&&!state.journalCoverOpen;
+ const archive=main&&archivePages.includes(state.page);
  document.body.classList.toggle('gTogether',togetherMode);
  document.body.classList.toggle('gRoot',main);
- document.body.classList.toggle('gReading',reading);
- const b=$('#page-diary .gMenu');if(b){b.innerHTML=reading?'‹':symbolFor('menu');b.ariaLabel=reading?'返回书架':'打开归栖菜单'}
- $$('#gTabs button').forEach((b,i)=>b.setAttribute('aria-current',tabs[i]===state.page?'page':'false'));
+ document.body.classList.toggle('gArchive',archive);
+ $$('#gArchive button').forEach((b,i)=>b.setAttribute('aria-current',archivePages[i]===state.page?'page':'false'));
+ $$('#gTabs button').forEach((b,i)=>b.setAttribute('aria-current',tabs[i]===state.page||archive&&i===1?'page':'false'));
 }
 function layoutPicker(host){
  host.insertAdjacentHTML('afterbegin',`<section class="glass gChoose"><strong>界面布局</strong><div>${['小手机','归栖'].map((t,i)=>'<button aria-pressed="'+(togetherMode===!!i)+'" data-mode="'+i+'"><i>'+symbolFor(i?'chat':'home')+'</i><b>'+t+'</b><small>'+(i?'聊天 · 侧边栏':'桌面 · 小组件')+'</small></button>').join('')}</div>
@@ -3512,42 +3508,10 @@ function layoutPicker(host){
   }catch{toast('未能保存，请检查本机存储')}
  };
 }
-let shelfKind='书架',shelfMonth='';
-function shelfTools(shelf,list){
- const h=shelf.querySelector('h2');
- h.insertAdjacentHTML('afterend','<div class="gSegment">'+['书架','日历','时间线'].map(t=>'<button data-view="'+t+'" aria-pressed="'+(t===shelfKind)+'">'+t+'</button>').join('')+'</div>');
- shelf.dataset.kind=shelfKind;
- shelf.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{shelfKind=b.dataset.view;drawShelf();shelf.scrollTop=0});
- if(shelfKind!=='日历')return;
- const months=[...new Set(list.map(d=>String(d.date||'').slice(0,7)).filter(x=>/^\d{4}-\d\d$/.test(x)))].sort().reverse();
- if(!months.length)return;
- if(!months.includes(shelfMonth))shelfMonth=months[0];
- const [y,m]=shelfMonth.split('-').map(Number);
- const cal=document.createElement('div');cal.className='gCalendar';
- cal.innerHTML='<select aria-label="选择日记月份">'+months.map(x=>'<option '+(x===shelfMonth?'selected':'')+'>'+x+'</option>').join('')+'</select><div>'+[...'一二三四五六日'].map(d=>'<small>'+d+'</small>').join('')+'</div><div></div>';
- const grid=cal.lastElementChild;
- for(let n=1;n<=new Date(y,m,0).getDate();n++){
-  const day=shelfMonth+'-'+String(n).padStart(2,'0'),i=list.findIndex(d=>d.date===day);
-  const b=document.createElement('button');b.textContent=n;
-  if(n===1)b.style.gridColumn=(new Date(y,m-1,1).getDay()+6)%7+1;
-  if(i<0)b.disabled=true;else b.dataset.entry=i;
-  grid.append(b);
- }
- cal.querySelector('select').onchange=e=>{shelfMonth=e.target.value;drawShelf()};
- shelf.querySelector('.gSegment').after(cal);
- shelf.querySelectorAll(':scope > [data-entry]').forEach(b=>b.hidden=!String(list[+b.dataset.entry].date).startsWith(shelfMonth));
-}
-function switchPapers(){
- const box=$('#paperAppList'),key='guiqi.compact.papers';
- box.addEventListener('click',e=>{if(togetherMode&&box.classList.contains('gCompact')&&!e.target.closest('button,input,textarea,a'))e.target.closest('.paperThreadCard')?.classList.toggle('gExpanded')});
- const update=()=>{const compact=localStorage.getItem(key)==='1';box.classList.toggle('gCompact',compact);$('#gPaperStyle').textContent=compact?'卡片':'列表'};
- $('#gPaperStyle').onclick=()=>{localStorage.setItem(key,localStorage.getItem(key)==='1'?'0':'1');update()};
- update();
-}
 
 function go(page,push=true){
   if(togetherMode&&(page==='home'||page==='desktop'))page=lastTab;
-  if(togetherMode&&tabs.includes(page))push=false;
+  if(togetherMode&&rootPages.includes(page))push=false;
   if(page==='home')page='desktop';
   if(page!=='desktop'&&state.page==='desktop'&&state.conn.connected&&syncState.ready&&Date.now()-syncState.last>60000&&!state.remoteError)loadRemote(true);
   if(page==='traces')page='app-river';
@@ -4067,10 +4031,6 @@ function bindJournalV2(d,list){
   root.onclick=e=>{if(e.target.closest('button,input,textarea,select,a,.journalV2NoteLayer'))return;const r=root.getBoundingClientRect(),dir=e.clientX<r.left+r.width/2?-1:1;if(dir<0){if(state.journalIndex<=0){state.journalCoverOpen=true;state.journalIndex=-1;renderJournalV2()}else{state.journalIndex--;renderJournalV2()}}else if(state.journalIndex<list.length-1){state.journalIndex++;renderJournalV2()}else{root.classList.remove('boundaryTap');void root.offsetWidth;root.classList.add('boundaryTap')}};
 }
 function renderJournalV2(){
-  if(togetherMode&&state.page==='diary'){
-    updateNav();
-    if(state.journalCoverOpen){drawShelf();return}
-  }
   const root=$('#journalBook'),list=journalSorted();if(!root)return;
   const prevScroll=root.querySelector('.journalV2Scroll'),prevPage=root.querySelector('.journalV2Page');
   if(prevScroll&&prevPage){state.journalReadPosition={id:String(prevPage.dataset.jv2Id||''),top:prevScroll.scrollTop,ratio:prevScroll.scrollTop/Math.max(1,prevScroll.scrollHeight-prevScroll.clientHeight)}}
@@ -4886,8 +4846,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){state.hidd
 function handleBack(){
  if($('#gDrawer')?.open){$('#gDrawer').close();return true}
  if(giftStore.view==="viewer"){giftCloseViewer();return true}if(window.GuiqiChatApiBack?.())return true;if(closeTopOverlay())return true;
- if(togetherMode&&reading){closeReader();return true}
- if(togetherMode&&tabs.includes(state.page)){if(state.page==='app-chat')return false;go('app-chat',false);return true}
+
+ if(togetherMode&&rootPages.includes(state.page)){if(state.page==='app-chat')return false;go('app-chat',false);return true}
  if(state.page==='settings-detail'){go('settings',false);return true}if(state.page!=='desktop'){go('desktop',false);return true}return false}
 
 
@@ -5145,7 +5105,7 @@ startDesktopDrag=function(id,el,e){const item=desktopFindItem(id);if(!item||!sta
 
 const __preview7PrevRenderJournal=renderJournal;renderJournal=function(){__preview7PrevRenderJournal();const root=$('#journalBook');if(root)root.classList.toggle('journalShowingCover',!!state.journalCoverOpen)};
 openJournalCoverAnimated=function(){if(state.journalAnimating)return;const list=journalSorted(),root=$('#journalBook');if(!root||!list.length)return;const cover=root.querySelector('.journalCover076');if(!cover){state.journalCoverOpen=false;state.journalIndex=0;renderJournal();return}state.journalAnimating=true;root.classList.add('journalTurning');const page=journalElement(journalPageMarkup(list[0],0,list.length));page.classList.add('journalLayerUnder');root.insertBefore(page,cover);state.journalCoverOpen=false;state.journalIndex=0;updateJournalPageNo(`1 / ${list.length}`);requestAnimationFrame(()=>requestAnimationFrame(()=>cover.classList.add('journalCoverOpenV3')));setTimeout(()=>{cover.remove();page.classList.remove('journalLayerUnder');root.classList.remove('journalTurning');bindJournalPageActions(list[0],list);bindJournalTurn();state.journalAnimating=false},650)};
-closeJournalToCoverAnimated=function(){if(state.journalAnimating)return;if(togetherMode){closeReader();return}const root=$('#journalBook'),current=root?.querySelector('.journalPhysicalPage');if(!root||!current)return;state.journalAnimating=true;root.classList.add('journalTurning');stripJournalIds(current);current.classList.add('journalLayerUnder');const cover=journalElement(journalCoverMarkup());cover.classList.add('journalCoverBackInV3');root.appendChild(cover);state.journalCoverOpen=true;state.journalIndex=-1;updateJournalPageNo('封面');setTimeout(()=>{current.remove();cover.classList.remove('journalCoverBackInV3');root.classList.remove('journalTurning');bindJournalTurn();state.journalAnimating=false},650)};
+closeJournalToCoverAnimated=function(){if(state.journalAnimating)return;const root=$('#journalBook'),current=root?.querySelector('.journalPhysicalPage');if(!root||!current)return;state.journalAnimating=true;root.classList.add('journalTurning');stripJournalIds(current);current.classList.add('journalLayerUnder');const cover=journalElement(journalCoverMarkup());cover.classList.add('journalCoverBackInV3');root.appendChild(cover);state.journalCoverOpen=true;state.journalIndex=-1;updateJournalPageNo('封面');setTimeout(()=>{current.remove();cover.classList.remove('journalCoverBackInV3');root.classList.remove('journalTurning');bindJournalTurn();state.journalAnimating=false},650)};
 stepJournalAnimated=function(delta){if(state.journalAnimating)return;const list=journalSorted();if(!list.length)return;if(state.journalIndex<0||state.journalIndex>=list.length)state.journalIndex=0;if(delta<0&&state.journalIndex===0){closeJournalToCoverAnimated();return}const next=Math.max(0,Math.min(list.length-1,state.journalIndex+delta)),root=$('#journalBook');if(next===state.journalIndex){if(root){root.style.setProperty('--nudge',delta>0?'5px':'-5px');root.classList.remove('boundaryTap');void root.offsetWidth;root.classList.add('boundaryTap');setTimeout(()=>root.classList.remove('boundaryTap'),220)}return}const current=root?.querySelector('.journalPhysicalPage');if(!root||!current){state.journalIndex=next;renderJournal();return}state.journalAnimating=true;root.classList.add('journalTurning');stripJournalIds(current);const incoming=journalElement(journalPageMarkup(list[next],next,list.length));state.journalIndex=next;updateJournalPageNo(`${next+1} / ${list.length}`);if(delta>0){incoming.classList.add('journalLayerUnder');root.insertBefore(incoming,current);requestAnimationFrame(()=>requestAnimationFrame(()=>current.classList.add('journalFlipForwardV3')));setTimeout(()=>{current.remove();incoming.classList.remove('journalLayerUnder');root.classList.remove('journalTurning');bindJournalPageActions(list[next],list);bindJournalTurn();state.journalAnimating=false},630)}else{current.classList.add('journalLayerUnder');incoming.classList.add('journalFlipBackwardInV3');root.appendChild(incoming);setTimeout(()=>{current.remove();incoming.classList.remove('journalFlipBackwardInV3');root.classList.remove('journalTurning');bindJournalPageActions(list[next],list);bindJournalTurn();state.journalAnimating=false},630)}};
 const __baseRenderAll=renderAll;renderAll=function(){__baseRenderAll();if(state.page==='desktop')renderDesktopShell();};
 
@@ -5251,12 +5211,12 @@ body.diaryMode #journalBook .journalRail,body.diaryMode .journalTurnLegend{displ
 }
 `;document.head.append(__lpScrollFix);
 function bindArchiveExports(){for(const [page,selector,label,keys] of [['diary','.journalIntegratedHead','日记',['diaries']],['app-papers','.miniAppActions','纸条',['papers']],['app-mail','.miniAppActions','信箱',['mail','capsules']]]){const host=document.querySelector('#page-'+page+' '+selector);if(!host)continue;const b=document.createElement('button');b.type='button';b.className=page==='diary'?'softBtn journalArchiveExport':'softBtn';b.textContent='导出';b.onclick=()=>{if(!hasNative()||!window.LittlePhoneNative.exportAppArchive)return toast('请在新版 Android 归栖中使用');if(!confirm('导出当前已加载的'+label+'记录为 ZIP？未同步的云端记录可能不在其中。'))return;const data={};for(const k of keys)data[k]=state[k]||[];const payload=JSON.stringify({format:'guiqi-app-archive',version:1,app:label,exported_at:new Date().toISOString(),complete:false,data});if(!window.LittlePhoneNative.exportAppArchive(payload))toast('无法开始导出，请重试')};host.append(b)}}bindArchiveExports();
-const gStyle=document.createElement('style');gStyle.textContent=`#gTabs,.gMenu,#gShelf,#gDrawer:not([open]),body.gRoot #systemHomePill,body.gTyping #gTabs,body.gReading #gTabs,body:has(.chatSettingsLayer:not([hidden])) #gTabs,body.gRoot.diaryMode:not(.gReading) #journalBook{display:none!important}
+const gStyle=document.createElement('style');gStyle.textContent=`#gTabs,.gMenu,#gDrawer:not([open]),body.gRoot #systemHomePill,body.gTyping #gTabs,body:has(.chatSettingsLayer:not([hidden])) #gTabs{display:none!important}
 .gTogether{--gNav:calc(68px + env(safe-area-inset-bottom,0px))}
-body.gTyping,body.gReading{--gNav:0px}
-body.gRoot:not(.gTyping):not(.gReading):not(:has(.chatSettingsLayer:not([hidden]))) #gTabs{
- display:flex!important;position:fixed;inset:auto 0 0;z-index:82;max-width:760px;margin:auto;height:var(--gNav);padding:5px 9px env(safe-area-inset-bottom);box-sizing:border-box;background:linear-gradient(115deg,#ffffffed,#f7faffee);border-top:1px solid #ffffff;box-shadow:0 -5px 28px #193d7710;backdrop-filter:blur(24px)}
-#gTabs button,.gMenu,#gDrawer button,.gChoose button,#gShelf button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;box-sizing:border-box}
+body.gTyping{--gNav:0px}
+body.gRoot:not(.gTyping):not(:has(.chatSettingsLayer:not([hidden]))) #gTabs{
+ display:flex!important;position:fixed;inset:auto 0 0;z-index:82;max-width:760px;margin:auto;height:var(--gNav);padding:5px 9px env(safe-area-inset-bottom);box-sizing:border-box;background:linear-gradient(115deg,#ffffffbc,#f7faffbd);border-top:1px solid #ffffff;box-shadow:0 -5px 28px #193d7710;backdrop-filter:blur(24px)}
+#gTabs button,.gMenu,#gDrawer button,.gChoose button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;box-sizing:border-box}
 #gTabs button{flex:1;display:grid;place-items:center;align-content:center;gap:2px;color:#647288;font-size:11px;letter-spacing:1px}
 #gTabs svg{box-sizing:content-box;padding:4px 16px;border-radius:22px;transition:.2s}
 #gTabs [aria-current=page]{color:var(--gInk);font-weight:700}
@@ -5268,17 +5228,10 @@ body.gRoot #page-app-chat .chatHeadText{flex:1;min-width:0}
 body.gRoot #page-app-chat .chatHeadText b{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 body.gRoot .miniAppHead{display:flex!important;align-items:center;gap:4px;flex-wrap:wrap}
 body.gRoot .miniAppTitle{flex:1;white-space:nowrap}
-body.gRoot .miniAppTitle small{display:none}
 body.gRoot .miniAppActions{display:flex;gap:4px;flex-wrap:wrap}
 body.gRoot .miniAppActions .softBtn{padding-inline:9px!important}
 body.gRoot #page-diary .journalIntegratedHead{left:10px!important;right:10px!important;width:auto!important;pointer-events:auto!important}
 body.gRoot .journalIntegratedHead .gMenu{margin-right:auto;background:#ffffffbd;border-radius:24px}
-body.gRoot.diaryMode:not(.gReading) #gShelf{display:block!important;position:absolute;inset:57px 0 var(--gNav);padding:4px 18px 24px;overflow:auto;touch-action:pan-y;color:#304362;background:linear-gradient(150deg,var(--gFog),#f8faff)}
-#gShelf h2{margin:15px 0 20px;font-size:26px}
-#gShelf small{font-size:12px;color:var(--gInk);font-weight:500;letter-spacing:1px}
-#gShelf button{width:100%;border-radius:18px;text-align:left;background:#ffffffcf;padding:18px;margin-bottom:12px;box-shadow:0 5px 16px #23466a08}
-#gShelf b{display:block;font-size:17px;margin:7px 0}
-#gShelf span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.75;color:#63728a}
 #gDrawer{position:fixed;inset:0 auto 0 0;width:min(86vw,368px);max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:none;background:#f5f8fc;color:#293d58;border-radius:0 26px 26px 0;overflow:hidden;box-shadow:18px 0 68px #1f31502c}
 #gDrawer[open]{animation:gSlide .22s ease-out}
 #gDrawer::backdrop{background:#18294052;backdrop-filter:blur(3px)}
@@ -5296,7 +5249,7 @@ body.gRoot.diaryMode:not(.gReading) #gShelf{display:block!important;position:abs
 .gGroup{margin:12px;padding:12px;background:white;border-radius:20px}
 .gGroup small{grid-column:1/-1;padding:0 6px;color:#697991;font-size:12px;letter-spacing:2px}
 #gDrawer .gGroup button,#gDrawer footer button{display:flex;align-items:center;gap:8px;text-align:left;font-size:14px;padding:7px 3px;min-height:42px}
-#gDrawer button:active,#gShelf button:active{background:var(--gFog);border-radius:16px}
+#gDrawer button:active:active{background:var(--gFog);border-radius:16px}
 #gDrawer button svg{color:var(--gInk);flex:none}
 #gDrawer footer{position:sticky;bottom:0;display:flex;justify-content:space-around;background:#fffc;backdrop-filter:blur(20px);padding:8px 5px calc(9px + env(safe-area-inset-bottom))}
 #gDrawer #gCloud{font-size:12px}
@@ -5309,13 +5262,6 @@ body.gRoot.diaryMode:not(.gReading) #gShelf{display:block!important;position:abs
 .gChoose [data-tone] i{width:21px;height:21px;border-radius:50%}
 @media(prefers-reduced-motion:reduce){#gDrawer[open]{animation:none}}
 body.gRoot.diaryMode #page-diary.active .journalIntegratedHead{max-width:none!important;width:auto!important;left:10px!important;right:10px!important;min-width:0!important;z-index:88!important;transform:none!important}
-body.gTogether #page-app-chat :is(.chatAvatar,.chatHeadAvatar){display:grid;place-items:center;background:var(--gFog);color:var(--gInk);font-weight:600}
-body.gTogether #page-app-chat .chatHeadAvatar{height:40px;width:40px;flex:none}
-body.gTogether #page-app-chat .chatHeadText small{color:var(--gInk)}
-body.gRoot #page-app-chat .chatAppHead{background:linear-gradient(115deg,#ffffffdb,var(--gFog))!important;border-radius:20px!important;margin-top:6px}
-body.gRoot .miniAppHead .miniAppTitle{font-size:22px!important}
-body.gRoot .miniAppHead{min-height:56px}
-body.gRoot #page-app-chat .chatComposer button[type=submit]{background:var(--gInk)!important;color:white!important}
 .gPanel{display:flex;flex-direction:column}
 .gPanel>*{flex:none}
 .gGroup+.gGroup{margin-top:0}
@@ -5324,22 +5270,15 @@ body.gRoot #page-app-chat .chatComposer button[type=submit]{background:var(--gIn
 body.gRoot .miniAppHead .appSearchIcon{position:static!important;transform:none!important}
 body.gRoot #page-app-mail .miniAppActions{gap:2px!important}
 @media(max-width:360px){body.gRoot .miniAppActions .softBtn{padding-inline:5px!important;font-size:12px!important}}
-#gShelf .gSegment{display:flex;gap:4px;margin:0 0 16px;padding:4px;background:#ffffff99;border-radius:16px}
-#gShelf .gSegment button{margin:0;text-align:center;padding:8px;font-size:13px;background:transparent;box-shadow:none}
-#gShelf .gSegment [aria-pressed=true]{background:white;color:var(--gInk);font-weight:bold;box-shadow:0 1px 6px #26447010}
-#gShelf[data-kind=时间线]>button{border-left:2px solid var(--gInk);border-radius:0;background:transparent;box-shadow:none;margin:0;padding:10px 16px}
-#gShelf[data-kind=时间线]>button span{display:none}
-#gShelf .gCalendar{background:#fff;border-radius:20px;margin-bottom:14px;padding:12px}
-#gShelf .gCalendar select{font:inherit;border:0;color:var(--gInk);background:none;margin-bottom:12px}
-#gShelf .gCalendar>div{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px}
-#gShelf .gCalendar button{padding:8px 0;margin:0;font-size:14px;text-align:center;box-shadow:none;background:var(--gFog);color:var(--gInk)}
-#gShelf .gCalendar button:disabled{background:none;color:#97a2b0}
-#gPaperStyle{display:none}
-body.gRoot #gPaperStyle{display:inline-flex}
-body.gRoot #paperAppList.gCompact .paperThreadCard{padding:13px!important;box-shadow:none!important;border-radius:8px!important;margin-block:2px!important;transform:none!important}
-body.gRoot #paperAppList.gCompact .paperThreadCard:not(:focus-within):not(.gExpanded) :is(.paperReplyRow,.paperReplies){display:none}
-body.gRoot #paperAppList.gCompact .paperRoot{margin-block:5px!important;font-size:14px!important}
-body.gRoot #paperAppList.gCompact .paperThreadCard:not(.gExpanded) .paperRoot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gArchive{display:none}
+body.gArchive{--topNav:calc(46px + env(safe-area-inset-top,0px))}
+body.gArchive #gArchive{display:flex;position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;margin:auto;width:min(96%,540px);height:42px;padding:4px;box-sizing:border-box;background:#ffffff95;backdrop-filter:blur(18px);border:1px solid #fff9;border-radius:21px;z-index:81}
+#gArchive button{flex:1;border:none;background:none;font:inherit;font-size:14px;color:#49556b;border-radius:20px}
+#gArchive [aria-current=page]{background:var(--gFog);color:var(--gInk);font-weight:600}
+body.gArchive.diaryMode .shell>main>#page-diary.active{top:var(--topNav)!important;height:calc(100% - var(--topNav) - var(--gNav))!important;bottom:auto!important}
+body.gArchive.miniAppMode .shell>main>.page.active:is(#page-app-river,#page-app-calendar){padding-top:var(--topNav)!important;padding-bottom:calc(var(--gNav) + 22px)!important}
+body.gArchive.diaryMode #page-diary.active .journalIntegratedHead{top:calc(var(--topNav) + 5px)!important}
+body.gArchive.diaryMode #gTabs{z-index:155}
 `;document.head.append(gStyle);mountNavigation();
 mergeStatuses({});try{readNative()}catch(e){console.warn('readNative boot',e)}loadPendingEvents();loadChatCache();loadBackgrounds();loadGlassPrefs();loadDesktopLayout();tick();setInterval(tick,1000);calcDays();applyAvatars();go('desktop',false);loadRemote().then(logOpenOnce).catch(()=>{});setInterval(()=>{try{readNative()}catch(e){console.warn('readNative timer',e)}syncTick()},60000);
 setInterval(()=>{refreshChatMessages().catch(()=>{})},3000);

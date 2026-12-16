@@ -616,7 +616,8 @@ async function ensureSchema(env) {
         id TEXT PRIMARY KEY, payload_json TEXT NOT NULL DEFAULT '{}', updated_at TEXT NOT NULL
       )`
     ];
-    schemaReady = env.DB.batch(ddl.map(sql => env.DB.prepare(sql))).then(async () => {
+    const statements = ddl.map(sql => env.DB.prepare(sql));
+    schemaReady = (typeof env.DB.batch === "function" ? env.DB.batch(statements) : Promise.all(statements.map(stmt => stmt.run()))).then(async () => {
       const alters = [
         "ALTER TABLE lp_papers ADD COLUMN reply_to TEXT NOT NULL DEFAULT ''",
         "ALTER TABLE lp_chat_messages ADD COLUMN thinking TEXT NOT NULL DEFAULT ''",

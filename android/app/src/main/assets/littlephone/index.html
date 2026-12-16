@@ -3600,9 +3600,14 @@ function postFromMe(m){
 function postKey(m,future){
  return 'guiqi.opened.'+(future?'f.':'m.')+String(m.id||'')+'.'+String(m.created_at||'');
 }
+function recipientRead(m,future){
+ if(m.locked||m.unlocked===false)return false;
+ if(postFromMe(m))return m.daddy_seen===true||m.daddy_seen===1;
+ return postSeen(m,future);
+}
 function postSeen(m,future){
  if(postFromMe(m))return true;
- if(m.user_seen??m.seen??false)return true;
+ if([m.user_seen,m.seen].some(v=>v===true||v===1))return true;
  try{return !!m.id&&localStorage.getItem(postKey(m,future))==='1'}catch{return false}
 }
 function postOpened(m,future){
@@ -3623,15 +3628,15 @@ function postCounts(){
 }
 function postCard(m,future,index){
  const locked=future&&(m.locked||m.unlocked===false);
- const mine=postFromMe(m),seen=!locked&&postSeen(m,future);
+ const mine=postFromMe(m),seen=!locked&&recipientRead(m,future);
  const from=actorName(m.author),to=actorName(mine?'daddy':'user');
  const date=m.created_at?formalMailDate(m.created_at):'日期未记';
  const unlock=String(m.unlock_at||'').slice(0,10).replaceAll('-','.');
- const word=locked?'封存中':mine?'已寄出':seen?'已拆':future?'可拆封':'未拆';
- const preview=seen&&!mine?String(m.content||'').trim().replace(/\s+/g,' ').slice(0,22):'';
+ const word=locked?'封存中':mine?(seen?'对方已拆':m.daddy_seen==null?'已寄出':'等待回执'):seen?'已拆':future?'可拆封':'未拆';
+ 
  const search=[from,to,date,m.created_at,m.unlock_at,word,locked?'':m.content].join(' ');
- return '<button type="button" class="postCard mailAppCard '+(locked?'tied':mine?'sent':seen?'unsealed':'fresh')+'" data-post-index="'+index+'" data-post-id="'+esc(String(m.id||''))+'" '+(!locked&&!seen?'data-new':'')+' data-search-text="'+esc(search)+'">'+
- '<span class="postLetter"><span>'+esc(preview||'归栖 · 私人书信')+'</span></span>'+
+ return '<button type="button" class="postCard mailAppCard '+(locked?'tied':seen?'unsealed':mine?'sent':'fresh')+'" data-post-index="'+index+'" data-post-id="'+esc(String(m.id||''))+'" '+(!locked&&!mine&&!seen?'data-new':'')+' data-search-text="'+esc(search)+'">'+
+ '<span class="postLetter" aria-hidden="true"></span>'+
  '<span class="postFace"></span><span class="postFlap"></span>'+
  '<span class="postMark"><i>归 栖</i><b>'+esc(date)+'</b><i>✧ ☾ ✧</i></span>'+
  '<span class="sealHolder">'+mailPaperStamp(m)+'</span>'+
@@ -3654,31 +3659,46 @@ function renderPost(){
     if(!live||live.locked||live.unlocked===false)return;
     if(k)openUnifiedMail({...live,future:true});else openMailDetail(live.id);
    };
-   if(postSeen(m,!!k))open();else playOpening(card,!!k,open);
+   if(postFromMe(m)||recipientRead(m,!!k))open();else playOpening(card,!!k,open);
   };
  });
  postCounts();miniApplySearch('mail');
 }
 function playOpening(source,future,done){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){done();return}
- const dialog=document.createElement('dialog'),book=source.classList.contains('volume');
- dialog.id='openingStage';dialog.ariaLabel=book?'翻开日记':'拆信';
  const rect=source.getBoundingClientRect();
+ if(source.matches('[data-volume]')){
+  done();
+  const sheet=$('.contentsSheet');
+  if(!sheet||!sheet.animate)return;
+  const end=sheet.getBoundingClientRect();
+  const x=rect.left+rect.width/2-end.left-end.width/2;
+  const y=rect.top+rect.height/2-end.top-end.height/2;
+  sheet.animate([
+   {transform:'translate('+x+'px,'+y+'px) scale(.18,.55) rotate(-3deg)',opacity:0},
+   {transform:'translate('+x*.65+'px,'+y*.65+'px) scale(.62,.8) rotate(-2deg)',opacity:.98,offset:.35},
+   {transform:'none',opacity:1}
+  ],{duration:460,easing:'cubic-bezier(.23,.65,.3,1)'});
+  const lid=document.createElement('div');lid.className='realLid';
+  lid.style.setProperty('--cloth',source.style.getPropertyValue('--binding')||'#69462b');
+  lid.innerHTML='<span>✧</span><b>'+esc(source.getAttribute('aria-label')||'日记')+'</b><small>归 栖</small>';
+  sheet.append(lid);
+  const flip=lid.animate([{transform:'perspective(950px) rotateY(0deg)'},{transform:'perspective(950px) rotateY(-100deg)'}],{delay:310,duration:470,fill:'both',easing:'ease-in-out'});
+  flip.onfinish=()=>lid.remove();
+  return;
+ }
+ const dialog=document.createElement('dialog');
+ dialog.id='openingStage';dialog.ariaLabel='拆信';
  dialog.style.setProperty('--dx',rect.left+rect.width/2-innerWidth/2+'px');
  dialog.style.setProperty('--dy',rect.top+rect.height/2-innerHeight/2+'px');
- if(book){
-  dialog.innerHTML='<div class="takeBook"><div class="bookBody"></div><div class="bookLid"><span>✧</span><b>'+esc(source.getAttribute('aria-label'))+'</b><small>归 栖</small></div></div>';
-  dialog.style.setProperty('--cloth',source.style.getPropertyValue('--binding'));
- }else{
   const copy=source.cloneNode(true);copy.disabled=true;copy.removeAttribute('data-search-text');copy.removeAttribute('data-new');
   if(future)copy.insertAdjacentHTML('beforeend',ribbonArt);
   dialog.append(copy);
- }
  const page=state.page;
  document.body.append(dialog);dialog.showModal();
  let finished=false;
  const finish=()=>{if(finished||!dialog.open)return;finished=true;dialog.close();dialog.remove();if(page===state.page)done()};
- const timer=setTimeout(finish,book?1020:1200);
+ const timer=setTimeout(finish,930);
  dialog.onclick=finish;dialog.addEventListener('cancel',()=>clearTimeout(timer));
  dialog.onclose=()=>{clearTimeout(timer);dialog.remove()};
 }
@@ -4415,7 +4435,7 @@ function unifiedMailItems(){return rootMailItems().map(x=>({...x,_kind:'mail',fu
 function mailThread(rootId){return (state.mail||[]).filter(m=>String(m.id)===String(rootId)||String(m.reply_to||'')===String(rootId)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))}
 function mailCanPreview(m){return !m.locked&&seenState(m,'user')&&String(m.content||'').trim()}
 function bubbleHtml(item){const side=authorSide(item.author),src=getAvatarSrc(side==='user'?'ryan':'daddy'),name=actorName(side);return `<div class="bubbleRow ${side}">${side==='daddy'?`<span class="bubbleAvatar">${src?`<img src="${esc(src)}">`:esc(name[0]||'D')}</span>`:''}<div class="bubble"><div class="authoredText ${side}">${esc(item.content||'')}</div><div class="bubbleMeta ${side==='user'?'identityUser':'identityDaddy'}">${esc(name)} · ${fmt(item.created_at)}</div></div>${side==='user'?`<span class="bubbleAvatar">${src?`<img src="${esc(src)}">`:esc(name[0]||'瑞')}</span>`:''}</div>`}
-async function openUnifiedMail(m){if(!m)return;if(m.future){if(m.locked)return toast(`要到 ${m.unlock_at||'那一天'} 才能打开`);openDetail('未来信',`${formalLetterHtml(m,{future:true})}<div class="seenPair"><span class="seenChip ${seenState(m,'user')?'on':''}">${esc(actorName('user'))} · ${seenState(m,'user')?'已拆':'未拆'}</span><span class="seenChip ${seenState(m,'daddy')?'on':''}">${esc(actorName('daddy'))} · ${seenState(m,'daddy')?'已拆':'未拆'}</span></div>`);postOpened(m,true);if(!seenState(m,'user')&&state.conn.connected){try{await nativeRequest('POST','/api/capsules/read',{id:m.id,actor:'user'});m.user_seen=true;const saved=state.capsules.find(x=>String(x.id)===String(m.id));if(saved)saved.user_seen=true;renderCapsules();renderMail()}catch{}}return}return openMailDetail(m.id)}
+async function openUnifiedMail(m){if(!m)return;if(m.future){if(m.locked)return toast(`要到 ${m.unlock_at||'那一天'} 才能打开`);openDetail('未来信',`${formalLetterHtml(m,{future:true})}<div class="seenPair"><span class="seenChip ${'on'}">${esc(actorName('user'))} · ${'已拆'}</span><span class="seenChip ${seenState(m,'daddy')?'on':''}">${esc(actorName('daddy'))} · ${postFromMe(m)&&m.daddy_seen==null?'暂无回执':seenState(m,'daddy')?'已拆':'未拆'}</span></div>`);postOpened(m,true);if(!seenState(m,'user')&&state.conn.connected){try{await nativeRequest('POST','/api/capsules/read',{id:m.id,actor:'user'});m.user_seen=true;const saved=state.capsules.find(x=>String(x.id)===String(m.id));if(saved)saved.user_seen=true;renderCapsules();renderMail()}catch{}}return}return openMailDetail(m.id)}
 function mailReplyNoteHtml(item){const side=authorSide(item.author);return `<article class="mailReplyNote"><div class="mailReplyNoteMeta"><span>${esc(actorName(item.author||''))} · 回信</span><time>${esc(formalMailDate(item.created_at))}</time></div><div class="mailReplyNoteBody authoredText ${side}">${esc(item.content||'')}</div></article>`;}
 async function sendMailReply(rootId){
  const input=$('#mailReplyText'),button=$('#mailReplySend'),content=input?.value.trim();
@@ -4424,7 +4444,7 @@ async function sendMailReply(rootId){
  try{await apiWrite('/api/mail',{author:'user',content,reply_to:rootId});await loadRemote();await openMailDetail(rootId);toast('回信已放在原信下面');}
  catch(e){toast(e?.message||'回信发送失败');if(button){button.disabled=false;button.textContent='寄出回信';}}
 }
-async function openMailDetail(id){const roots=rootMailItems(),index=Math.max(0,roots.findIndex(x=>String(x.id)===String(id))),m=roots[index]||state.mail.find(x=>String(x.id)===String(id));if(!m)return;state.mailOpenId=m.id;const thread=mailThread(m.id),replies=thread.filter(x=>String(x.id)!==String(m.id));openDetail('一封信',`${formalLetterHtml(m)}<div class="seenPair" style="margin-top:10px"><span class="seenChip ${seenState(m,'user')?'on':''}">${esc(actorName('user'))} · ${seenState(m,'user')?'已拆':'未拆'}</span><span class="seenChip ${seenState(m,'daddy')?'on':''}">${esc(actorName('daddy'))} · ${seenState(m,'daddy')?'已拆':'未拆'}</span></div><div class="mailReplyThread"><div class="mailReplyThreadTitle">往来回信 · ${replies.length} 封</div>${replies.map(mailReplyNoteHtml).join('')}</div><div class="replyBox"><textarea class="field" id="mailReplyText" placeholder="回一封信……"></textarea><button class="softBtn" id="mailReplySend">寄出回信</button></div><div class="letterNav"><button class="softBtn" id="mailPrev">‹ 上一封</button><button class="paperDeleteLink" id="detailDeleteMail">删除</button><button class="softBtn" id="mailNext">下一封 ›</button></div>`);$('#detailDeleteMail').onclick=()=>deleteItem('/api/mail/delete',m.id,'这封信',()=>hide('#detailModal'));$('#mailPrev').onclick=()=>roots.length&&openMailDetail(roots[(index-1+roots.length)%roots.length].id);$('#mailNext').onclick=()=>roots.length&&openMailDetail(roots[(index+1)%roots.length].id);$('#mailReplySend').onclick=()=>sendMailReply(m.id);postOpened(m,false);if(!seenState(m,'user')&&state.conn.connected){try{await nativeRequest('POST','/api/mail/read',{id:m.id,actor:'user'});m.user_seen=true;renderCapsules();renderMail()}catch{}}}
+async function openMailDetail(id){const roots=rootMailItems(),index=Math.max(0,roots.findIndex(x=>String(x.id)===String(id))),m=roots[index]||state.mail.find(x=>String(x.id)===String(id));if(!m)return;state.mailOpenId=m.id;const thread=mailThread(m.id),replies=thread.filter(x=>String(x.id)!==String(m.id));openDetail('一封信',`${formalLetterHtml(m)}<div class="seenPair" style="margin-top:10px"><span class="seenChip ${'on'}">${esc(actorName('user'))} · ${'已拆'}</span><span class="seenChip ${seenState(m,'daddy')?'on':''}">${esc(actorName('daddy'))} · ${postFromMe(m)&&m.daddy_seen==null?'暂无回执':seenState(m,'daddy')?'已拆':'未拆'}</span></div><div class="mailReplyThread"><div class="mailReplyThreadTitle">往来回信 · ${replies.length} 封</div>${replies.map(mailReplyNoteHtml).join('')}</div><div class="replyBox"><textarea class="field" id="mailReplyText" placeholder="回一封信……"></textarea><button class="softBtn" id="mailReplySend">寄出回信</button></div><div class="letterNav"><button class="softBtn" id="mailPrev">‹ 上一封</button><button class="paperDeleteLink" id="detailDeleteMail">删除</button><button class="softBtn" id="mailNext">下一封 ›</button></div>`);$('#detailDeleteMail').onclick=()=>deleteItem('/api/mail/delete',m.id,'这封信',()=>hide('#detailModal'));$('#mailPrev').onclick=()=>roots.length&&openMailDetail(roots[(index-1+roots.length)%roots.length].id);$('#mailNext').onclick=()=>roots.length&&openMailDetail(roots[(index+1)%roots.length].id);$('#mailReplySend').onclick=()=>sendMailReply(m.id);postOpened(m,false);if(!seenState(m,'user')&&state.conn.connected){try{await nativeRequest('POST','/api/mail/read',{id:m.id,actor:'user'});m.user_seen=true;renderCapsules();renderMail()}catch{}}}
 function renderMail(){
  const root=$('#mailList');if(!root)return;
  const items=unifiedMailItems();
@@ -5499,15 +5519,10 @@ body{--stationery:url(data:image/webp;base64,UklGRvahAABXRUJQVlA4IOqhAACwfAKdASq
 .postTray .postCard:nth-child(odd){rotate:-.7deg}
 .postTray .postCard:nth-child(even){rotate:.65deg}
 .postTray .postCard+.postCard{margin-top:6%}
-.postTray .postCard.unsealed{margin-top:13%}
 .postFace,.postFlap{position:absolute;inset:0;border-radius:2px;background:var(--stationery) center/100% 100%;pointer-events:none}
 .postFace{clip-path:polygon(0 0,50% 71%,100% 0,100% 100%,0 100%)}
 .postFlap{clip-path:polygon(0 0,100% 0,100% 1%,50% 72%,0 1%);transform-origin:top}
-.postLetter{position:absolute;inset:4% 6% 6%;background:repeating-linear-gradient(#fff9e9 0 24px,#dac6ae 24px 25px);box-shadow:0 0 6px #60341845;padding:3% 5%;font-size:14px;border:1px solid #dbbf94}
-.postLetter>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.unsealed .postLetter{transform:translateY(-17%) rotate(-1deg)}
-.unsealed .postFlap{clip-path:polygon(0 0,52% 22%,100% 0,100% 100%,0 100%);transform:translateY(18%) scaleY(.82)}
-.unsealed .postFace{clip-path:polygon(0 18%,50% 37%,100% 18%,100% 100%,0 100%)}
+.postLetter{position:absolute;inset:4% 6% 6%;background:linear-gradient(110deg,#e9cf9e,#fff9eb 7%,#fff4dd);box-shadow:0 0 6px #60341845;padding:3% 5%;font-size:14px;border:1px solid #dbbf94}
 .postMark{position:absolute;top:4%;right:19%;width:22%;aspect-ratio:1;box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex-direction:column;border:3px double currentColor;border-radius:50%;font:3.45cqw Georgia,serif;line-height:1.28;rotate:4deg;color:#663e2a}
 .postMark b{font-weight:500;border-block:1px solid;padding:2px 0}
 .postMark i{font-style:normal;font-size:3.2cqw}
@@ -5519,11 +5534,6 @@ body{--stationery:url(data:image/webp;base64,UklGRvahAABXRUJQVlA4IOqhAACwfAKdASq
 .postNames b,.postNames i{display:block;font-weight:500;font-size:4.5cqw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .postNames i{font-size:3.9cqw;margin-right:4%}
 .postState{position:absolute;left:6%;bottom:13%;border:1px solid;border-radius:3px;rotate:-7deg;font:600 4cqw serif;padding:1% 3%;letter-spacing:2px;color:#903320;background:#fff5}
-.unsealed .postState,.sent .postState{color:#4a5e47}
-.unsealed .postMark{top:27%;right:18%;width:21%}
-.unsealed .sealHolder{top:77%;opacity:.75;rotate:9deg}
-.unsealed .postNames{top:66%}
-.unsealed .postFlap{filter:brightness(1.02)}
 .postTag{position:absolute;bottom:2%;left:4%;font:3.5cqw Georgia,serif;background:#fff2d5;border:1px solid #bc915a;box-shadow:1px 2px 3px #5d2d2040;padding:1% 3%;z-index:2}
 .postRibbon{position:absolute;left:14%;top:0;height:100%;width:4%;background:linear-gradient(90deg,#560d16,#b13537,#811d27,#490919);box-shadow:2px 1px 4px #42131a55}
 .postRibbon:after,.postRibbon:before{content:'';position:absolute;top:46%;width:10cqw;height:5cqw;border:1cqw solid #871f2b;border-radius:65% 10% 50% 10%;right:38%;rotate:28deg;background:#601622;box-shadow:1px 2px 3px #40121255}
@@ -5533,28 +5543,14 @@ body{--stationery:url(data:image/webp;base64,UklGRvahAABXRUJQVlA4IOqhAACwfAKdASq
 #openingStage::backdrop{background:#2112087a;backdrop-filter:blur(6px)}
 #openingStage .postCard{animation:postLift .4s both;pointer-events:none;opacity:1}
 #openingStage .postRibbon,#openingStage .postTag{animation:unbind .41s both}
-#openingStage .sealHolder{animation:breakWax .28s .28s forwards}
-#openingStage .postFlap{animation:liftLid .46s .43s forwards}
-#openingStage .postLetter{animation:pullNote .49s .72s forwards}
-.takeBook{position:relative;margin:auto;width:min(57vw,34dvh);aspect-ratio:.7;transform-style:preserve-3d;animation:postLift .55s both}
-.bookBody,.bookLid{position:absolute;inset:0;border-radius:3px 9px 9px 3px;box-shadow:0 4px 10px #1907006b;background:repeating-linear-gradient(#fff4d8 0 20px,#e7d4b4 20px 21px)}
-.bookLid{transform-origin:left;background:linear-gradient(90deg,#0006,transparent 4%,#fff2 6%,#0004 8%,transparent 10%),var(--cloth);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;color:#ffdf9a;outline:4px double #eac27f;outline-offset:-14px;animation:liftLid .49s .52s forwards;font:18px serif}
-.bookLid span{font-size:40px}
-@keyframes postLift{from{transform:translate(var(--dx),var(--dy)) rotateY(-80deg) scale(.56)}to{transform:translate(0) rotateY(0)}}
+#openingStage .sealHolder{animation:breakWax .21s .18s forwards}
+#openingStage .postFlap{animation:liftLid .36s .32s forwards}
+#openingStage .postLetter{animation:pullNote .38s .55s forwards}
 @keyframes unbind{to{transform:translateX(-70px) rotate(-20deg);opacity:0}}
 @keyframes breakWax{to{transform:translate(-50%,-110%) rotate(-24deg);opacity:0}}
 @keyframes liftLid{to{transform:rotateX(165deg)}}
-@keyframes turnCover{to{transform:rotateY(-149deg)}}
-.bookLid{animation-name:turnCover}
 @keyframes pullNote{to{transform:translateY(-65%) scale(1.08)}}
 /* An opened envelope shows the pocket, with its folded flap behind the sheet. */
-.unsealed .postFlap{display:none}
-.unsealed .postFace{background:linear-gradient(135deg,transparent 49.4%,#aa774744 49.7%,#fff6df 50%,transparent 50.6%) left bottom/50% 87% no-repeat,linear-gradient(225deg,transparent 49.4%,#aa774744 49.7%,#fff6df 50%,transparent 50.6%) right bottom/50% 87% no-repeat,linear-gradient(170deg,#fff7e6aa,#e6ba8950),var(--stationery) left 85%/780% 500%;clip-path:polygon(0 12%,50% 36%,100% 12%,100% 100%,0 100%);box-shadow:inset 0 -2px 6px #77451c33}
-.unsealed .postMark{right:8%;top:23%}
-.unsealed .sealHolder{display:none}
-.unsealed .postNames{top:63%}
-.unsealed .postLetter{padding-right:7%;padding-top:3.8%;font-size:4.2cqw}
-.unsealed .postState{bottom:16%}
 .postRibbon:after,.postRibbon:before{display:none}
 .postBow{position:absolute;top:36%;width:28%;left:2%;filter:drop-shadow(0 2px 1px #38110055)}
 #openingStage .postBow{animation:unbind .4s both}
@@ -5565,6 +5561,26 @@ body{--stationery:url(data:image/webp;base64,UklGRvahAABXRUJQVlA4IOqhAACwfAKdASq
 .postCard .postNames i{font-size:clamp(12px,4.1cqw,20px)}
 #openingStage .postCard{animation-name:liftMail}
 @keyframes liftMail{from{transform:translate(var(--dx),var(--dy)) scale(.94)}to{transform:translate(0)}}
+/* Collected letters keep the embossed flap, without a loose sheet or wax closure. */
+.unsealed .postLetter{display:none}
+.unsealed .postFlap,.unsealed .postFace{filter:saturate(.72)}
+.unsealed .sealHolder{filter:none}
+.unsealed .sealHolder .guiqiWaxSeal{background:transparent!important;clip-path:none!important;border:1px solid #99642e80!important;border-radius:50%;box-shadow:inset 0 1px 2px #7c4a2544,0 1px #fff9!important}
+.unsealed .sealHolder .guiqiWaxSeal:before,.unsealed .sealHolder .guiqiWaxSeal:after{display:none}
+.unsealed .sealHolder .guiqiWaxSeal svg{color:#956233;filter:drop-shadow(0 1px 0 #fff)!important}
+.unsealed .postState{color:#355c42;border:3px double;padding:.6% 2%;background:#fff5}
+.sent .postState{color:#6b492a}
+.postMark:before{right:105%;font-size:6cqw}
+.postMark b{letter-spacing:-.04em}
+.contentsSheet{min-height:min(46vh,360px);box-shadow:inset 5px 0 7px #6a3f183d,0 2px #c6ae87,0 5px #fff3cf,0 8px #b99967,0 20px 42px #170900a6}
+.realLid{position:absolute;inset:0;transform-origin:left;backface-visibility:hidden;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;color:#ffe1a5;background:linear-gradient(90deg,#0007,transparent 4%,#ffffff29 6%,#0004 8%,transparent 10%),repeating-linear-gradient(37deg,#fff1 0,transparent 1px,transparent 3px),var(--cloth);outline:4px double #dfb77a;outline-offset:-13px;font:19px serif}
+.realLid span{font-size:40px}
+.realLid b{border-block:1px solid #deb77c;padding:13px 10px;font-weight:400;letter-spacing:3px}
+.realLid small{letter-spacing:7px}
+#openingStage{top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);margin:0}
+.unsealed .sealHolder{top:83%;filter:none}
+.unsealed .sealHolder .guiqiWaxSeal{border:0!important;box-shadow:none!important;background:none!important}
+.unsealed .sealHolder .guiqiWaxSeal svg{stroke:#9b6526!important;width:8cqw!important;height:8cqw!important}
 `;document.head.append(gStyle);mountNavigation();
 mergeStatuses({});try{readNative()}catch(e){console.warn('readNative boot',e)}loadPendingEvents();loadChatCache();loadBackgrounds();loadGlassPrefs();loadDesktopLayout();tick();setInterval(tick,1000);calcDays();applyAvatars();go('desktop',false);loadRemote().then(logOpenOnce).catch(()=>{});setInterval(()=>{try{readNative()}catch(e){console.warn('readNative timer',e)}syncTick()},60000);
 setInterval(()=>{refreshChatMessages().catch(()=>{})},3000);

@@ -943,7 +943,9 @@ public class LittlePhoneActivity extends Activity {
                     boolean longHealthRequest = safePath.startsWith("/api/littlephone/health/");
                     boolean attachmentRequest = safePath.startsWith("/api/littlephone/chat/attachment");
                     c.setConnectTimeout(longHealthRequest || attachmentRequest ? 12000 : 7000);
-                    c.setReadTimeout(longHealthRequest ? 75000 : attachmentRequest ? 60000 : 10000);
+                    boolean syncRead = safePath.startsWith("/api/littlephone/bootstrap")
+                            || safePath.startsWith("/api/littlephone/diary-page");
+                    c.setReadTimeout(longHealthRequest ? 75000 : attachmentRequest ? 60000 : (syncRead ? 25000 : 10000));
                     c.setUseCaches(false);
                     c.setRequestProperty("Authorization", "Bearer " + token);
                     c.setRequestProperty("Accept", "application/json");

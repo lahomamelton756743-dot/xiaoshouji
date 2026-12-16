@@ -3403,6 +3403,7 @@ function openMiniApp(app){
 }
 function go(page,push=true){
   if(page==='home')page='desktop';
+  if(page!=='desktop'&&state.page==='desktop'&&state.conn.connected&&syncState.ready&&Date.now()-syncState.last>60000&&!state.remoteError)loadRemote(true);
   if(page==='traces')page='app-river';
   if(page==='mail')page='app-mail';
   if(!pageMeta[page])return;
@@ -3426,7 +3427,7 @@ function go(page,push=true){
   if(page==='app-gift'){renderGiftApp();loadGiftApp();}
   if(page==='app-mail'){renderMailApp();setAppMailKindTab(state.appMailKindTab||'normal');}
   if(page==='app-river')renderRiverApp();
-  if(page==='app-chat'){loadChatCache();renderChatApp();refreshChatMessages();}
+  if(page==='app-chat'){loadChatCache();renderChatApp();syncState.chatDue=0;refreshChatMessages();}
   if(page==='app-health'){openHealthAppV2()}
   if(page==='app-dream')loadDreamBook();
   if(page==='app-xinchao'){renderXinchaoApp();loadXinchao()}
@@ -3462,8 +3463,14 @@ function serverUrl(path){const base=(state.conn.server||'').replace(/\/$/,'');re
 const CACHE_KEY='lp_v052_remote_cache';
 const PENDING_TRACE_KEY='lp_v051_pending_traces_r3';
 const PENDING_WRITE_KEY='lp_v051_pending_writes_r4';
-function localDataGet(key){let raw='';if(hasNative()&&window.LittlePhoneNative.getLocalData){try{raw=window.LittlePhoneNative.getLocalData(key)||''}catch{}}if(!raw)raw=localStorage.getItem(key)||'';return raw}
-function localDataSet(key,raw){try{localStorage.setItem(key,raw)}catch{}if(hasNative()&&window.LittlePhoneNative.setLocalData){try{window.LittlePhoneNative.setLocalData(key,raw)}catch{}}}
+function localDataGet(key){let raw='';if(hasNative()&&window.LittlePhoneNative.getLocalData){try{raw=window.LittlePhoneNative.getLocalData(key)||''}catch{}}if(!raw)try{raw=localStorage.getItem(key)||''}catch{}return raw}
+function localDataSet(key,raw){
+  let web=false,native=false;
+  try{localStorage.setItem(key,raw);web=true}catch{}
+  try{native=!!window.LittlePhoneNative?.setLocalData?.(key,raw)}catch{}
+  cacheHealth(key,hasNative()?native:web);
+}
+
 function loadPendingEvents(){const a=parse(localDataGet(PENDING_TRACE_KEY),[]);state.pendingEvents=Array.isArray(a)?a:[];mergePendingEvents()}
 function savePendingEvents(){localDataSet(PENDING_TRACE_KEY,JSON.stringify(state.pendingEvents||[]))}
 function mergePendingEvents(){const remote=(state.events||[]).filter(e=>!String(e.id||'').startsWith('local_'));const ids=new Set(remote.map(e=>e.id));const pending=(state.pendingEvents||[]).filter(e=>!ids.has(e.id));state.events=[...pending,...remote].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))}
@@ -3473,7 +3480,7 @@ function mutationId(prefix){return `lp_${prefix}_${Date.now()}_${Math.random().t
 function isNetworkError(e){const m=String(e?.message||e||'').toLowerCase();return m.includes('timeout')||m.includes('failed to connect')||m.includes('unknown host')||m.includes('connection refused')||m.includes('network is unreachable')||m.includes('name resolution')||m.includes('unable to resolve')||m.includes('request_timeout')}
 function queuePendingWrite(path,body,bucket,item){if(bucket==='cycle_settings')state.pendingWrites=state.pendingWrites.filter(x=>x.bucket!=='cycle_settings');if(bucket==='status')state.pendingWrites=state.pendingWrites.filter(x=>!(x.bucket==='status'&&x.body?.actor===body?.actor));state.pendingWrites.push({id:mutationId('queue'),path,body,bucket,item,queued_at:new Date().toISOString()});savePendingWrites();applyPendingWrites();saveCache()}
 function applyPendingWrites(){for(const q of state.pendingWrites||[]){const item=q.item||{};if(q.bucket==='paper'){state.papers=state.papers||[];if(!state.papers.some(x=>x.id===item.id))state.papers.unshift(item)}else if(q.bucket==='mail'){state.mail=state.mail||[];if(!state.mail.some(x=>x.id===item.id))state.mail.unshift(item)}else if(q.bucket==='date'){state.dates=state.dates||[];if(!state.dates.some(x=>x.id===item.id))state.dates.push(item)}else if(q.bucket==='date_update'){state.dates=(state.dates||[]).map(x=>x.id===item.id?{...x,...item}:x)}else if(q.bucket==='cycle_record'){state.cycle=state.cycle||{};state.cycle.records=state.cycle.records||[];if(!state.cycle.records.some(x=>x.id===item.id))state.cycle.records.unshift(item)}else if(q.bucket==='cycle_record_update'){state.cycle=state.cycle||{};state.cycle.records=(state.cycle.records||[]).map(x=>x.id===item.id?{...x,...item}:x)}else if(q.bucket==='cycle_settings'){state.cycle=state.cycle||{};state.cycle.settings={...(state.cycle.settings||{}),...(q.body||{})}}else if(q.bucket==='status'){const a=q.body?.actor==='daddy'?'daddy':'user';state.statuses[a]={text:q.body?.text||'',presence:q.body?.presence||'online',updated_at:item.updated_at||new Date().toISOString()};localDataSet('lp_v052_statuses',JSON.stringify(state.statuses))}}}
-async function flushPendingWrites(){if(!state.conn.connected||!state.pendingWrites.length)return 0;let n=0;for(const q of [...state.pendingWrites]){try{await nativeRequest('POST',q.path,q.body);state.pendingWrites=state.pendingWrites.filter(x=>x.id!==q.id);n++}catch(e){state.lastRemoteError=e.message||'request_failed';state.remoteError=true;break}}if(n)savePendingWrites();return n}
+async function runWrites(){if(!state.conn.connected||!state.pendingWrites.length)return 0;let n=0;for(const q of [...state.pendingWrites]){if(!state.pendingWrites.includes(q))continue;try{await nativeRequest('POST',q.path,q.body);state.pendingWrites=state.pendingWrites.filter(x=>x.id!==q.id);savePendingWrites();n++}catch(e){state.lastRemoteError=e.message||'request_failed';state.remoteError=true;break}}if(n)savePendingWrites();return n}
 async function writeWithLocalFallback(path,body,bucket,item){
   // 本地优先：用户点“保存”后立刻落本机，不让 workers.dev 的网络状况卡住 UI。
   queuePendingWrite(path,body,bucket,item);
@@ -3483,44 +3490,164 @@ async function writeWithLocalFallback(path,body,bucket,item){
     Promise.resolve().then(async()=>{
       const before=state.pendingWrites.length;
       const n=await flushPendingWrites();
-      if(n>0){
-        state.remoteError=false;state.lastRemoteError='';updateOfflineBanner();
+      if(n>0&&!state.remoteError){
         try{await loadRemote()}catch{}
-      }else if(before&&state.pendingWrites.length){updateOfflineBanner()}
+      }else if(before&&state.pendingWrites.length){syncState.due=Date.now()+5000;updateOfflineBanner()}
     }).catch(()=>{});
   }
   return {remote:false,queued:true};
 }
-function friendlyRemoteError(msg=''){const m=String(msg||'').toLowerCase();if(!m)return'网络请求失败';if(m.includes('unauthorized')||m.includes('token')||m.includes('401'))return'Token 不匹配';if(m.includes('resolve')||m.includes('unknown host')||m.includes('name resolution'))return'域名解析失败';if(m.includes('timeout')||m.includes('timed out'))return'连接超时（已自动重试）';if(m.includes('failed to connect')||m.includes('connect'))return'网络无法连接';return String(msg).slice(0,80)}
+const syncState={ready:false,active:null,last:0,failures:0,due:0,chatDue:0,chatErrors:0,cache:new Set()};
+function syncInfo(){
+  const el=$('#syncInfo');
+  if(!el)return;
+  const n=(state.pendingEvents||[]).length+(state.pendingWrites||[]).length;
+  el.textContent=(syncState.last?'上次同步 '+new Date(syncState.last).toLocaleString():'本次启动尚未完成同步')+
+    ' · 待上传 '+n+' 条'+(state.remoteError?' · '+friendlyRemoteError(state.lastRemoteError):'')+
+    (syncState.cache.size?' · 本地缓存写入异常，请勿清除应用数据':'')+
+    (syncState.chatErrors?' · 聊天刷新重试中':'');
+}
+function cacheHealth(key,ok){
+  const failed=syncState.cache;
+  if(!ok&&!failed.has(key))toast('本地备份未完整保存，请勿清除数据，查看连接设置');
+  if(ok)failed.delete(key);else failed.add(key);
+  syncInfo();
+}
+async function checkStorage(){
+  try{
+    const r=await nativeRequest('GET','/api/littlephone/storage-info');
+    if(!Number.isFinite(r.size_bytes))throw Error();
+    toast('D1 已用 '+(r.size_bytes/1000000).toFixed(2)+' MB');
+  }catch{toast('未取得容量，请检查连接及后端版本')}
+}
+function singleQueue(fn){
+  let active;
+  return function(){
+    if(!active)active=Promise.resolve().then(fn).finally(()=>{
+      active=null;
+      if(state.remoteError&&syncState.due<Date.now()&&!syncState.active)syncState.due=Date.now()+5000;
+      syncInfo();
+    });
+    return active;
+  };
+}
+const flushPendingWrites=singleQueue(runWrites),flushPendingEvents=singleQueue(runEvents);
+async function snapshot(){
+  const d=await nativeRequestLong('GET','/api/littlephone/bootstrap?sync=2',null,36000);
+  if(!d||d.ok===false||!Array.isArray(d.chats)||!Array.isArray(d.papers))throw Error('invalid_snapshot');
+  if(!d.diary_index){
+    if(!Array.isArray(d.diaries))throw Error('invalid_snapshot');
+    return d;
+  }
+  const {items,annotations}=d.diary_index;
+  const known=new Map((state.diaries||[]).map(x=>[x.id,x]));
+  const missing=items.filter(x=>!x.updated_at||known.get(x.id)?.updated_at!==x.updated_at||
+    Date.parse(x.updated_at)>Date.now()-60000);
+  for(let i=0;i<missing.length;i+=20){
+    const page=missing.slice(i,i+20);
+    const q=page.map(x=>'id='+encodeURIComponent(x.id)).join('&');
+    const r=await nativeRequestLong('GET','/api/littlephone/diary-page?'+q,null,36000);
+    const fresh=new Map(r.diaries.map(x=>[x.id,x]));
+    for(const x of page){
+      if(!fresh.has(x.id)||fresh.get(x.id).updated_at!==x.updated_at)throw Error('snapshot_changed');
+      known.set(x.id,fresh.get(x.id));
+    }
+  }
+  const notes=new Map();
+  for(const a of annotations){
+    if(!notes.has(a.diary_id))notes.set(a.diary_id,[]);
+    notes.get(a.diary_id).push(a);
+  }
+  d.diaries=items.map(x=>({...known.get(x.id),annotations:notes.get(x.id)||[]}));
+  return d;
+}
+function loadRemote(auto=false){
+  if(syncState.active){
+    if(auto===true)return syncState.active;
+    if(!syncState.follow)syncState.follow=syncState.active.then(()=>{
+      syncState.follow=null;return loadRemote(true);
+    });
+    return syncState.follow;
+  }
+  if(!syncState.ready){
+    loadCache();loadPendingEvents();loadPendingWrites();loadChatCache();
+    syncState.ready=true;renderAll();
+  }
+  syncState.active=Promise.resolve().then(syncRemote).catch(e=>{
+    state.remoteError=true;state.lastRemoteError=e.message||'request_failed';
+  }).finally(()=>{
+    syncState.active=null;
+    const now=Date.now();
+    if(state.remoteError){
+      syncState.failures++;
+      const wait=/401|403|token|429|quota|1027/i.test(state.lastRemoteError)?300000:
+        Math.min(300000,5000*2**Math.min(6,syncState.failures-1));
+      syncState.due=now+wait;
+    }else{
+      syncState.last=now;syncState.failures=0;syncState.due=now+300000;
+    }
+    updateOfflineBanner();syncInfo();
+  });
+  return syncState.active;
+}
+function syncTick(resume=false){
+  if(document.hidden||!state.conn.connected||syncState.active)return;
+  const now=Date.now(),queued=state.pendingWrites.length||state.pendingEvents.length;
+  if(state.remoteError?now>=syncState.due:
+    queued||((resume||state.page!=='desktop')&&now>=syncState.due))loadRemote(true);
+}
+window.addEventListener('online',()=>{syncState.due=0;syncState.chatDue=0;syncTick(true)});
+document.addEventListener('visibilitychange',()=>syncTick(true));
+setInterval(()=>syncTick(),5000);
+function friendlyRemoteError(msg=''){const m=String(msg||'').toLowerCase();if(!m)return'网络请求失败';
+if(/429|1027|quota|too many requests/.test(m))return '触发用量或频率限制';
+if(/invalid_snapshot|snapshot_changed/.test(m))return '同步数据不完整，保留本机记录';
+if(/worker_exception|http 5/.test(m))return '云端服务异常';
+if(m.includes('unauthorized')||m.includes('token')||m.includes('401'))return'Token 不匹配';if(m.includes('resolve')||m.includes('unknown host')||m.includes('name resolution'))return'域名解析失败';if(m.includes('timeout')||m.includes('timed out'))return'连接超时';if(m.includes('failed to connect')||m.includes('connect'))return'网络无法连接';return String(msg).slice(0,80)}
 function updateOfflineBanner(){const b=$('#offlineBanner');if(!b)return;if(!state.conn.connected){b.textContent='还没有保存 server / Token。点这里打开连接设置。';b.classList.add('show');return}if(state.remoteError){b.textContent=`暂时无法连接 server（${friendlyRemoteError(state.lastRemoteError)}）。本机保存仍可用，恢复后自动同步；点这里重试。`;b.classList.add('show')}else b.classList.remove('show')}
 async function addLocalTrace(title,content='',type='local'){const key=[type,title,content].join('\u241f'),nowMs=Date.now();if(state.lastTraceKey===key&&nowMs-(state.lastTraceAt||0)<4000)return null;state.lastTraceKey=key;state.lastTraceAt=nowMs;const author=state.native.user_name||state.profile.ryan_name||'瑞安';const now=new Date(nowMs);const ev={id:`local_${nowMs}_${Math.random().toString(36).slice(2,7)}`,actor:'user',author,type,title,content,created_at:now.toISOString(),expires_at:new Date(now.getTime()+7*86400000).toISOString(),pending:true};state.pendingEvents.unshift(ev);savePendingEvents();mergePendingEvents();renderHome();renderEvents();renderUs();if(state.conn.connected&&!state.remoteError)await flushPendingEvents();return ev}
-async function flushPendingEvents(){if(!state.conn.connected||!state.pendingEvents.length)return false;let changed=false;for(const ev of [...state.pendingEvents].reverse()){try{await nativeRequest('POST','/api/littlephone/events',{author:ev.author||state.native.user_name||'瑞安',title:ev.title,content:ev.content||'',client_id:ev.id,type:ev.type||'local'});state.pendingEvents=state.pendingEvents.filter(x=>x.id!==ev.id);changed=true}catch(e){state.lastRemoteError=e.message||'request_failed';state.remoteError=true;break}}if(changed)savePendingEvents();mergePendingEvents();return changed}
-function loadCache(){let raw='';if(hasNative()&&window.LittlePhoneNative.getLocalCache){try{raw=window.LittlePhoneNative.getLocalCache()||''}catch{}}if(!raw)raw=localStorage.getItem(CACHE_KEY)||'';const c=parse(raw,null);if(!c)return;for(const k of ['visit','events','papers','mail','capsules','dailybook','diaries','chats','todos','dates','cycle','statuses','calls','memories','health','profile'])if(c[k]!==undefined)state[k]=c[k]}
-function saveCache(){try{const raw=JSON.stringify({visit:state.visit,events:state.events,papers:state.papers,mail:state.mail,capsules:state.capsules,dailybook:state.dailybook,diaries:state.diaries,chats:state.chats,todos:state.todos,dates:state.dates,cycle:state.cycle,statuses:state.statuses,calls:state.calls,memories:state.memories,health:state.health,profile:state.profile,saved_at:Date.now()});localStorage.setItem(CACHE_KEY,raw);if(hasNative()&&window.LittlePhoneNative.setLocalCache){try{window.LittlePhoneNative.setLocalCache(raw)}catch{}}}catch{}}
+async function runEvents(){if(!state.conn.connected||!state.pendingEvents.length)return false;let changed=false;for(const ev of [...state.pendingEvents].reverse()){try{await nativeRequest('POST','/api/littlephone/events',{author:ev.author||state.native.user_name||'瑞安',title:ev.title,content:ev.content||'',client_id:ev.id,type:ev.type||'local'});state.pendingEvents=state.pendingEvents.filter(x=>x.id!==ev.id);savePendingEvents();changed=true}catch(e){state.lastRemoteError=e.message||'request_failed';state.remoteError=true;break}}if(changed)savePendingEvents();mergePendingEvents();return changed}
+function loadCache(){
+  let c;
+  try{c=parse(window.LittlePhoneNative?.getLocalCache?.(),null)}catch{}
+  try{const web=parse(localStorage.getItem(CACHE_KEY),null);
+    if(web&&(!c||web.saved_at>c.saved_at))c=web;
+  }catch{}
+  if(!c)return;
+  for(const k of ['visit','events','papers','mail','capsules','dailybook','diaries','chats','todos','dates','cycle','statuses','calls','memories','health','profile'])if(c[k]!==undefined)state[k]=c[k]}
+function saveCache(){try{const raw=JSON.stringify({visit:state.visit,events:state.events,papers:state.papers,mail:state.mail,capsules:state.capsules,dailybook:state.dailybook,diaries:state.diaries,chats:state.chats,todos:state.todos,dates:state.dates,cycle:state.cycle,statuses:state.statuses,calls:state.calls,memories:state.memories,health:state.health,profile:state.profile,saved_at:Date.now()});let native=false,web=false;
+  try{native=!!window.LittlePhoneNative?.setLocalCache?.(raw)}catch{}
+  try{localStorage.setItem(CACHE_KEY,raw);web=true}catch{}
+  cacheHealth(CACHE_KEY,native||web);
+}catch{cacheHealth(CACHE_KEY,false)}}
 function renderAll(){
   const jobs=[renderHome,renderTraceHub,renderMail,renderCapsules,renderRiver,renderTodos,renderUs,renderPaperBox,renderDates,renderJournalV2,renderHealth,renderMiniApps,renderDesktopSystemBar];
   for(const job of jobs){try{job()}catch(e){console.warn('render failed',job.name,e)}}
 }
-async function loadRemote(){
-  loadCache();loadPendingEvents();loadPendingWrites();
+async function syncRemote(){
   if(!state.conn.connected){state.remoteError=true;state.lastRemoteError='not_connected';updateOfflineBanner();renderAll();return}
   try{
-    const d=await nativeRequest('GET','/api/littlephone/bootstrap');
-    state.visit=d.visit||null;state.events=d.events||[];state.papers=d.papers||[];state.mail=d.mail||[];state.capsules=d.capsules||[];state.dailybook=d.dailybook||[];state.diaries=d.diaries||[];state.chats=d.chats||[];state.todos=d.todos||[];state.dates=d.dates||[];state.cycle=d.cycle||{};mergeStatuses(d.statuses||{});state.calls=mergeCalls(d.calls||[]);state.memories=d.memories||[];state.health=d.health||state.health||{connected:false,source:'not_connected'};mergeRemoteProfiles(d.profiles||{});
+    const d=await snapshot();
+    state.visit=d.visit||null;state.events=d.events||[];state.papers=d.papers||[];state.mail=d.mail||[];state.capsules=d.capsules||[];state.dailybook=d.dailybook||[];state.diaries=d.diaries||[];state.chats=d.chats||[];loadChatCache();state.todos=d.todos||[];state.dates=d.dates||[];state.cycle=d.cycle||{};mergeStatuses(d.statuses||{});state.calls=mergeCalls(d.calls||[]);state.memories=d.memories||[];state.health=d.health||state.health||{connected:false,source:'not_connected'};mergeRemoteProfiles(d.profiles||{});
     try{await syncLocalCalls(d.calls||[])}catch{}
-    state.remoteError=false;state.lastRemoteError='';applyPendingWrites();saveCache();mergePendingEvents();
+    state.remoteError=false;state.lastRemoteError='';applyPendingWrites();mergePendingEvents();
     const writesFlushed=await flushPendingWrites();
-    if(writesFlushed){try{const fresh=await nativeRequest('GET','/api/littlephone/bootstrap');state.visit=fresh.visit||state.visit;state.events=fresh.events||state.events;state.papers=fresh.papers||state.papers;state.mail=fresh.mail||state.mail;state.capsules=fresh.capsules||state.capsules;state.dailybook=fresh.dailybook||state.dailybook;state.diaries=fresh.diaries||state.diaries;state.chats=fresh.chats||state.chats;state.todos=fresh.todos||state.todos;state.dates=fresh.dates||state.dates;state.cycle=fresh.cycle||state.cycle;mergeStatuses(fresh.statuses||{});state.calls=mergeCalls(fresh.calls||state.calls);state.memories=fresh.memories||state.memories;state.health=fresh.health||state.health;mergeRemoteProfiles(fresh.profiles||{})}catch{applyPendingWrites()}}
+    if(writesFlushed){try{const fresh=await snapshot();state.visit=fresh.visit||state.visit;state.events=fresh.events||state.events;state.papers=fresh.papers||state.papers;state.mail=fresh.mail||state.mail;state.capsules=fresh.capsules||state.capsules;state.dailybook=fresh.dailybook||state.dailybook;state.diaries=fresh.diaries||state.diaries;state.chats=fresh.chats||state.chats;loadChatCache();state.todos=fresh.todos||state.todos;state.dates=fresh.dates||state.dates;state.cycle=fresh.cycle||state.cycle;mergeStatuses(fresh.statuses||{});state.calls=mergeCalls(fresh.calls||state.calls);state.memories=fresh.memories||state.memories;state.health=fresh.health||state.health;mergeRemoteProfiles(fresh.profiles||{})}catch(e){state.remoteError=true;state.lastRemoteError=e.message}}
+    applyPendingWrites();saveCache();
     if(hasNative()&&window.LittlePhoneNative.syncImportantDates){try{window.LittlePhoneNative.syncImportantDates(JSON.stringify(state.dates||[]))}catch{}}
     if(hasNative()&&window.LittlePhoneNative.setCycleConfig&&state.cycle?.settings){try{window.LittlePhoneNative.setCycleConfig(JSON.stringify(state.cycle.settings))}catch{}}
     if(state.pendingEvents.length){const flushed=await flushPendingEvents();if(flushed){try{const e=await nativeRequest('GET','/api/littlephone/events?limit=160');state.events=e.events||state.events;saveCache()}catch{}}}
   }catch(e){
     const msg=String(e?.message||'request_failed');
     if(msg.includes('LINJIAN_ERR_BAD_METHOD')||msg.includes('HTTP 404')){
-      const tasks=[['visit','/api/littlephone/visit/latest'],['events','/api/littlephone/events?limit=160'],['papers','/api/littlephone/papers?limit=300'],['mail','/api/mail?limit=120'],['capsules','/api/capsules?limit=80'],['dailybook','/api/littlephone/dailybook?limit=160'],['diaries','/api/littlephone/diaries?limit=160'],['chats','/api/littlephone/chat?limit=500'],['todos','/api/littlephone/todos?limit=160'],['dates','/api/littlephone/dates?limit=300'],['cycle','/api/littlephone/cycle'],['memories','/api/littlephone/memories?limit=80']];let success=0,first='';for(const [key,path] of tasks){try{const x=await nativeRequest('GET',path);success++;if(key==='visit')state.visit=x.visit||null;else if(key==='events')state.events=x.events||[];else if(key==='papers')state.papers=x.papers||[];else if(key==='mail')state.mail=x.mail||[];else if(key==='capsules')state.capsules=x.capsules||[];else if(key==='dailybook')state.dailybook=x.entries||[];else if(key==='diaries')state.diaries=x.diaries||[];else if(key==='chats')state.chats=x.messages||[];else if(key==='todos')state.todos=x.todos||[];else if(key==='dates')state.dates=x.dates||[];else if(key==='memories')state.memories=x.memories||[];else state.cycle=x||{}}catch(ex){if(!first)first=ex.message||'request_failed'}}state.remoteError=success===0;state.lastRemoteError=state.remoteError?first:'';if(success)saveCache();
+      const tasks=[['visit','/api/littlephone/visit/latest'],['events','/api/littlephone/events?limit=160'],['papers','/api/littlephone/papers?limit=300'],['mail','/api/mail?limit=120'],['capsules','/api/capsules?limit=80'],['dailybook','/api/littlephone/dailybook?limit=160'],['diaries','/api/littlephone/diaries?limit=160'],['chats','/api/littlephone/chat?limit=500'],['todos','/api/littlephone/todos?limit=160'],['dates','/api/littlephone/dates?limit=300'],['cycle','/api/littlephone/cycle'],['memories','/api/littlephone/memories?limit=80']];let success=0,first='';for(const [key,path] of tasks){try{const x=await nativeRequest('GET',path);success++;if(key==='visit')state.visit=x.visit||null;else if(key==='events')state.events=x.events||[];else if(key==='papers')state.papers=x.papers||[];else if(key==='mail')state.mail=x.mail||[];else if(key==='capsules')state.capsules=x.capsules||[];else if(key==='dailybook')state.dailybook=x.entries||[];else if(key==='diaries')state.diaries=x.diaries||[];else if(key==='chats')state.chats=x.messages||[];else if(key==='todos')state.todos=x.todos||[];else if(key==='dates')state.dates=x.dates||[];else if(key==='memories')state.memories=x.memories||[];else state.cycle=x||{}}catch(ex){if(!first)first=ex.message||'request_failed'}}state.remoteError=success!==tasks.length;state.lastRemoteError=state.remoteError?first:'';
+    if(success){
+      if(!state.remoteError){await flushPendingWrites();await flushPendingEvents()}
+      applyPendingWrites();saveCache();
+    }
     }else{state.remoteError=true;state.lastRemoteError=msg}
   }
-  mergePendingEvents();updateOfflineBanner();renderAll();if(state.page==='app-river')renderRiverApp();
+  mergePendingEvents();updateOfflineBanner();renderAll();if(state.page==='app-chat')renderChatApp();if(state.page==='app-river')renderRiverApp();
 }
 function renderRemoteEmpty(){loadCache();loadPendingEvents();loadPendingWrites();state.remoteError=true;state.lastRemoteError=state.lastRemoteError||'request_failed';updateOfflineBanner();renderAll()}
 async function logOpenOnce(){if(state.openLogged)return;state.openLogged=true;await addLocalTrace(`${state.native.user_name||'瑞安'}打开小手机`,'','app_open')}
@@ -4271,20 +4398,24 @@ function chatThinkingHtml(m){
 function renderChatApp(){const box=$('#chatMessages');if(!box)return;const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<110,firstRender=!box.dataset.chatRendered;const items=[...(state.chats||[])].sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));let previousTime=NaN,previousDay='';box.innerHTML=items.length?items.map((m,i)=>{const currentTime=new Date(m.created_at).getTime(),day=Number.isFinite(currentTime)?new Date(currentTime).toDateString():'';const dividerNeeded=Number.isFinite(currentTime)&&(i===0||day!==previousDay||!Number.isFinite(previousTime)||currentTime-previousTime>=30*60*1000);previousTime=currentTime;previousDay=day;const divider=dividerNeeded?'<div class="chatDateDivider">'+chatDividerTime(m.created_at)+'</div>':'';const side=authorSide(m.author),who=side==='daddy'?'daddy':'ryan',parts=splitChatDisplay(m.content,side);const thinking=chatThinkingHtml(m),attachmentId=parseChatAttachment(m.content),locationMatch=/^\[位置\]\s+https:\/\/www\.google\.com\/maps\?q=([-\d.]+)%2C([-\d.]+)$/i.exec(String(m.content||'')),bubbleContent=attachmentId?attachmentHtml(attachmentId):locationMatch?'<a class="chatLocationCard" href="https://www.google.com/maps?q='+encodeURIComponent(locationMatch[1]+','+locationMatch[2])+'" target="_blank" rel="noopener noreferrer" style="display:block;text-decoration:none;color:inherit;min-width:200px"><span style="display:block;font-weight:600;margin-bottom:8px">⌖ 共享位置</span><span style="display:block;font-size:13px;opacity:.7">'+esc(locationMatch[1]+', '+locationMatch[2])+'</span><span style="display:block;margin-top:10px;text-decoration:underline">在地图中打开 ↗</span></a>':esc(m.content).replace(/\\n/g,'<br>');if(side==='daddy'&&parts.length>1)return divider+`<div class="chatGroup daddy" data-chat-id="${esc(m.id)}">${parts.map((part,i)=>`<div class="chatRow daddy chatPartRow" style="--chat-part-delay:${i*55}ms"><div class="chatAvatar" data-avatar-view="${who}"></div><div class="chatPayload">${i===0?thinking:""}<div class="chatBubble chatBubblePart">${esc(part).replace(/\\n/g,'<br>')}</div><div class="chatTimestamp">${chatTime(m.created_at)}</div></div></div>`).join('')}</div>`;return divider+`<div class="chatRow chatGroup ${side}" data-chat-id="${esc(m.id)}"><div class="chatAvatar" data-avatar-view="${who}"></div><div class="chatPayload">${thinking}<div class="chatBubble">${bubbleContent}</div><div class="chatTimestamp">${chatTime(m.created_at)}</div></div></div>`}).join(''):'<div class="empty chatEmpty">这里还没有消息。</div>';box.querySelectorAll('details.chatThinking').forEach(d=>d.addEventListener('toggle',()=>{const id=d.dataset.chatThinking;if(d.open)chatThinkingOpen.add(id);else chatThinkingOpen.delete(id)}));applyAvatars();hydrateChatAttachments();if($('#chatPartnerName'))$('#chatPartnerName').textContent=actorName('daddy');box.dataset.chatRendered='1';if(firstRender||nearBottom)requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight})}
 const CHAT_CACHE_KEY='lp_v083_chat_history_r1';
 function chatSorted(items){return [...(items||[])].filter(x=>x&&x.id).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||''))||String(a.id).localeCompare(String(b.id)))}
-function loadChatCache(){const cached=parse(localDataGet(CHAT_CACHE_KEY),[]);if(Array.isArray(cached)&&cached.length){const map=new Map(chatSorted([...(state.chats||[]),...cached]).map(x=>[String(x.id),x]));state.chats=chatSorted([...map.values()])}}
+function loadChatCache(){const cached=parse(localDataGet(CHAT_CACHE_KEY),[]);if(Array.isArray(cached)&&cached.length){const map=new Map(chatSorted([...cached,...(state.chats||[])]).map(x=>[String(x.id),x]));state.chats=chatSorted([...map.values()])}}
 function saveChatCache(){localDataSet(CHAT_CACHE_KEY,JSON.stringify(chatSorted(state.chats||[])))}
 function mergeChatMessages(incoming){const before=(state.chats||[]).length,map=new Map(chatSorted(state.chats||[]).map(x=>[String(x.id),x]));for(const m of incoming||[])if(m?.id)map.set(String(m.id),m);state.chats=chatSorted([...map.values()]);if(state.chats.length!==before)saveChatCache();return state.chats.length-before}
 async function refreshChatMessages(){
-  if(!state.conn.connected||document.hidden||state.page!=='app-chat'||state.chatRefreshing)return 0;
+  if(state.remoteError&&Date.now()<syncState.due)return 0;
+  if(!state.conn.connected||document.hidden||state.page!=='app-chat'||state.chatRefreshing||syncState.active||Date.now()<syncState.chatDue)return 0;
   state.chatRefreshing=true;
   try{
-    loadChatCache();
     const items=chatSorted(state.chats||[]),last=items[items.length-1];
     const q=last?`?limit=100&after_created_at=${encodeURIComponent(last.created_at||'')}&after_id=${encodeURIComponent(last.id||'')}`:'?limit=500';
     const r=await nativeRequest('GET','/api/littlephone/chat'+q),added=mergeChatMessages(r.messages||[]);
-    if(added){renderChatApp();saveCache()}
+    syncState.chatErrors=0;syncState.chatDue=Date.now()+(added?3000:9000);
+    if(added)renderChatApp();
     return added;
-  }catch(e){return 0}finally{state.chatRefreshing=false}
+  }catch(e){
+    syncState.chatDue=Date.now()+Math.min(180000,5000*2**Math.min(syncState.chatErrors++,6));
+    return 0
+  }finally{state.chatRefreshing=false;syncInfo()}
 }
 /* Chat composer extra actions: location sends through the existing authenticated chat API.
    Media and calls must not pretend to work until a persistent attachment/call transport exists. */
@@ -4580,7 +4711,7 @@ function renderSettingsDetail(section){const body=$('#settingsDetailBody'),title
     $('#memoryExportStatus').textContent=ok?'请选择手机上的保存位置。':'无法开始导出，可能是数据过大。';
   };
   return;
-}if(section==='wake-test'){body.innerHTML='<div class="glass settingsPanel"><div class="hintBox">这是隔离测试：只向已订阅的 ChatGPT Work 任务发送 <b>littlephone.test</b>，不会写聊天、不会改心潮、不会改日记或信箱。</div><div class="paperToolbar"><button class="softBtn" id="wakeTestButton">发送唤醒测试</button></div><div class="meta" id="wakeTestResult" style="margin-top:10px">建立订阅后再点这里。</div></div>';$('#wakeTestButton').onclick=async()=>{const b=$('#wakeTestButton'),r=$('#wakeTestResult');b.disabled=true;r.textContent='正在发送测试事件…';try{const x=await apiWrite('/api/littlephone/mcp-events/test',{message:'来自小手机的唤醒测试'});const n=Number(x?.delivery?.accepted||0),subs=Number(x?.delivery?.subscriptions||0);r.textContent=n>0?'已送达 ChatGPT 事件入口。现在可以观察 Work 任务是否被唤醒。':subs>0?'已经找到订阅，但这次没有被接收。':'还没有 ChatGPT 订阅这个测试事件。';toast(n>0?'测试事件已送达':subs>0?'测试事件未被接收':'还没有建立订阅')}catch(e){r.textContent='测试没有发送成功：'+friendlyRemoteError(String(e?.message||e));toast('唤醒测试发送失败')}finally{b.disabled=false}};return}if(section==='reminders'){body.innerHTML='<div class="glass settingsPanel"><div id="reminderForm"></div><div class="paperToolbar"><button class="softBtn" id="testNotification">测试通知</button><button class="softBtn" id="testPopup">测试弹窗</button></div></div>';renderReminderForm();$('#testNotification').onclick=()=>{if(!hasNative()||!window.LittlePhoneNative.testReminder)return toast('只在 Android App 内可测试');toast(window.LittlePhoneNative.testReminder('notification','这是一条小手机测试提醒。')?'测试通知已发送':'测试通知没有发送成功')};$('#testPopup').onclick=()=>{if(!hasNative()||!window.LittlePhoneNative.testReminder)return toast('只在 Android App 内可测试');toast(window.LittlePhoneNative.testReminder('popup','这是小手机的测试弹窗。')?'测试弹窗已打开':'测试弹窗没有打开成功')};return}if(section==='permissions'){body.innerHTML='<div class="glass settingsPanel"><div id="permissionGroup"></div><div class="paperToolbar"><button class="softBtn" id="previewSnapshot">预览本次可读内容</button><button class="softBtn" id="refreshWeatherButton">刷新天气</button></div><pre class="glass contentGlass" id="previewBody" style="display:none;white-space:pre-wrap;padding:14px;border-radius:22px;font-size:10px;line-height:1.5;max-height:260px;overflow:auto"></pre></div>';readNative();renderPolicy();$('#refreshWeatherButton').onclick=()=>{if(hasNative()&&window.LittlePhoneNative.refreshWeather){window.LittlePhoneNative.refreshWeather();toast('正在刷新天气')}else toast('请在 Android App 内刷新')};$('#previewSnapshot').onclick=()=>{if(!hasNative()||!window.LittlePhoneNative.previewVisitSnapshot)return toast('只在 Android App 内可预览');const snap=parse(window.LittlePhoneNative.previewVisitSnapshot(),{});$('#previewBody').textContent=JSON.stringify(snap,null,2);$('#previewBody').style.display='block'};return}if(section==='gate'){body.innerHTML='<div class="glass settingsPanel"><div class="paperToolbar"><button class="softBtn" id="gatePermissions">系统权限</button><button class="softBtn" id="gateRefresh">刷新状态</button></div><select class="field" id="gateInstalled"><option value="">选择手机里的 App</option></select><div class="miniForm"><input class="field" id="gateMinutes" type="number" min="1" value="30"><button class="softBtn" id="gateAddLock">添加并锁定</button></div><div class="hintBox">这里只保留小手机自己的门禁界面。紧急解锁在锁定页长按 5 秒，不需要口令。</div><div class="gateApps" id="gateApps"></div></div>';renderGate();$('#gatePermissions').onclick=()=>{if(hasNative()&&window.LittlePhoneNative.openNativeSettings)window.LittlePhoneNative.openNativeSettings();else if(hasNative()&&window.LittlePhoneNative.requestCapability)window.LittlePhoneNative.requestCapability('accessibility');else toast('请在 Android App 内打开')};$('#gateRefresh').onclick=()=>{readNative();renderGate();toast('门禁状态已刷新')};$('#gateAddLock').onclick=()=>{const sel=$('#gateInstalled'),pkg=sel?.value||'',opt=sel?.selectedOptions?.[0],app=opt?.dataset?.label||opt?.textContent?.split(' · ')[0]||pkg,minutes=Math.max(1,Number($('#gateMinutes')?.value||30));if(!pkg)return toast('先选择一个 App');if(!hasNative()||!window.LittlePhoneNative.appGateAction)return toast('请在 Android App 内使用门禁');const added=parse(window.LittlePhoneNative.appGateAction(JSON.stringify({action:'add_locked_app',package:pkg,app})),{});if(!added.ok)return toast('没有添加成功');const locked=parse(window.LittlePhoneNative.appGateAction(JSON.stringify({action:'lock_app',package:pkg,app,duration_minutes:minutes})),{});toast(locked.ok?`已锁定 ${minutes} 分钟`:'已经添加，但没有锁定成功');readNative();renderGate()};return}if(section==='identity'){const dn=actorName('daddy'),un=actorName('user');body.innerHTML=`<div class="glass settingsPanel"><div class="hintBox">分别设置你和 ${esc(dn)} 在小手机里的头像、名字、身份颜色和字体。</div><button class="settingsRow" id="identityDaddy"><span><b>${esc(dn)}</b><small>头像 · 名字 · 颜色 · 字体</small></span><i>›</i></button><button class="settingsRow" id="identityUser"><span><b>${esc(un)}</b><small>头像 · 名字 · 颜色 · 字体</small></span><i>›</i></button></div>`;$('#identityDaddy').onclick=()=>openProfile('daddy');$('#identityUser').onclick=()=>openProfile('ryan');return}if(section==='connection'){body.innerHTML=`<div class="glass settingsPanel"><div class="hintBox">小手机只使用当前 Cloudflare Worker 地址与 Token，不会静默回退旧 Render。</div><div class="settingRow"><div><div class="sTitle">当前连接</div><div class="sSub">${esc(state.conn.server||'未设置')}</div></div><span class="tinyBadge">${state.conn.connected?'已保存':'未连接'}</span></div><button class="submit" id="openConnectionNative">打开连接配置</button></div>`;$('#openConnectionNative').onclick=()=>hasNative()?window.LittlePhoneNative.openConnectionSettings():toast('请在 Android App 内设置');return}if(section==='appearance'){renderAppearanceSettings();return}body.innerHTML='<div class="glass settingsPanel"><div class="hintBox">这个设置项暂时没有内容。</div></div>'}
+}if(section==='wake-test'){body.innerHTML='<div class="glass settingsPanel"><div class="hintBox">这是隔离测试：只向已订阅的 ChatGPT Work 任务发送 <b>littlephone.test</b>，不会写聊天、不会改心潮、不会改日记或信箱。</div><div class="paperToolbar"><button class="softBtn" id="wakeTestButton">发送唤醒测试</button></div><div class="meta" id="wakeTestResult" style="margin-top:10px">建立订阅后再点这里。</div></div>';$('#wakeTestButton').onclick=async()=>{const b=$('#wakeTestButton'),r=$('#wakeTestResult');b.disabled=true;r.textContent='正在发送测试事件…';try{const x=await apiWrite('/api/littlephone/mcp-events/test',{message:'来自小手机的唤醒测试'});const n=Number(x?.delivery?.accepted||0),subs=Number(x?.delivery?.subscriptions||0);r.textContent=n>0?'已送达 ChatGPT 事件入口。现在可以观察 Work 任务是否被唤醒。':subs>0?'已经找到订阅，但这次没有被接收。':'还没有 ChatGPT 订阅这个测试事件。';toast(n>0?'测试事件已送达':subs>0?'测试事件未被接收':'还没有建立订阅')}catch(e){r.textContent='测试没有发送成功：'+friendlyRemoteError(String(e?.message||e));toast('唤醒测试发送失败')}finally{b.disabled=false}};return}if(section==='reminders'){body.innerHTML='<div class="glass settingsPanel"><div id="reminderForm"></div><div class="paperToolbar"><button class="softBtn" id="testNotification">测试通知</button><button class="softBtn" id="testPopup">测试弹窗</button></div></div>';renderReminderForm();$('#testNotification').onclick=()=>{if(!hasNative()||!window.LittlePhoneNative.testReminder)return toast('只在 Android App 内可测试');toast(window.LittlePhoneNative.testReminder('notification','这是一条小手机测试提醒。')?'测试通知已发送':'测试通知没有发送成功')};$('#testPopup').onclick=()=>{if(!hasNative()||!window.LittlePhoneNative.testReminder)return toast('只在 Android App 内可测试');toast(window.LittlePhoneNative.testReminder('popup','这是小手机的测试弹窗。')?'测试弹窗已打开':'测试弹窗没有打开成功')};return}if(section==='permissions'){body.innerHTML='<div class="glass settingsPanel"><div id="permissionGroup"></div><div class="paperToolbar"><button class="softBtn" id="previewSnapshot">预览本次可读内容</button><button class="softBtn" id="refreshWeatherButton">刷新天气</button></div><pre class="glass contentGlass" id="previewBody" style="display:none;white-space:pre-wrap;padding:14px;border-radius:22px;font-size:10px;line-height:1.5;max-height:260px;overflow:auto"></pre></div>';readNative();renderPolicy();$('#refreshWeatherButton').onclick=()=>{if(hasNative()&&window.LittlePhoneNative.refreshWeather){window.LittlePhoneNative.refreshWeather();toast('正在刷新天气')}else toast('请在 Android App 内刷新')};$('#previewSnapshot').onclick=()=>{if(!hasNative()||!window.LittlePhoneNative.previewVisitSnapshot)return toast('只在 Android App 内可预览');const snap=parse(window.LittlePhoneNative.previewVisitSnapshot(),{});$('#previewBody').textContent=JSON.stringify(snap,null,2);$('#previewBody').style.display='block'};return}if(section==='gate'){body.innerHTML='<div class="glass settingsPanel"><div class="paperToolbar"><button class="softBtn" id="gatePermissions">系统权限</button><button class="softBtn" id="gateRefresh">刷新状态</button></div><select class="field" id="gateInstalled"><option value="">选择手机里的 App</option></select><div class="miniForm"><input class="field" id="gateMinutes" type="number" min="1" value="30"><button class="softBtn" id="gateAddLock">添加并锁定</button></div><div class="hintBox">这里只保留小手机自己的门禁界面。紧急解锁在锁定页长按 5 秒，不需要口令。</div><div class="gateApps" id="gateApps"></div></div>';renderGate();$('#gatePermissions').onclick=()=>{if(hasNative()&&window.LittlePhoneNative.openNativeSettings)window.LittlePhoneNative.openNativeSettings();else if(hasNative()&&window.LittlePhoneNative.requestCapability)window.LittlePhoneNative.requestCapability('accessibility');else toast('请在 Android App 内打开')};$('#gateRefresh').onclick=()=>{readNative();renderGate();toast('门禁状态已刷新')};$('#gateAddLock').onclick=()=>{const sel=$('#gateInstalled'),pkg=sel?.value||'',opt=sel?.selectedOptions?.[0],app=opt?.dataset?.label||opt?.textContent?.split(' · ')[0]||pkg,minutes=Math.max(1,Number($('#gateMinutes')?.value||30));if(!pkg)return toast('先选择一个 App');if(!hasNative()||!window.LittlePhoneNative.appGateAction)return toast('请在 Android App 内使用门禁');const added=parse(window.LittlePhoneNative.appGateAction(JSON.stringify({action:'add_locked_app',package:pkg,app})),{});if(!added.ok)return toast('没有添加成功');const locked=parse(window.LittlePhoneNative.appGateAction(JSON.stringify({action:'lock_app',package:pkg,app,duration_minutes:minutes})),{});toast(locked.ok?`已锁定 ${minutes} 分钟`:'已经添加，但没有锁定成功');readNative();renderGate()};return}if(section==='identity'){const dn=actorName('daddy'),un=actorName('user');body.innerHTML=`<div class="glass settingsPanel"><div class="hintBox">分别设置你和 ${esc(dn)} 在小手机里的头像、名字、身份颜色和字体。</div><button class="settingsRow" id="identityDaddy"><span><b>${esc(dn)}</b><small>头像 · 名字 · 颜色 · 字体</small></span><i>›</i></button><button class="settingsRow" id="identityUser"><span><b>${esc(un)}</b><small>头像 · 名字 · 颜色 · 字体</small></span><i>›</i></button></div>`;$('#identityDaddy').onclick=()=>openProfile('daddy');$('#identityUser').onclick=()=>openProfile('ryan');return}if(section==='connection'){body.innerHTML=`<div class="glass settingsPanel"><div id="syncInfo" class="hintBox"></div><button class="submit" id="retrySync">立即同步</button><button class="submit" id="checkStorage">查看数据库用量</button><div class="hintBox">小手机只使用当前 Cloudflare Worker 地址与 Token，不会静默回退旧 Render。</div><div class="settingRow"><div><div class="sTitle">当前连接</div><div class="sSub">${esc(state.conn.server||'未设置')}</div></div><span class="tinyBadge">${state.conn.connected?'已保存':'未连接'}</span></div><button class="submit" id="openConnectionNative">打开连接配置</button></div>`;syncInfo();$('#retrySync').onclick=()=>loadRemote();$('#checkStorage').onclick=checkStorage;$('#openConnectionNative').onclick=()=>hasNative()?window.LittlePhoneNative.openConnectionSettings():toast('请在 Android App 内设置');return}if(section==='appearance'){renderAppearanceSettings();return}body.innerHTML='<div class="glass settingsPanel"><div class="hintBox">这个设置项暂时没有内容。</div></div>'}
 function openProfile(who){state.profileEditing=who;state.profileAvatarDraft='';const name=who==='daddy'?(state.profile.daddy_name||state.native.companion_name||'daddy'):(state.profile.ryan_name||state.native.user_name||'瑞安');$('#profileName').value=name;$('#profileColor').value=identityColor(who==='daddy'?'daddy':'user');$('#profileFont').value=identityFontId(who==='daddy'?'daddy':'user');const src=getAvatarSrc(who);$('#profileAvatarPreview').innerHTML=src?`<img src="${src}" alt="">`:esc(name?.[0]||'?');show('#profileModal')}
 async function saveProfile(){const who=state.profileEditing,name=$('#profileName').value.trim(),color=$('#profileColor').value||identityColor(who==='daddy'?'daddy':'user'),font=$('#profileFont').value||identityFontId(who==='daddy'?'daddy':'user'),avatar=state.profileAvatarDraft||getAvatarSrc(who);if(!name)return toast('名字不能为空');let ok=true;if(hasNative()&&window.LittlePhoneNative.saveProfileV3)ok=window.LittlePhoneNative.saveProfileV3(who,name,avatar,color,font);else if(hasNative()&&window.LittlePhoneNative.saveProfileV2)ok=window.LittlePhoneNative.saveProfileV2(who,name,avatar,color);else if(hasNative()&&window.LittlePhoneNative.saveProfile)ok=window.LittlePhoneNative.saveProfile(who,name,avatar);if(!ok)return toast('资料没有保存成功');if(who==='daddy'){state.profile.daddy_name=name;state.profile.daddy_avatar=avatar;state.profile.daddy_color=color;state.profile.daddy_font=font;state.native.companion_name=name}else{state.profile.ryan_name=name;state.profile.ryan_avatar=avatar;state.profile.ryan_color=color;state.profile.ryan_font=font;state.native.user_name=name}if(avatar)localStorage.setItem(`lp_avatar_${who}`,avatar);if(state.conn.connected){try{await nativeRequest('POST','/api/littlephone/profiles',{actor:who==='daddy'?'daddy':'user',display_name:name,avatar,identity_color:color,identity_font:font})}catch(e){console.warn('profile remote sync',e)}}hide('#profileModal');applyAvatars();applyIdentityTheme();renderNative();renderAll();tick();toast('资料已保存');await addLocalTrace(`${actorName('user')}修改了${who==='daddy'?actorName('daddy'):'自己的'}资料`,'','profile')}
 function applyAvatars(){const names={daddy:state.profile.daddy_name||state.native.companion_name||state.conn.companion_name||'daddy',ryan:state.profile.ryan_name||state.native.user_name||state.conn.user_name||'瑞安'};for(const who of ['daddy','ryan']){const src=getAvatarSrc(who);$$(`[data-avatar-view="${who}"]`).forEach(v=>{v.innerHTML=src?`<img src="${src}" alt="">`:esc(who==='daddy'?(names.daddy?.trim()?.[0]?.toUpperCase()||'G'):(names.ryan?.trim()?.[0]||'瑞'))})}if($('#daddyNameUs'))$('#daddyNameUs').textContent=names.daddy;if($('#ryanNameUs'))$('#ryanNameUs').textContent=names.ryan;applyIdentityTheme()}
@@ -4965,7 +5096,7 @@ body.diaryMode #journalBook .journalRail,body.diaryMode .journalTurnLegend{displ
 }
 `;document.head.append(__lpScrollFix);
 function bindArchiveExports(){for(const [page,selector,label,keys] of [['diary','.journalIntegratedHead','日记',['diaries']],['app-papers','.miniAppActions','纸条',['papers']],['app-mail','.miniAppActions','信箱',['mail','capsules']]]){const host=document.querySelector('#page-'+page+' '+selector);if(!host)continue;const b=document.createElement('button');b.type='button';b.className=page==='diary'?'softBtn journalArchiveExport':'softBtn';b.textContent='导出';b.onclick=()=>{if(!hasNative()||!window.LittlePhoneNative.exportAppArchive)return toast('请在新版 Android 归栖中使用');if(!confirm('导出当前已加载的'+label+'记录为 ZIP？未同步的云端记录可能不在其中。'))return;const data={};for(const k of keys)data[k]=state[k]||[];const payload=JSON.stringify({format:'guiqi-app-archive',version:1,app:label,exported_at:new Date().toISOString(),complete:false,data});if(!window.LittlePhoneNative.exportAppArchive(payload))toast('无法开始导出，请重试')};host.append(b)}}bindArchiveExports();
-mergeStatuses({});try{readNative()}catch(e){console.warn('readNative boot',e)}loadPendingEvents();loadChatCache();loadBackgrounds();loadGlassPrefs();loadDesktopLayout();tick();setInterval(tick,1000);calcDays();applyAvatars();go('desktop',false);loadRemote().then(logOpenOnce).catch(()=>{});setInterval(()=>{try{readNative()}catch(e){console.warn('readNative timer',e)}if(document.hidden||state.page==='desktop')return;loadRemote().catch(()=>{})},60000);
+mergeStatuses({});try{readNative()}catch(e){console.warn('readNative boot',e)}loadPendingEvents();loadChatCache();loadBackgrounds();loadGlassPrefs();loadDesktopLayout();tick();setInterval(tick,1000);calcDays();applyAvatars();go('desktop',false);loadRemote().then(logOpenOnce).catch(()=>{});setInterval(()=>{try{readNative()}catch(e){console.warn('readNative timer',e)}syncTick()},60000);
 setInterval(()=>{refreshChatMessages().catch(()=>{})},3000);
 })();
 </script>

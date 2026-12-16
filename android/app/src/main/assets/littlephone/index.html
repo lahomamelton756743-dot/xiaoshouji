@@ -3482,6 +3482,8 @@ function showDrawer(){
  const active={'app-phone':'calls',status:'phone',diary:'diary'}[state.page]||state.page.replace(/^app-/,'');
  drawer.querySelectorAll('[data-route]').forEach(el=>el.setAttribute('aria-current',el.dataset.route===active?'page':'false'));
  drawer.showModal();
+ document.body.classList.add("gDrawerOpen");
+ drawer.addEventListener("close",()=>{if(!drawer.open)document.body.classList.remove("gDrawerOpen")},{once:true});
  drawer.querySelector('.gScroll').scrollTop=0;
 
 }
@@ -5243,8 +5245,8 @@ body.gRoot #page-app-mail .miniAppActions{gap:2px!important}
  position:fixed;inset:0 auto 0 0;width:min(86vw,370px);max-width:none;height:100dvh;max-height:none;margin:0;padding:0;
  --milk:var(--glass-neutral-tone,250);
  background:linear-gradient(128deg,rgba(255,255,255,var(--glass-shine-a,.12)),transparent 55%,#bde4ff15),
- rgba(var(--milk),var(--milk),var(--milk),calc(.58 - .32 * var(--glass-clear,.3)));
- backdrop-filter:blur(var(--glass-blur,20px)) saturate(125%);-webkit-backdrop-filter:blur(var(--glass-blur,20px)) saturate(125%);
+ rgba(var(--milk),var(--milk),var(--milk),calc(.61 - .24 * var(--glass-clear,.3)));
+ backdrop-filter:blur(max(16px,var(--glass-blur,20px))) saturate(125%);-webkit-backdrop-filter:blur(max(16px,var(--glass-blur,20px))) saturate(125%);
  border:1px solid rgba(255,255,255,var(--glass-border-a,.6));border-left:none;border-radius:0 28px 28px 0;overflow:hidden;
  color:#20364c;box-shadow:12px 0 52px #11294122,inset -1px 0 1px rgba(255,255,255,var(--glass-highlight,.5));box-sizing:border-box
 }
@@ -5268,6 +5270,9 @@ body.gRoot #page-app-mail .miniAppActions{gap:2px!important}
  .gScene strong,.gScene small{margin-top:4px}
  #gPair>*{height:44px;width:44px}
 }
+/* Android WebView can leave text sharp behind a modal. Soften the page itself, keeping the separate wallpaper visible. */
+body.gDrawerOpen > .shell{filter:blur(15px)!important;opacity:.32!important}
+body.gDrawerOpen #gDrawer .gGroup button{font-weight:500}
 `;document.head.append(gStyle);mountNavigation();
 mergeStatuses({});try{readNative()}catch(e){console.warn('readNative boot',e)}loadPendingEvents();loadChatCache();loadBackgrounds();loadGlassPrefs();loadDesktopLayout();tick();setInterval(tick,1000);calcDays();applyAvatars();go('desktop',false);loadRemote().then(logOpenOnce).catch(()=>{});setInterval(()=>{try{readNative()}catch(e){console.warn('readNative timer',e)}syncTick()},60000);
 setInterval(()=>{refreshChatMessages().catch(()=>{})},3000);

@@ -70,7 +70,9 @@ async function handle(request, env) {
   if (request.method === "GET") {
     if (path === "/api/poll") return pollCommand(env, url);
     if (path === "/api/command/status") return commandStatus(env, url);
-    if (path === "/api/littlephone/bootstrap") return bootstrapApi(env);
+    if (path === "/api/littlephone/bootstrap") return bootstrapApi(env,url);
+    if (path === "/api/littlephone/diary-page") return diaryPage(env,url);
+    if (path === "/api/littlephone/storage-info") return storageInfo(env);
     if (path === "/api/littlephone/gifts") return listGifts(env);
     if (path.startsWith("/api/littlephone/gifts/") && path.endsWith("/open") && path.split("/").length === 6) return openGift(env, decodeURIComponent(path.split("/")[4]));
     if (path === "/api/littlephone/memory-search") return searchMemoryApi(env, url);
@@ -614,7 +616,8 @@ async function ensureSchema(env) {
         id TEXT PRIMARY KEY, payload_json TEXT NOT NULL DEFAULT '{}', updated_at TEXT NOT NULL
       )`
     ];
-    schemaReady = Promise.all(ddl.map(sql => env.DB.prepare(sql).run())).then(async () => {
+    const statements = ddl.map(sql => env.DB.prepare(sql));
+    schemaReady = (typeof env.DB.batch === "function" ? env.DB.batch(statements) : Promise.all(statements.map(stmt => stmt.run()))).then(async () => {
       const alters = [
         "ALTER TABLE lp_papers ADD COLUMN reply_to TEXT NOT NULL DEFAULT ''",
         "ALTER TABLE lp_chat_messages ADD COLUMN thinking TEXT NOT NULL DEFAULT ''",
@@ -629,11 +632,11 @@ async function ensureSchema(env) {
       for (const sql of alters) { try { await env.DB.prepare(sql).run(); } catch (e) { if (!String(e).toLowerCase().includes("duplicate column")) throw e; } }
       // v0.5.2 single seen meant the phone user had opened the letter. Preserve that truth,
       // and mark the sender's own side as known without inventing recipient reads.
-      await env.DB.prepare("UPDATE lp_mail SET daddy_seen=1 WHERE lower(author) IN ('daddy','gpt','companion')").run();
-      await env.DB.prepare("UPDATE lp_mail SET user_seen=1 WHERE lower(author) NOT IN ('daddy','gpt','companion')").run();
-      await env.DB.prepare("UPDATE lp_mail SET user_seen=1 WHERE seen=1").run();
-      await env.DB.prepare("UPDATE lp_capsules SET daddy_seen=1 WHERE lower(author) IN ('daddy','gpt','companion')").run();
-      await env.DB.prepare("UPDATE lp_capsules SET user_seen=1 WHERE lower(author) NOT IN ('daddy','gpt','companion')").run();
+      await env.DB.prepare("UPDATE lp_mail SET daddy_seen=1 WHERE daddy_seen=0 AND lower(author) IN ('daddy','gpt','companion')").run();
+      await env.DB.prepare("UPDATE lp_mail SET user_seen=1 WHERE user_seen=0 AND lower(author) NOT IN ('daddy','gpt','companion')").run();
+      await env.DB.prepare("UPDATE lp_mail SET user_seen=1 WHERE user_seen=0 AND seen=1").run();
+      await env.DB.prepare("UPDATE lp_capsules SET daddy_seen=1 WHERE daddy_seen=0 AND lower(author) IN ('daddy','gpt','companion')").run();
+      await env.DB.prepare("UPDATE lp_capsules SET user_seen=1 WHERE user_seen=0 AND lower(author) NOT IN ('daddy','gpt','companion')").run();
     }).catch(err => { schemaReady = null; throw err; });
   }
   return schemaReady;
@@ -1376,9 +1379,37 @@ async function memorySeaApi(env,url){
   return json({ok:true,...graph,scope:"recent_records",note:"每颗星都对应真实记录；连线只表示可解释的共有标题词。"});
 }
 
-async function bootstrapApi(env){
-  const [visit,events,papers,mail,capsules,dailybook,diaries,chats,todos,dates,cycle,statuses,calls,health,profiles,memories,unlock_requests]=await Promise.all([latestVisit(env,DEFAULT_DEVICE),listEvents(env,160),listPapers(env,300),listMail(env,120),listCapsules(env,80),listDailybook(env,160),listDiaries(env,120),listChatMessages(env,500),listTodos(env,160),listDates(env,300),cycleProjection(await cycleSettings(env),await listCycleRecords(env,120)),getStatuses(env),listCalls(env,80),healthSummary(env),getProfiles(env),listMemories(env,80),listUnlockRequests(env,30)]);
-  return json({ok:true,visit,events,papers,mail,capsules,dailybook,diaries,chats,todos,dates,cycle,statuses,calls,health,profiles,memories,unlock_requests});
+// Authenticated sync v2. Old clients retain the original response shape.
+async function diaryIndex(env) {
+  const rows = await env.DB.prepare(
+    "SELECT id,updated_at FROM lp_diaries ORDER BY event_date,created_at,id"
+  ).all();
+  const notes = await env.DB.prepare(
+    "SELECT * FROM lp_diary_annotations ORDER BY created_at,id"
+  ).all();
+  return {items:rows.results, annotations:notes.results.map(rowDiaryAnnotation)};
+}
+async function diaryPage(env,url) {
+  const ids = [...new Set(url.searchParams.getAll("id"))];
+  if (!ids.length || ids.length>20 || ids.some(id=>!id || id.length>128))
+    return json({ok:false,error:"bad_page"},400);
+  const rows = await env.DB.prepare(
+    "SELECT * FROM lp_diaries WHERE id IN ("+ids.map(()=>"?").join(",")+")"
+  ).bind(...ids).all();
+  return json({ok:true,diaries:rows.results.map(rowDiary)});
+}
+async function recentChat(env) {
+  const rows=await env.DB.prepare("SELECT * FROM lp_chat_messages ORDER BY created_at DESC,id DESC LIMIT 500").all();
+  return rows.results.reverse();
+}
+async function storageInfo(env) {
+  const r=await env.DB.prepare("SELECT 1 AS probe").all();
+  return json({ok:true,size_bytes:r.meta?.size_after ?? null});
+}
+async function bootstrapApi(env,url){
+  const slim=url.searchParams.get("sync")==="2";
+  const [visit,events,papers,mail,capsules,dailybook,diaries,chats,todos,dates,cycle,statuses,calls,health,profiles,memories,unlock_requests]=await Promise.all([latestVisit(env,DEFAULT_DEVICE),listEvents(env,160),listPapers(env,300),listMail(env,120),listCapsules(env,80),listDailybook(env,160),slim?diaryIndex(env):listDiaries(env,120),recentChat(env),listTodos(env,160),listDates(env,300),cycleProjection(await cycleSettings(env),await listCycleRecords(env,120)),getStatuses(env),listCalls(env,80),healthSummary(env),getProfiles(env),listMemories(env,80),listUnlockRequests(env,30)]);
+  return json({ok:true,visit,events,papers,mail,capsules,dailybook,...(slim?{diary_index:diaries}:{diaries}),chats,todos,dates,cycle,statuses,calls,health,profiles,memories,unlock_requests});
 }
 
 function rowTodo(r){return {...r,done:Boolean(r.done)};}

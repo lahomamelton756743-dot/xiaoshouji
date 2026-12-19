@@ -3636,7 +3636,7 @@ function postCard(m,future,index){
  
  const search=[from,to,date,m.created_at,m.unlock_at,word,locked?'':m.content].join(' ');
  return '<button type="button" class="postCard mailAppCard '+(locked?'tied':seen?'unsealed':mine?'sent':'fresh')+'" data-post-index="'+index+'" data-post-id="'+esc(String(m.id||''))+'" '+(!locked&&!mine&&!seen?'data-new':'')+' data-search-text="'+esc(search)+'">'+
- '<span class="postLetter" aria-hidden="true"></span>'+
+ '<span class="postLetter">'+(seen?'<span class="ink">'+esc(String(m.content||'').trim().replace(/\s+/g,' ').slice(0,140)||'（无正文）')+'</span>':'')+'</span>'+
  '<span class="postFace"></span><span class="postFlap"></span>'+
  '<span class="postMark"><i>归 栖</i><b>'+esc(date)+'</b><i>✧ ☾ ✧</i></span>'+
  '<span class="sealHolder">'+mailPaperStamp(m)+'</span>'+
@@ -5562,7 +5562,21 @@ body{--stationery:url(data:image/webp;base64,UklGRvahAABXRUJQVlA4IOqhAACwfAKdASq
 #openingStage .postCard{animation-name:liftMail}
 @keyframes liftMail{from{transform:translate(var(--dx),var(--dy)) scale(.94)}to{transform:translate(0)}}
 /* Collected letters keep the embossed flap, without a loose sheet or wax closure. */
-.unsealed .postLetter{display:none}
+.postCard.unsealed{background:linear-gradient(#b68b5d,#ecd0a2 38%,#fff2d9);border-radius:3px}
+.unsealed .postFlap,.unsealed .sealHolder,.unsealed .postTag{display:none}
+.unsealed .postLetter{inset:-2% 3% 10%;padding:4% 5%;background:linear-gradient(106deg,#f8ecd6,#fffdf5 36%,#fff6e7);box-shadow:0 1px 5px #59300c55,inset 0 0 0 3px #fff9,inset 0 0 0 4px #ddc79788}
+.unsealed .ink{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;width:69%;font:clamp(13px,4.45cqw,20px)/1.55 serif;color:#482d20;overflow-wrap:anywhere}
+.unsealed .postFace{top:43%;clip-path:polygon(0 0,50% 33%,100% 0,100% 100%,0 100%);background:linear-gradient(to bottom right,transparent 49.4%,#b18a5a88 50%,#fff7e4 51%,transparent 52%) left bottom/50% 70% no-repeat,linear-gradient(to bottom left,transparent 49.4%,#b18a5a88 50%,#fff7e4 51%,transparent 52%) right bottom/50% 70% no-repeat,linear-gradient(160deg,#fff2db,#e8cba7)}
+.postCard .sealHolder .guiqiWaxSeal svg{filter:drop-shadow(0 1px 0 #401909)!important;color:#ffdc92!important}
+.postCard .sealHolder .guiqiWaxSeal svg *{stroke-width:2.6}
+.unsealed .postMark{right:6%;top:6%;color:#905c43}
+.unsealed .postMark:before{display:none}
+.unsealed .postNames{width:52%;top:62%}
+.postCard.fresh .postState{background:#8e2531;color:#fff7de;border:3px double #ffe5bc;box-shadow:0 2px 3px #55231144}
+.postCard .sealHolder{filter:drop-shadow(0 2px 0 #522321) drop-shadow(1px 3px 2px #48100b80)}
+.postCard .sealHolder .guiqiWaxSeal{background:radial-gradient(ellipse at 24% 14%,#fff9 0%,transparent 17%),conic-gradient(from 25deg,var(--wax),var(--wax-dark),var(--wax-light),var(--wax),var(--wax-dark),var(--wax-light),var(--wax))!important}
+.postCard .sealHolder .guiqiWaxSeal:before{inset:11%;border-radius:50%;background:linear-gradient(145deg,var(--wax-dark),var(--wax) 65%,var(--wax-light));box-shadow:inset 2px 3px 4px #26070a99,inset -1px -2px 2px #fff6,0 1px 1px #fff8,0 -1px 1px #3009!important}
+.postCard .sealHolder .guiqiWaxSeal svg{opacity:1;stroke-width:2.6;filter:drop-shadow(0 -1px 0 #fff4ac) drop-shadow(1px 2px 1px #31060c)!important}
 .unsealed .postFlap,.unsealed .postFace{filter:saturate(.72)}
 .unsealed .sealHolder{filter:none}
 .unsealed .sealHolder .guiqiWaxSeal{background:transparent!important;clip-path:none!important;border:1px solid #99642e80!important;border-radius:50%;box-shadow:inset 0 1px 2px #7c4a2544,0 1px #fff9!important}

@@ -4326,9 +4326,620 @@ function renderXinchaoApp(){
 
     body='<div class="xinchaoCard glass"><small>'+esc(dn)+' 的睡眠</small><h3>'+esc(con==='sleeping'?'睡着了':con==='awake'?'醒着':sleep.state||'此刻没有睡眠状态')+'</h3>'+(sleep.hours!=null?'<span>已持续 '+Number(sleep.hours).toFixed(1)+' 小时</span>':'')+'</div>';
     if(Number.isFinite((sleep.fatigue??raw.sleep?.fatigue)))body+='<div class="xinchaoNowSection glass"><small>模拟疲惫 · 独立心潮</small><p>'+Math.round((sleep.fatigue??raw.sleep?.fatigue)/0.3*100)+'%（相对疲惫上限）</p></div>';
-    if(dreams.length)body+=dreams.slice(0,12).map(d=>'<div class="xinchaoCard glass"><small>梦'+(d.createdAt||d.created_at?' · '+esc(fmt(d.createdAt||d.created_at)):'')+(d.source?' · '+esc(d.source):'')+'</small><h3>'+esc(d.image||d.mood?.label||'留下的一场梦')+'</h3>'+(d.dream||d.summary||d.awareness?'<p>'+esc(d.dream||d.summary||d.awareness)+'</p>':'<p>这场梦已经留�
-... 123176 bytes omitted ...
-getAvatarSrc('daddy')?`<img src="${esc(getAvatarSrc('daddy'))}" alt="">`:esc(dn?.[0]||'G')}</span><div><div class="callName">${esc(g.caller_name||dn)} 的来电</div><div class="callNote">全屏来电是唯一主界面，不再额外弹来电通知。</div></div></div><label class="meta">来电名称</label><input class="field" id="phoneCallerName" value="${esc(g.caller_name||dn)}"><label class="meta">来电顶部小字</label><input class="field" id="phoneCallerSubtitle" value="${esc(g.caller_subtitle||'从小手机打给你')}"><label class="meta">默认来电文案 · 一行一句</label><textarea class="field" id="phonePrompts">${esc(g.prompts||'')}</textarea><label class="meta">接通后打开的软件包名</label><input class="field" id="phoneTargetPackage" value="${esc(g.target_package||'')}"><label class="toggleRow field"><span>启用来电</span><input type="checkbox" id="phoneCallEnabled" ${g.enabled!==false?'checked':''}></label><label class="toggleRow field"><span>允许 ${esc(dn)} 远程来电</span><input type="checkbox" id="phoneCallRemote" ${g.allow_remote!==false?'checked':''}></label><div class="miniForm"><div><label class="meta">两次来电冷却 / 分钟</label><input class="field" id="phoneCooldown" type="number" min="0" max="10080" value="${g.cooldown_minutes??60}"></div><div><label class="meta">每天最多次数</label><input class="field" id="phoneDaily" type="number" min="0" max="99" value="${g.daily_max??3}"></div></div><label class="toggleRow field"><span>安静时段</span><input type="checkbox" id="phoneQuiet" ${g.quiet_enabled!==false?'checked':''}></label><div class="miniForm"><input class="field" id="phoneQuietStart" type="time" value="${esc(g.quiet_start||'23:30')}"><input class="field" id="phoneQuietEnd" type="time" value="${esc(g.quiet_end||'08:00')}"></div><button class="submit" id="phoneCallSave">保存来电设置</button></div>`;
+    if(dreams.length)body+=dreams.slice(0,12).map(d=>'<div class="xinchaoCard glass"><small>梦'+(d.createdAt||d.created_at?' · '+esc(fmt(d.createdAt||d.created_at)):'')+(d.source?' · '+esc(d.source):'')+'</small><h3>'+esc(d.image||d.mood?.label||'留下的一场梦')+'</h3>'+(d.dream||d.summary||d.awareness?'<p>'+esc(d.dream||d.summary||d.awareness)+'</p>':'<p>这场梦已经留下记录，但正文没有在当前快照开放。</p>')+(d.residue?'<span>余韵：'+esc(d.residue)+'</span>':'')+(d.mood&&d.mood.valence!=null?'<span>醒来情绪：愉悦 '+pct(d.mood.valence)+' · 唤醒 '+pct(d.mood.arousal)+'</span>':'')+'</div>').join('');
+  }
+  if(tab==='self'){
+    const p=x.personality||{},dims=list(p.dimensions),anchors=list(p.anchors).length?list(p.anchors):list(x.anchors),aw=x.awareness||{},open=list(aw.open),confirmed=list(aw.confirmed),ignored=list(aw.ignored),legacy=Array.isArray(aw)?aw:[];
+    if(p.periodSummary)body+='<div class="xinchaoCard glass"><small>'+esc(dn)+' · 这一阶段</small><p>'+esc(p.periodSummary)+'</p></div>';
+    if(dims.length)body+='<div class="xinchaoGrid">'+dims.map(d=>'<div class="xinchaoCard glass"><small>'+esc(d.label||d.key||'性格')+'</small><b>'+Math.round(Number(d.score)||0)+'</b>'+(d.delta?'<span>'+(d.delta>0?'+':'')+esc(d.delta)+'</span>':'')+(d.reason?'<p>'+esc(d.reason)+'</p>':'')+'</div>').join('')+'</div>';
+    if(anchors.length)body+='<div class="xinchaoNowSection glass"><small>行为锚点</small>'+anchors.map(a=>'<div class="xinchaoSelfLine"><b>'+esc(a.label||a.key||'锚点')+'</b>'+(a.description?'<span>'+esc(a.description)+'</span>':'')+'</div>').join('')+'</div>';
+    const awareness=[...open.map(a=>({...a,_status:'待确认'})),...confirmed.map(a=>({...a,_status:'已确认'})),...ignored.map(a=>({...a,_status:'已忽略或已失效'})),...legacy];
+    if(awareness.length)body+='<div class="xinchaoNowSection glass"><small>自我觉察</small>'+awareness.map(a=>'<div class="xinchaoSelfLine"><b>'+esc(a._status||a.kind||'觉察')+'</b><span>'+esc(a.text||String(a))+'</span></div>').join('')+'</div>';
+    if(!body&&p.available===false)body='<div class="xinchaoCard glass"><small>我</small><p>人格月评还没有形成。原版不会用临时数值冒充 14 维人格。</p></div>';
+  }
+  const title={now:'此刻',tide:'潮',thoughts:'念',dream:'梦',self:'我'}[tab];
+  root.innerHTML=body||'<div class="xinchaoHero glass"><small>'+title+'</small><div class="xinchaoEmptyMark">'+xinchaoIconSvg()+'</div><p>'+empty[tab]+'</p><span>'+(raw.connected===false?'等待心潮实例连接':'这一页现在没有形成内容')+'</span></div>';
+  $$('#xinchaoTabs [data-xinchao-tab]').forEach(b=>b.classList.toggle('active',b.dataset.xinchaoTab===tab));
+  root.querySelectorAll('[data-xinchao-drive]').forEach(b=>b.onclick=()=>{state.xinchaoDriveKey=b.dataset.xinchaoDrive;renderXinchaoApp()});
+}
+async function loadXinchao(){try{state.xinchao=await nativeRequest('GET','/api/littlephone/xinchao');renderXinchaoApp()}catch(e){state.xinchao={connected:false};renderXinchaoApp()}}
+$$('#xinchaoTabs [data-xinchao-tab]').forEach(b=>b.onclick=()=>{state.xinchaoTab=b.dataset.xinchaoTab;renderXinchaoApp()});
+
+function healthV2Value(v,unit=''){return v===null||v===undefined||v===''?'—':esc(v)+unit}
+function renderHealthAppV2(){
+  const root=$('#healthAppBody');if(!root||state.page!=='app-health')return;
+  const h=state.health||{},sl=h.sleep||{},st=h.steps||{},hr=h.heart_rate||{};
+  const mins=sl.duration_minutes??sl.total_minutes??sl.sleep_minutes,heart=hr.latest??hr.resting??hr.average,distance=st.distance??st.distance_m??st.distance_meters,calories=st.calories??st.kcal;
+  if(state.healthRefreshing&&!h.connected){root.innerHTML='<div class="glass healthV2State"><b>正在读取小米健康…</b><small>第一次唤醒服务可能会慢一些。</small></div>';return}
+  if(!h.connected){root.innerHTML='<div class="glass healthV2State"><b>暂时没有读到健康数据</b><small>'+esc(healthRefreshMessage())+'</small></div>';return}
+  root.innerHTML='<div class="healthV2Hero glass"><small>昨夜睡眠</small><b>'+healthMinutesLabel(mins)+'</b><span>'+esc(formatHealthClock(sl.sleep_at)||'—')+' → '+esc(formatHealthClock(sl.wake_at)||'—')+'</span></div>'+
+    '<div class="healthV2Grid"><div class="glass"><small>睡眠评分</small><b>'+healthV2Value(sl.score)+'</b></div><div class="glass"><small>今日步数</small><b>'+healthV2Value(st.count,' 步')+'</b></div><div class="glass"><small>最近心率</small><b>'+healthV2Value(heart,' 次/分')+'</b></div><div class="glass"><small>距离</small><b>'+healthV2Value(distance,' 米')+'</b></div><div class="glass"><small>卡路里</small><b>'+healthV2Value(calories,' kcal')+'</b></div></div>'+
+    '<div class="healthV2Section"><h3>睡眠</h3><div class="glass healthV2Rows"><p><span>深睡</span><b>'+healthV2Value(sl.deep_minutes,' 分钟')+'</b></p><p><span>浅睡</span><b>'+healthV2Value(sl.light_minutes,' 分钟')+'</b></p><p><span>REM</span><b>'+healthV2Value(sl.rem_minutes,' 分钟')+'</b></p></div></div>'+
+    '<div class="healthV2Foot">'+esc(h.source||'小米健康')+(h.updated_at?' · '+esc(fmt(h.updated_at)):'')+'</div>';
+}
+async function openHealthAppV2(){
+  state.healthRefreshing=true;renderHealthAppV2();
+  try{await refreshHealthLive(true)}finally{state.healthRefreshing=false;renderHealthAppV2()}
+}
+
+function renderPolicy(){const root=$('#permissionGroup');if(!root)return;const items=[['visit_enabled','允许来访读取','总开关关闭后，不再触发新的设备快照',''],['device_state','设备状态','电量、充电、网络与屏幕状态',''],['calendar','日历摘要','只读临近事项摘要',''],['usage','屏幕使用','屏幕时间、解锁次数与使用统计','usage'],['location','城市 / 天气','需要 Android 位置权限','location'],['notifications','通知摘要','默认不读取正文','notifications'],['media','媒体状态','当前播放状态','notification_listener']];const policyHtml=items.map(([k,t,sub,cap])=>{const system=cap?state.permissions[cap]:true;return`<div class="settingRow"><div><div class="sTitle">${t}</div><div class="sSub">${sub}${cap&&!system?' · 系统权限未开':''}</div></div><button class="switch ${state.policy[k]?'on':''}" data-policy="${k}" data-cap="${cap}"><i></i></button></div>`}).join('');const systemItems=[['notifications','通知权限','主动提醒能否正常显示'],['notification_listener','通知使用权','媒体状态与通知桥接'],['usage','Usage Access','屏幕时间、App 使用统计与门禁识别'],['accessibility','无障碍服务','门禁承接、返回/桌面和 Android command'],['background','后台运行','小手机前台服务是否正在运行'],['battery_optimization','电池优化','建议把小手机设为不受电池优化限制']];const sys=`<div class="permissionSectionTitle">Android 系统能力</div>`+systemItems.map(([cap,t,sub])=>`<button class="systemPermissionRow" data-system-cap="${cap}"><span><b>${t}</b><small>${sub}</small></span><em class="${state.permissions[cap]?'on':''}">${state.permissions[cap]?'已开启':'未开启'}</em></button>`).join('');root.innerHTML=policyHtml+sys;$$('[data-policy]').forEach(b=>b.onclick=()=>{if(!hasNative()||!window.LittlePhoneNative.setVisitPolicy)return toast('只在 Android App 内可改');const key=b.dataset.policy,val=!state.policy[key];const ok=window.LittlePhoneNative.setVisitPolicy(key,val);if(ok){state.policy[key]=val;if(val&&b.dataset.cap&&window.LittlePhoneNative.requestCapability)window.LittlePhoneNative.requestCapability(b.dataset.cap);renderPolicy()}});$$('[data-system-cap]').forEach(b=>b.onclick=()=>{if(hasNative()&&window.LittlePhoneNative.requestCapability){window.LittlePhoneNative.requestCapability(b.dataset.systemCap);toast('已打开对应系统设置')}})}
+
+function calcDays(){const rel=relationshipInfo(),el=$('#togetherDaysNumber');if(el)el.textContent=rel?String(rel.days):'—';const btn=$('#daysTogether');if(btn)btn.setAttribute('aria-label',rel?`相伴 ${rel.days} 天`:'相伴天数未设置')}
+function openCompose(mode,item=null){state.compose=mode;state.images=mode==='dailybook-edit'?[...((item&&item.images)||[])]:[];state.editTodoId=item?.id||'';hide('#plusSheet');hide('#todoModal');const modal=$('#composerModal'),title=$('#composerTitle'),body=$('#composerBody');const today=new Date().toISOString().slice(0,10);if(mode==='trace'){title.textContent='留一条痕迹';body.innerHTML=`<input class="field" id="cTitle" placeholder="发生了什么" value="${esc(actorName('user'))}留下一条痕迹"><textarea class="field" id="cText" placeholder="可以只写一句"></textarea><button class="submit" id="cSubmit">留下</button>`}else if(mode==='paper'){title.textContent='留一张纸条';body.innerHTML=`<textarea class="field" id="cText" placeholder="一句话就好"></textarea><button class="submit" id="cSubmit">放进纸条箱</button>`}else if(mode==='mail'){title.textContent='写一封信';body.innerHTML=`<textarea class="field" id="cText" placeholder="写给对方的话"></textarea><button class="submit" id="cSubmit">投进信箱</button>`}else if(mode==='capsule'){title.textContent='封一封未来信';body.innerHTML=`<textarea class="field" id="cText" placeholder="到那一天再看"></textarea><input class="field" id="cDate" type="date" min="${today}"><button class="submit" id="cSubmit">封存</button>`}else if(mode==='todo'||mode==='todo-edit'){title.textContent=mode==='todo'?'添加待办':'编辑待办';body.innerHTML=`<input class="field" id="cTitle" placeholder="要做什么" value="${esc(item?.title||'')}"><label class="meta">到期时间</label><input class="field" id="cDue" type="datetime-local" value="${esc(normalizeLocalDateTime(item?.due_at||''))}"><label class="meta">提醒时间</label><input class="field" id="cRemind" type="datetime-local" value="${esc(normalizeLocalDateTime(item?.remind_at||''))}"><button class="submit" id="cSubmit">${mode==='todo'?'放进今天':'保存修改'}</button>`}else if(mode==='diary-edit'){state.editDiaryId=item?.id||'';title.textContent='编辑日记';body.innerHTML=`<input class="field" id="cTitle" placeholder="标题" value="${esc(item?.title||'')}"><textarea class="field" id="cText" placeholder="正文">${esc(item?.content||'')}</textarea><input class="field" id="cDate" type="date" value="${esc(item?.date||today)}"><button class="submit" id="cSubmit">保存修改</button>`}else if(mode==='dailybook'||mode==='dailybook-edit'){state.dailybookEditId=item?.id||'';title.textContent=mode==='dailybook'?'写进日常册':'编辑日常册';body.innerHTML=`<div class="formRow"><input class="field" id="cTitle" placeholder="标题" value="${esc(item?.title||'')}"><input class="field" id="cMood" placeholder="心情" value="${esc(item?.mood||'')}"></div><textarea class="field" id="cText" placeholder="今天发生了什么">${esc(item?.content||'')}</textarea><input class="field" id="cDate" type="date" value="${esc(item?.date||today)}"><input class="field" id="cImages" type="file" accept="image/*" multiple><div class="photos" id="photoPreview"></div><button class="submit" id="cSubmit">${mode==='dailybook'?'放进时间河':'保存修改'}</button>`}show('#composerModal');if($('#cImages'))$('#cImages').onchange=e=>loadImages([...e.target.files]);$('#cSubmit').onclick=submitCompose}
+function normalizeLocalDateTime(v){if(!v)return'';const d=new Date(v);if(Number.isNaN(+d))return v.slice(0,16);const pad=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`}
+function loadImages(files){state.images=[];const preview=$('#photoPreview');preview.innerHTML='';files.slice(0,9).forEach(file=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const max=1280,scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.8);state.images.push({data,mime:'image/jpeg'});const thumb=document.createElement('img');thumb.src=data;preview.appendChild(thumb)};img.src=r.result};r.readAsDataURL(file)})}
+async function submitCompose(){if(!state.conn.connected&&!["trace","paper","mail"].includes(state.compose))return toast('先连接自己的 server');const mode=state.compose,author=actorName('user'),btn=$('#cSubmit');btn.disabled=true;let localOnly=false;try{if(mode==='trace'){const title=$('#cTitle').value.trim()||`${author} 留下一条痕迹`,content=$('#cText').value.trim();await addLocalTrace(title,content,'manual');localOnly=true}else if(mode==='paper'){const content=$('#cText').value.trim();if(!content)throw new Error('纸条还是空的');const id=mutationId('paper'),created_at=new Date().toISOString(),body={client_id:id,author:'user',content};const r=await writeWithLocalFallback('/api/littlephone/papers',body,'paper',{id,author:'user',content,created_at,pending:true});localOnly=!r.remote}else if(mode==='mail'){const content=$('#cText').value.trim();if(!content)throw new Error('信还是空的');const id=mutationId('mail'),created_at=new Date().toISOString(),body={client_id:id,author:'user',content,kind:'letter'};const r=await writeWithLocalFallback('/api/mail',body,'mail',{id,author:'user',content,kind:'letter',created_at,user_seen:true,daddy_seen:false,pending:true});localOnly=!r.remote}else if(mode==='capsule'){const content=$('#cText').value.trim(),unlock_at=$('#cDate').value;if(!content||!unlock_at)throw new Error('正文和日期都要填');await apiWrite('/api/capsules',{author:'user',content,unlock_at})}else if(mode==='todo'){const title=$('#cTitle').value.trim();if(!title)throw new Error('待办还是空的');await apiWrite('/api/littlephone/todos',{author:'user',title,due_at:$('#cDue').value,remind_at:$('#cRemind').value})}else if(mode==='todo-edit'){const title=$('#cTitle').value.trim();if(!title)throw new Error('待办还是空的');await apiWrite('/api/littlephone/todos/update',{id:state.editTodoId,title,due_at:$('#cDue').value,remind_at:$('#cRemind').value})}else if(mode==='diary-edit'){const title=$('#cTitle').value.trim()||'今天',content=$('#cText').value.trim(),date=$('#cDate').value;if(!content)throw new Error('日记正文不能为空');await apiWrite('/api/littlephone/diaries/update',{id:state.editDiaryId,title,content,date})}else if(mode==='dailybook'){const title=$('#cTitle').value.trim()||'今天',content=$('#cText').value.trim();if(!content&&!state.images.length)throw new Error('写一点，或者放一张照片');await apiWrite('/api/littlephone/dailybook',{author:'user',title,mood:$('#cMood').value.trim(),content,date:$('#cDate').value,images:state.images})}else if(mode==='dailybook-edit'){const title=$('#cTitle').value.trim()||'今天',content=$('#cText').value.trim();await apiWrite('/api/littlephone/dailybook/update',{id:state.dailybookEditId,actor:'user',title,mood:$('#cMood').value.trim(),content,date:$('#cDate').value,images:state.images})}hide('#composerModal');if(localOnly){saveCache();renderAll();toast(mode==='trace'?'已经留在本机':'已先保存在手机，server 恢复后会自动同步')}else{toast('已经放好了');await loadRemote()}if(mode==='mail'||mode==='capsule')go('mail');if(mode==='diary-edit')go('diary');if(mode==='dailybook'||mode==='dailybook-edit'||mode==='trace')go('traces');if(mode==='paper'){renderPaperBox();renderPaperApp();if(state.page!=='app-papers')show('#paperModal')}}catch(e){toast(e.message||'没有成功')}finally{btn.disabled=false}}
+async function deleteItem(path,id,label,after){if(!state.conn.connected)return toast('当前离线，暂时不能删除');if(!confirm(`确定删除${label}吗？`))return;try{await apiWrite(path,{id});toast('已删除');if(after)after();await loadRemote()}catch(e){toast(e.message||'删除失败')}}
+function openDetail(title,html){$('#detailTitle').textContent=title;$('#detailBody').innerHTML=html;$('#detailModal').classList.toggle('paperMailReading',html.includes('realLetterPaper'));show('#detailModal')}
+
+function monthContext(offset=0){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+offset);return d}
+function calendarMarks(hits){if(!hits.length)return{};const symbols={star:'★',heart:'❤️',flag:'⚑'};return{cls:'mark has-layered-marks',title:hits.map(x=>x.title||x.note||'标记').join('、'),marks:'<span class="calendarMarkLayers" aria-hidden="true">'+hits.map((x,i)=>{const style=['circle','star','heart','underline','dashed','flag'].includes(x.mark_style)?x.mark_style:'circle',actor=x.marked_by==='daddy'?'daddy':'user';return '<i class="calendarMarkLayer layer-'+style+' layer-'+actor+'" style="--layer-color:'+identityColor(actor)+';--layer-index:'+i+'">'+(symbols[style]||'')+'</i>'}).join('')+'</span>'};}
+function calendarCells(view,flags){const y=view.getFullYear(),m=view.getMonth(),start=new Date(y,m,1-new Date(y,m,1).getDay()),today=new Date().toISOString().slice(0,10);let html=['日','一','二','三','四','五','六'].map(x=>`<div class="weekLabel">${x}</div>`).join('');for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const f=flags(ds,d)||{};html+=`<button type="button" class="monthCell ${d.getMonth()!==m?'muted':''} ${ds===today?'today':''} ${f.cls||''}" data-cal-date="${ds}" title="${esc(f.title||'')}" ${f.style?`style="${esc(f.style)}"`:''}>${d.getDate()}${f.marks|| (f.symbol?`<i class="calendarMarkSymbol">${esc(f.symbol)}</i>`:'')}</button>`}return html}
+function renderDateCalendar(){const view=monthContext(state.dateMonthOffset),root=$('#dateCalendar');$('#dateMonthTitle').textContent=`${view.getFullYear()}年 ${view.getMonth()+1}月`;root.innerHTML=calendarCells(view,(ds)=>{const hits=state.dates.filter(x=>{if(x.kind==='anniversary'||x.kind==='relationship_start')return x.date?.slice(5)===ds.slice(5);return x.date===ds});if(!hits.length)return{};return calendarMarks(hits)});$$('#dateCalendar [data-cal-date]').forEach(cell=>cell.onclick=()=>openDateQuick(cell.dataset.calDate))}
+function renderDates(){const root=$('#dateList');if(!root)return;renderDateCalendar();const u=actorName('user'),daddy=actorName('daddy');const mb=$('#dateMarkedBy');if(mb){const uo=mb.querySelector('option[value="user"]'),dd=mb.querySelector('option[value="daddy"]');if(uo)uo.textContent=`由 ${u} 标记`;if(dd)dd.textContent=`由 ${daddy} 标记`}const items=[...state.dates].sort((a,b)=>a.date.localeCompare(b.date));const label={circle:'○ 纪念',star:'★ 重要',heart:'♡ 心意',underline:'— 记住',dashed:'◌ 未来',flag:'⚑ 特别'};root.innerHTML=items.length?items.map(d=>`<div class="glass contentGlass dateItem"><div class="dateLine"><div><div class="dateTitle authoredText ${d.marked_by==='daddy'?'daddy':'user'}">${esc(d.title||d.note||label[d.mark_style]||'标记')}</div><div class="dateMeta">${esc(d.date)} · ${label[d.mark_style]||'○ 纪念'} · ${esc(actorName(d.marked_by||'user'))}${d.note?' · '+esc(d.note):''}</div></div><span class="tinyBadge">${d.kind==='relationship_start'?'起始日':d.kind==='anniversary'?'纪念日':'标记'}</span></div><div class="itemActions"><button class="softBtn" data-edit-date="${esc(d.id)}">编辑</button><button class="dangerBtn" data-delete-date="${esc(d.id)}">删除</button></div></div>`).join(''):'<div class="glass empty">还没有重要日期。点月历上的一天就能留下标记。</div>';$$('[data-edit-date]').forEach(b=>b.onclick=()=>{state.dateQuickMode=false;setDateModalMode(false);editDate(b.dataset.editDate)});$$('[data-delete-date]').forEach(b=>b.onclick=()=>deleteItem('/api/littlephone/dates/delete',b.dataset.deleteDate,'这个日期',()=>{state.editDateId='';resetDateForm()}))}
+function setDateModalMode(quick){state.dateQuickMode=!!quick;const card=$('#dateModal .dateModalCard');if(card)card.classList.toggle('quickMark',!!quick);if($('#dateModalTitle'))$('#dateModalTitle').textContent=quick?'给这一天留个标记':'纪念日与重要日期';if($('#dateModalSub'))$('#dateModalSub').textContent=quick?'为这一天写下标题、正文和标记。':'“在一起第 N 天”从这里的起始纪念日计算。'}
+function resetDateForm(){state.editDateId='';$('#dateTitle').value='';$('#dateValue').value='';$('#dateKind').value='important';$('#dateRemind').value='3';$('#dateMarkStyle').value='circle';$('#dateMarkedBy').value='user';$('#dateNote').value='';$('#dateAdd').textContent=state.dateQuickMode?'保存记录':'添加日期';$('#dateEditHint').textContent=state.dateQuickMode?'':'直接点月历日期，也可以在这里添加';if($('#dateQuickDate'))$('#dateQuickDate').textContent=''}
+function editDate(id){const d=state.dates.find(x=>String(x.id)===String(id));if(!d)return;state.editDateId=id;$('#dateTitle').value=d.title||'';$('#dateValue').value=d.date||'';$('#dateKind').value=d.kind||'important';$('#dateRemind').value=Number(d.remind_days||0);$('#dateMarkStyle').value=d.mark_style||'circle';$('#dateMarkedBy').value=d.marked_by==='daddy'?'daddy':'user';$('#dateNote').value=d.note||'';$('#dateAdd').textContent='保存修改';$('#dateEditHint').textContent=state.dateQuickMode?'正在修改这一天的标记':`正在编辑：${d.title||d.date}`;if($('#dateQuickDate'))$('#dateQuickDate').textContent=d.date||'';if(!state.dateQuickMode)$('#dateTitle').scrollIntoView({behavior:'smooth',block:'center'})}
+function openDateQuick(ds){setDateModalMode(true);resetDateForm();const hits=state.dates.filter(x=>x.date===ds&&x.kind!=='relationship_start');if(hits.length){editDate(hits[0].id)}else{$('#dateValue').value=ds;$('#dateQuickDate').textContent=ds;$('#dateEditHint').textContent='选一个标记，写不写备注都可以'}renderDates();show('#dateModal')}
+async function addDate(){const date=$('#dateValue').value,style=$('#dateMarkStyle').value||'circle',note=$('#dateNote').value.trim();const defaultTitle={circle:'纪念',star:'重要',heart:'心意',underline:'记住',dashed:'未来',flag:'特别'}[style]||'标记';const title=$('#dateTitle').value.trim()||defaultTitle;if(!date)return toast('请先选择日期');const base={title,date,kind:$('#dateKind').value,remind_days:Number($('#dateRemind').value||0),note,mark_style:style,marked_by:$('#dateMarkedBy').value||'user'},wasEdit=!!state.editDateId;try{let localOnly=false;if(wasEdit){const body={...base,id:state.editDateId},item={...body,updated_at:new Date().toISOString(),pending:true};const r=await writeWithLocalFallback('/api/littlephone/dates/update',body,'date_update',item);localOnly=!r.remote}else{const id=mutationId('date'),now=new Date().toISOString(),body={...base,client_id:id},item={id,...base,created_at:now,updated_at:now,pending:true};const r=await writeWithLocalFallback('/api/littlephone/dates',body,'date',item);localOnly=!r.remote}const quick=state.dateQuickMode;resetDateForm();if(localOnly){applyPendingWrites();state.dates.sort((a,b)=>String(a.date).localeCompare(String(b.date)));saveCache();if(hasNative()&&window.LittlePhoneNative.syncImportantDates){try{window.LittlePhoneNative.syncImportantDates(JSON.stringify(state.dates||[]))}catch{}}renderDates();renderHomeCalendar();renderNative();renderUs();toast('已先保存在手机，server 恢复后会同步')}else{await loadRemote();renderDates();renderHomeCalendar();toast(wasEdit?'标记已修改':'标记已留下')}if(quick)hide('#dateModal')}catch(e){toast(e.message||'保存失败')}}
+function renderCycleCalendar(){const view=monthContext(state.cycleMonthOffset);$('#cycleMonthTitle').textContent=`${view.getFullYear()}年 ${view.getMonth()+1}月`;const c=state.cycle||{},rs=c.records||[],settings=c.settings||{},periodLen=Number(settings.period_length||6),pred=c.next_period_start||'';$('#cycleCalendar').innerHTML=calendarCells(view,(ds)=>{let recorded=false;for(const r of rs){const end=r.end_date||r.start_date;if(ds>=r.start_date&&ds<=end){recorded=true;break}}let predicted=false;if(pred){const p0=new Date(pred+'T00:00:00');for(let i=0;i<periodLen;i++){const x=new Date(p0);x.setDate(p0.getDate()+i);if(x.toISOString().slice(0,10)===ds){predicted=true;break}}}return recorded?{cls:'period',title:'已记录经期'}:predicted?{cls:'predicted',title:'预计经期'}:{}})}
+function renderCycle(){const c=state.cycle||{},settings=c.settings||{};renderCycleCalendar();const summary=$('#cycleSummary');if(summary)summary.textContent=settings.enabled?(c.next_period_start?`预计下次 ${c.next_period_start} · 还有 ${c.days_until_next} 天`:'周期提醒已开启'):'周期提醒未开启';if($('#cycleEnabled')){$('#cycleEnabled').checked=!!settings.enabled;$('#cycleLast').value=settings.last_start||'';$('#cycleLength').value=settings.cycle_length||30;$('#periodLength').value=settings.period_length||6;$('#cycleRemind').value=settings.remind_before??3}const rs=c.records||[];if($('#cycleRecords'))$('#cycleRecords').innerHTML=rs.length?rs.map(r=>`<div class="glass contentGlass cycleRecord"><div class="dateTitle">${esc(r.start_date)}${r.end_date?' → '+esc(r.end_date):''}</div><div class="dateMeta">${esc(r.note||'')}</div><div class="itemActions"><button class="softBtn" data-edit-cycle="${esc(r.id)}">编辑</button><button class="dangerBtn" data-delete-cycle="${esc(r.id)}">删除</button></div></div>`).join(''):'<div class="glass empty">还没有历史记录。</div>';$$('[data-edit-cycle]').forEach(b=>b.onclick=()=>editCycleRecord(b.dataset.editCycle));$$('[data-delete-cycle]').forEach(b=>b.onclick=()=>deleteItem('/api/littlephone/cycle/records/delete',b.dataset.deleteCycle,'这次周期记录',resetCycleRecordForm));if($('#cycleValue'))$('#cycleValue').textContent=settings.enabled?(c.days_until_next===0?'今天':c.days_until_next>=0?`${c.days_until_next}天`:'已记录'):'—'}
+async function saveCycle(){const body={enabled:$('#cycleEnabled').checked,last_start:$('#cycleLast').value,cycle_length:Number($('#cycleLength').value||30),period_length:Number($('#periodLength').value||6),remind_before:Number($('#cycleRemind').value||3)};try{if(hasNative()&&window.LittlePhoneNative.setCycleConfig)window.LittlePhoneNative.setCycleConfig(JSON.stringify(body));state.cycle=state.cycle||{};state.cycle.settings={...(state.cycle.settings||{}),...body};saveCache();renderCycle();const r=await writeWithLocalFallback('/api/littlephone/cycle/settings',body,'cycle_settings',null);if(r.remote){await loadRemote();renderCycle();toast('周期设置已保存')}else toast('周期设置已保存在手机，server 恢复后会同步')}catch(e){toast(e.message||'保存失败')}}
+function resetCycleRecordForm(){state.editCycleRecordId='';$('#recordStart').value='';$('#recordEnd').value='';$('#recordNote').value='';$('#recordAdd').textContent='添加一次记录'}
+function editCycleRecord(id){const r=(state.cycle.records||[]).find(x=>x.id===id);if(!r)return;state.editCycleRecordId=id;$('#recordStart').value=r.start_date||'';$('#recordEnd').value=r.end_date||'';$('#recordNote').value=r.note||'';$('#recordAdd').textContent='保存这次修改'}
+async function addCycleRecord(){const start_date=$('#recordStart').value,end_date=$('#recordEnd').value,note=$('#recordNote').value.trim();if(!start_date)return toast('先选开始日期');try{let localOnly=false;if(state.editCycleRecordId){const body={id:state.editCycleRecordId,start_date,end_date,note},item={...body,pending:true};const r=await writeWithLocalFallback('/api/littlephone/cycle/records/update',body,'cycle_record_update',item);localOnly=!r.remote}else{const id=mutationId('cycle'),body={client_id:id,start_date,end_date,note},item={id,start_date,end_date,note,created_at:new Date().toISOString(),pending:true};const r=await writeWithLocalFallback('/api/littlephone/cycle/records',body,'cycle_record',item);localOnly=!r.remote}resetCycleRecordForm();if(localOnly){applyPendingWrites();saveCache();renderCycle();toast('周期记录已保存在手机，server 恢复后会同步')}else{await loadRemote();renderCycle();toast('周期记录已保存')}}catch(e){toast(e.message||'保存失败')}}
+function renderReminderForm(){const r=state.reminders||{},g=state.guidian||{},avatar=getAvatarSrc('daddy'),dn=state.profile.daddy_name||state.native.companion_name||'daddy';$('#reminderForm').innerHTML=`<div class="callSettingsHero"><div class="guidianProfile" style="margin:0;background:transparent;padding:0"><span class="avatar">${avatar?`<img src="${avatar}" alt="">`:esc(dn?.[0]||'G')}</span><div><div class="callName">${esc(g.caller_name||dn)} 的来电</div><div class="callNote">头像、名字跟随身份资料 · 接通后可打开指定 App</div></div></div></div><div class="formSectionTitle">来电显示</div><input class="field" id="gCallerName" placeholder="来电名称" value="${esc(g.caller_name||dn)}"><input class="field" id="gCallerSubtitle" placeholder="来电顶部小字" value="${esc(g.caller_subtitle||'从小手机打给你')}"><textarea class="field" id="gPrompts" placeholder="默认来电文案，一行一句">${esc(g.prompts||'')}</textarea><label class="meta">接通后跳转的软件包名</label><input class="field" id="gTargetPackage" placeholder="例如 com.openai.chatgpt" value="${esc(g.target_package||'')}"><div class="formSectionTitle">来电规则</div><label class="toggleRow field"><span>启用来电</span><input type="checkbox" id="gEnabled" ${g.enabled!==false?'checked':''}></label><label class="toggleRow field"><span>允许 ${esc(dn)} 远程来电</span><input type="checkbox" id="gRemote" ${g.allow_remote!==false?'checked':''}></label><label class="toggleRow field"><span>全屏来电页</span><input type="checkbox" id="gFullscreen" ${g.fullscreen!==false?'checked':''}></label><div class="miniForm"><div><label class="meta">离开多久后可来电</label><input class="field" id="gInterval" type="number" min="15" max="10080" value="${g.interval_minutes||180}"></div><div><label class="meta">两次来电冷却</label><input class="field" id="gCooldown" type="number" min="0" max="10080" value="${g.cooldown_minutes??60}"></div></div><div class="miniForm"><div><label class="meta">每天最多次数</label><input class="field" id="gDaily" type="number" min="0" max="99" value="${g.daily_max??3}"></div><div><label class="meta">默认建议再次来电</label><input class="field" id="gRetry" type="number" min="1" max="1440" value="${g.default_retry_minutes??15}"></div></div><label class="toggleRow field"><span>安静时段</span><input type="checkbox" id="gQuiet" ${g.quiet_enabled!==false?'checked':''}></label><div class="miniForm"><input class="field" id="gQuietStart" type="time" value="${esc(g.quiet_start||'23:30')}"><input class="field" id="gQuietEnd" type="time" value="${esc(g.quiet_end||'08:00')}"></div><div class="formSectionTitle">本地提醒</div><label class="toggleRow field"><span>主动提醒总开关</span><input type="checkbox" id="rAll" ${r.active_reminders_enabled!==false?'checked':''}></label><label class="toggleRow field"><span>低电量提醒</span><input type="checkbox" id="rBattery" ${r.low_battery_enabled!==false?'checked':''}></label><input class="field" id="rBatteryV" type="number" min="5" max="80" value="${r.low_battery_threshold||20}"><label class="toggleRow field"><span>充好电提醒</span><input type="checkbox" id="rCharge" ${r.charge_full_enabled!==false?'checked':''}></label><input class="field" id="rChargeV" type="number" min="80" max="100" value="${r.charge_full_threshold||95}"><label class="toggleRow field"><span>屏幕时间提醒</span><input type="checkbox" id="rScreen" ${r.screen_time_enabled!==false?'checked':''}></label><input class="field" id="rScreenV" type="number" min="30" max="1440" value="${r.screen_time_threshold_minutes||240}"><label class="toggleRow field"><span>喝水提醒</span><input type="checkbox" id="rWater" ${r.water_enabled?'checked':''}></label><input class="field" id="rWaterV" type="number" min="30" max="720" value="${r.water_interval_minutes||120}"><label class="toggleRow field"><span>休息提醒</span><input type="checkbox" id="rRest" ${r.rest_enabled!==false?'checked':''}></label><input class="field" id="rRestV" type="number" min="30" max="720" value="${r.rest_interval_minutes||90}"><div class="formSectionTitle">${esc(dn)} 的文案</div><div class="hintBox">规则决定什么时候提醒，下面只决定 ${esc(dn)} 怎么跟你说。支持 {user} 和 {daddy}。</div><label class="meta">喝水提醒文案</label><textarea class="field authoredText daddy" id="rWaterMessage" placeholder="例如：{user}，喝两口水再继续。">${esc(r.water_message||'{user}，喝两口水再继续。')}</textarea><label class="meta">休息提醒文案</label><textarea class="field authoredText daddy" id="rRestMessage" placeholder="例如：{user}，眼睛离开屏幕一会儿。">${esc(r.rest_message||'{user}，眼睛离开屏幕半分钟，动一下肩颈，再回来。')}</textarea><button class="submit" id="rSave">保存来电与提醒规则</button>`;$('#rSave').onclick=saveReminders}
+function saveReminders(){if(!hasNative()||!window.LittlePhoneNative.setReminderConfig)return toast('只在 Android App 内可设置');const body={active_reminders_enabled:$('#rAll').checked,low_battery_enabled:$('#rBattery').checked,low_battery_threshold:Number($('#rBatteryV').value||20),charge_full_enabled:$('#rCharge').checked,charge_full_threshold:Number($('#rChargeV').value||95),screen_time_enabled:$('#rScreen').checked,screen_time_threshold_minutes:Number($('#rScreenV').value||240),water_enabled:$('#rWater').checked,water_interval_minutes:Number($('#rWaterV').value||120),rest_enabled:$('#rRest').checked,rest_interval_minutes:Number($('#rRestV').value||90),water_message:$('#rWaterMessage').value.trim(),rest_message:$('#rRestMessage').value.trim()};const guidian={enabled:$('#gEnabled').checked,allow_remote:$('#gRemote').checked,fullscreen:$('#gFullscreen').checked,interval_minutes:Number($('#gInterval').value||180),cooldown_minutes:Number($('#gCooldown').value||60),daily_max:Number($('#gDaily').value||3),default_retry_minutes:Number($('#gRetry').value||15),quiet_enabled:$('#gQuiet').checked,quiet_start:$('#gQuietStart').value||'23:30',quiet_end:$('#gQuietEnd').value||'08:00',target_package:$('#gTargetPackage').value.trim(),caller_name:$('#gCallerName').value.trim(),caller_subtitle:$('#gCallerSubtitle').value.trim(),prompts:$('#gPrompts').value};const ok1=window.LittlePhoneNative.setReminderConfig(JSON.stringify(body)),ok2=window.LittlePhoneNative.setGuidianConfig?window.LittlePhoneNative.setGuidianConfig(JSON.stringify(guidian)):false;if(ok1&&ok2){state.reminders=body;state.guidian={...state.guidian,...guidian};renderReminderSummary();toast('来电与提醒规则已保存');addLocalTrace(`${actorName('user')}修改了来电与提醒设置`,'','reminder')}}
+function renderGateSummary(){if(!$('#gateSummary'))return;const locks=state.gate?.state?.locks||state.gate?.locks||state.gate?.active_locks||{};const n=Array.isArray(locks)?locks.length:Object.keys(locks||{}).length;$('#gateSummary').textContent=`当前 ${n} 个门禁状态 · 添加/解除都可以撤销`}
+function renderGate(){if(!hasNative()){return $('#gateApps').innerHTML='<div class="glass empty">只在 Android App 内使用。</div>'}state.gate=parse(window.LittlePhoneNative.getAppGateState?.()||'{}',{});let apps=[];try{const out=parse(window.LittlePhoneNative.listLockableApps?.()||'{}',{});apps=parse(out.result||'[]',[])}catch{}const sel=$('#gateInstalled');if(sel){const old=sel.value;sel.innerHTML='<option value="">选择手机里的 App</option>'+apps.sort((a,b)=>String(a.app).localeCompare(String(b.app),'zh-CN')).map(a=>`<option value="${esc(a.package)}" data-label="${esc(a.app)}">${esc(a.app)} · ${esc(a.package)}</option>`).join('');if([...sel.options].some(o=>o.value===old))sel.value=old}const locks=state.gate?.state?.locks||state.gate?.locks||{};const entries=Array.isArray(locks)?locks:Object.values(locks||{});$('#gateApps').innerHTML=entries.length?entries.map(l=>`<div class="glass contentGlass gateApp"><div><div class="dateTitle">${esc(l.app_name||l.package||'App')}</div><div class="gatePkg">${esc(l.package||'')} · ${l.active?'已锁定':'未锁定'}</div></div><div class="itemActions"><button class="softBtn" data-unlock-pkg="${esc(l.package||'')}">解除</button><button class="dangerBtn" data-remove-pkg="${esc(l.package||'')}">删除</button></div></div>`).join(''):'<div class="glass empty">还没有应用门禁。</div>';$$('[data-unlock-pkg]').forEach(b=>b.onclick=()=>gateAction({action:'unlock_app',package:b.dataset.unlockPkg}));$$('[data-remove-pkg]').forEach(b=>b.onclick=()=>gateAction({action:'remove_locked_app',package:b.dataset.removePkg}))}
+function gateAction(cmd){if(!hasNative()||!window.LittlePhoneNative.appGateAction)return toast('只在 Android App 内使用');const r=parse(window.LittlePhoneNative.appGateAction(JSON.stringify(cmd)),{});toast(r.ok?'已经执行':'没有成功');readNative();renderGate()}
+
+function getAvatarSrc(who){return (who==='daddy'?state.profile.daddy_avatar:state.profile.ryan_avatar)||localStorage.getItem(`lp_v061_avatar_${who}`)||localStorage.getItem(`lp_v051_avatar_${who}`)||''}
+
+
+function fitFootList(root){if(!root)return;const max=root.clientHeight;let used=0;[...root.children].forEach(el=>{el.style.display='';const h=el.getBoundingClientRect().height+9;if(used+h>max)el.style.display='none';else used+=h})}
+function renderFootprints(){let local={user:[],daddy:[]};if(hasNative()&&window.LittlePhoneNative.getFootprints){try{local=parse(window.LittlePhoneNative.getFootprints(),local)}catch{}}const normalize=(x,actor)=>({id:x.id||Math.random(),title:x.title||x.action||'一条足迹',subtitle:x.subtitle||x.content||'',created_at:x.created_at||'',local_time:x.local_time||'',actor});const user=[...(local.user||[]).map(x=>normalize(x,'user')),...(state.events||[]).filter(e=>authorSide(e.actor)!=='daddy').map(x=>normalize(x,'user'))];const daddy=[...(state.events||[]).filter(e=>authorSide(e.actor)==='daddy').map(x=>normalize(x,'daddy')),...(local.daddy||[]).map(x=>normalize(x,'daddy'))];const uniq=a=>{const seen=new Set();return a.filter(x=>{const k=(x.id||'')+'|'+x.title+'|'+(x.created_at||x.local_time);if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,8)};state.footprints={user:uniq(user),daddy:uniq(daddy)};const draw=(id,arr,cls)=>{$(id).innerHTML=arr.length?arr.map(x=>`<div class="footLine ${cls}"><i></i><span title="${esc(actorTitle(x.title))}">${esc(actorTitle(x.title))}</span><time>${x.local_time||ago(x.created_at)}</time></div>`).join(''):'<div class="meta">今天还没有新的足迹。</div>';requestAnimationFrame(()=>fitFootList($(id)))};draw('#userFootprints',state.footprints.user,'user');draw('#daddyFootprints',state.footprints.daddy,'daddy');applyIdentityTheme()}
+function dayArchiveKey(iso){const d=new Date(iso);return Number.isNaN(+d)?'未标日期':`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`}
+function identityColor(actor){return actor==='daddy'?(state.profile.daddy_color||state.profile?.profiles?.daddy?.identity_color||'#C78EAD'):(state.profile.ryan_color||state.profile?.profiles?.user?.identity_color||'#6E83C1')}
+function identityFontId(actor){return actor==='daddy'?(state.profile.daddy_font||'serif'):(state.profile.ryan_font||'clean')}
+function identityFontStack(actor){const map={clean:'-apple-system,BlinkMacSystemFont,"Noto Sans CJK SC","PingFang SC",sans-serif',rounded:'ui-rounded,"MiSans Rounded","HarmonyOS Sans SC","sans-serif-rounded","Roboto",sans-serif',cheese:'ui-rounded,"MiSans Rounded","sans-serif-rounded","Roboto",sans-serif',serif:'"Noto Serif CJK SC","Songti SC","STSong",serif',kai:'"Kaiti SC","STKaiti","KaiTi",cursive',italic:'"Noto Serif CJK SC","Songti SC",serif',script:'"Segoe Print","Bradley Hand","Kaiti SC","STKaiti",cursive',mono:'ui-monospace,"Roboto Mono","SFMono-Regular",monospace'};return map[identityFontId(actor)]||map.clean}
+function mergeRemoteProfiles(profiles){if(!profiles)return;const u=profiles.user||{},d=profiles.daddy||{};if(u.display_name)state.profile.ryan_name=u.display_name;if(u.avatar)state.profile.ryan_avatar=u.avatar;if(u.identity_color)state.profile.ryan_color=u.identity_color;if(u.identity_font)state.profile.ryan_font=u.identity_font;if(d.display_name)state.profile.daddy_name=d.display_name;if(d.avatar)state.profile.daddy_avatar=d.avatar;if(d.identity_color)state.profile.daddy_color=d.identity_color;if(d.identity_font)state.profile.daddy_font=d.identity_font;applyIdentityTheme()}
+function applyIdentityTheme(){document.documentElement.style.setProperty('--user-identity',identityColor('user'));document.documentElement.style.setProperty('--daddy-identity',identityColor('daddy'));document.documentElement.style.setProperty('--user-font',identityFontStack('user'));document.documentElement.style.setProperty('--daddy-font',identityFontStack('daddy'));const uf=identityFontId('user'),df=identityFontId('daddy'),weight=f=>f==='cheese'?'720':f==='rounded'?'610':f==='script'?'540':f==='serif'?'520':'500',spacing=f=>f==='cheese'?'.07em':f==='script'?'.035em':f==='mono'?'.02em':'0em',style=f=>(f==='italic'||f==='script')?'italic':'normal';document.documentElement.style.setProperty('--user-font-weight',weight(uf));document.documentElement.style.setProperty('--daddy-font-weight',weight(df));document.documentElement.style.setProperty('--user-letter-spacing',spacing(uf));document.documentElement.style.setProperty('--daddy-letter-spacing',spacing(df));document.documentElement.style.setProperty('--user-font-style',style(uf));document.documentElement.style.setProperty('--daddy-font-style',style(df));const u=actorName('user'),d=actorName('daddy');if($('#userFootTitle'))$('#userFootTitle').textContent=`${u} 的足迹`;if($('#daddyFootTitle'))$('#daddyFootTitle').textContent=`${d} 的足迹`;if($('#callTraceTitle'))$('#callTraceTitle').textContent=`${d} 的来电`;if($('#rememberTitle'))$('#rememberTitle').textContent=`${d} 记得`;if($('#journalTileText'))$('#journalTileText').textContent=`${d} 的一本书 · 一篇一页`;if($('#journalPageTitle'))$('#journalPageTitle').textContent='日记';if($('#daddyStatusName'))$('#daddyStatusName').textContent=d;if($('#userStatusName'))$('#userStatusName').textContent=u;if($('#paperModalMeta'))$('#paperModalMeta').textContent=`你和 ${d} 都可以往这里写。`;const cover=$('.bookCoverMark');if(cover)cover.textContent=`${d.toUpperCase()} · PRIVATE JOURNAL`}
+function authorSide(author){const raw=String(author||'').trim(),a=raw.toLowerCase(),dn=String(state.profile.daddy_name||state.native.companion_name||'daddy').trim().toLowerCase(),un=String(state.profile.ryan_name||state.native.user_name||'瑞安').trim().toLowerCase();if(['user','ryan','瑞安','宝宝'].includes(a)||a===un)return'user';if(['daddy','gpt','companion','assistant','ai','chatgpt','openai'].includes(a)||a===dn||/(^|[^a-z])(gpt|chatgpt|daddy|assistant)([^a-z]|$)/i.test(raw)||raw.includes('窗口的GPT'))return'daddy';return'user'}
+function isUserAuthor(author){return authorSide(author)==='user'}
+function seenState(item,actor){if(actor==='user')return item.user_seen??item.seen??isUserAuthor(item.author);return item.daddy_seen??(!isUserAuthor(item.author));}
+function renderTogetherListening(){const m=state.native?.media_state||{},cap=$('#musicCapsule');if(!cap)return;const available=!!((m.available!==false)&&m.title),playing=Boolean(m.is_playing??m.playing??(String(m.state||m.playback_state||'').toLowerCase()==='playing'));cap.classList.toggle('idle',!available);cap.classList.toggle('paused',available&&!playing);if($('#musicTitle'))$('#musicTitle').textContent='一起听';if($('#musicArtist'))$('#musicArtist').textContent=available?(m.title||'等待音乐'):'等待音乐';if($('#musicSinger'))$('#musicSinger').textContent=available?(m.artist||'未知歌手'):'未知歌手';const provider=m.app||'QQ音乐';if($('#musicMeta'))$('#musicMeta').textContent=available?`${provider}${playing?' · 正在播放':' · 已暂停'}`:'QQ音乐 · 安静中';if($('#musicStateIcon'))$('#musicStateIcon').textContent=!available?'♡':playing?'Ⅱ':'▶'}
+function weatherDaddyLine(n={}){const raw=String(n.weather_note||n.current_weather_location?.summary||n.weather_state?.summary||'').trim(),temp=Number(n?.temperature_c??n?.weather_state?.temperature_c??n?.current_weather_location?.temperature_c),h=new Date().getHours();if(/雨|雷|阵雨|storm/i.test(raw))return '下雨也没关系，慢一点走，我在这里。';if(/雪/.test(raw))return '外面很冷，把自己裹暖一点。';if(Number.isFinite(temp)&&temp>=33)return '今天有点热，记得喝水，慢慢来。';if(Number.isFinite(temp)&&temp<=12)return '天气有点凉，别忘了把自己照顾暖。';if(h>=23||h<5)return '夜深了，今天剩下的事可以明天再说。';if(/晴|sun/i.test(raw))return '天气很好，今天也慢慢来，我在这里。';if(/阴|云|cloud|overcast/i.test(raw))return '云慢慢走，我们也不用着急。';return '今天也慢慢来，我在这里。'}
+function renderNative(){const n=state.native||{},weather=n.weather_note||(n.current_weather_location?.summary)||'',city=n.city||n.current_weather_location?.resolved_city||n.current_weather_location?.name||'家',temp=Number(n?.temperature_c??n?.weather_state?.temperature_c??n?.current_weather_location?.temperature_c),tempText=Number.isFinite(temp)?` ${Math.round(temp)}℃`:'';if($('#heroPlace'))$('#heroPlace').textContent=weather?`${city} · ${weather}${tempText}`:`${city}${tempText}`;if($('#weatherMessage'))$('#weatherMessage').textContent=weatherDaddyLine(n);const today=new Date().toISOString().slice(0,10),nearest=(state.dates||[]).filter(d=>d.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0]||(n.calendar_state?.nearest||n.calendar_state?.events||[])[0],rel=relationshipInfo();if($('#nextThing'))$('#nextThing').textContent=nearest?`下一件 · ${nearest.title||nearest.name||'有一件事'}`:rel?`相伴第 ${rel.days} 天`:'暂无临近事项';$('#connDot')?.classList.toggle('on',!!state.conn.connected);if($('#connectionSummary'))$('#connectionSummary').textContent=state.conn.connected?(state.remoteError?`已保存 · 当前不可达 · ${friendlyRemoteError(state.lastRemoteError)}`:`Cloudflare 已连接 · ${state.conn.device_id||'android-phone'}`):'还没有连接 Cloudflare';if($('#homeBattery'))$('#homeBattery').textContent=n.battery_percent>=0?`${n.battery_percent}%${n.charging?' ⚡':''}`:'—';if($('#homeNetwork'))$('#homeNetwork').textContent=n.network_type||'—';const usageReady=n.usage_permission_ready!==false;if($('#homeScreen'))$('#homeScreen').textContent=usageReady?formatUsage(n.screen_time_today_minutes||0):'未授权';if($('#homeUnlock'))$('#homeUnlock').textContent=usageReady?`${n.unlock_count_today||0} 次`:'—';if($('#homeStatusMeta'))$('#homeStatusMeta').textContent=usageReady?'今天的本机使用摘要':'Usage Access 未开启';const top=$('#homeTopApps');if(top){const apps=Array.isArray(n.top_apps_today)?n.top_apps_today.slice().sort((a,b)=>Number(b.minutes||0)-Number(a.minutes||0)).slice(0,5):[];top.innerHTML=!usageReady?'<div class="meta">Usage Access 未开启</div>':apps.length?apps.map((a,i)=>`<div class="topAppRow"><span class="topAppIcon">${a.icon?`<img src="${esc(a.icon)}" alt="">`:i+1}</span><span class="topAppName">${esc(a.app||a.package||'App')}</span><span class="topAppTime">${formatUsage(a.minutes||0)}</span></div>`).join(''):'<div class="meta">今天还没有可用的使用统计。</div>'}renderTogetherListening();applyIdentityTheme()}
+function formalMailDate(iso){const d=new Date(iso||Date.now());return Number.isNaN(+d)?String(iso||''):`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`}
+function mailPaperStamp(m){
+ const motifs=[
+ '<path d="M30 10a21 21 0 1 0 20 33A22 22 0 0 1 30 10Z"/><path d="M43 14l2 4 4 1-4 2-2 4-2-4-4-2 4-1z"/>',
+ '<path d="M32 12v41M32 31c-9-14-22-9-17 1 5 8 14 2 17-1Zm0 0c9-14 22-9 17 1-5 8-14 2-17-1ZM32 31c-13 5-12 19-2 17 8-3 2-14 2-17Zm0 0c13 5 12 19 2 17-8-3-2-14-2-17Z"/>',
+ '<path d="M32 52V20m0 15c-8-14-18-8-12 0 5 6 12 0 12 0Zm0-5c8-14 18-8 12 0-5 6-12 0-12 0ZM32 46c-5-8-10-6-11-2m11-3c5-8 10-6 11-2"/><path d="M22 22c-7 5-1 12 4 7m16-7c7 5 1 12-4 7"/>',
+ '<path d="M32 8l5 19 19 5-19 5-5 19-5-19-19-5 19-5zM32 20v24M20 32h24"/><circle cx="15" cy="14" r="1.4"/><circle cx="49" cy="50" r="1.4"/>',
+ '<path d="M20 44V26l-6-7 3-10 10 8h10l10-8 3 10-6 7v18l-12 8z"/><path d="M26 35h1m10 0h1m-10 7 4 3 4-3M32 45v4"/>',
+ '<path d="M32 33C10 4 6 29 26 37c-18 1-14 23 6 7 20 16 24-6 6-7 20-8 16-33-6-4Z"/><path d="M32 31v24"/>',
+ '<path d="M32 51V24m0 10c-16-7-16-21 0-22 16 1 16 15 0 22ZM32 39c-9-6-17-4-17 4m17-4c9-6 17-4 17 4"/>',
+ '<path d="M15 48c17-7 27-19 35-34M23 43c-12-3-14-12-6-12 7 0 9 8 6 12Zm9-9c-12-3-14-12-6-12 7 0 9 8 6 12Zm8-9c-2-12 8-16 12-10 3 6-5 11-12 10Z"/>'
+ ];
+ const colors=['wine','rose','sage','navy','ivory','lilac','taupe','olive'];
+ let hash=0;for(const c of String(m.id||m.created_at||''))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
+ const idx=hash%motifs.length;
+ return '<span class="guiqiWaxSeal wax-'+colors[idx]+'" aria-label="复古火漆封印"><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+motifs[idx]+'</svg></span>';
+}
+function mailChineseDate(value){const d=new Date(value||Date.now());return Number.isNaN(+d)?String(value||''):((d.getMonth()+1)+'月'+d.getDate()+'日')}
+function formalLetterHtml(m,opts={}){const side=authorSide(m.author),from=actorName(m.author||''),to=actorName(side==='daddy'?'user':'daddy'),date=formalMailDate(m.created_at),future=!!opts.future,stamp=mailPaperStamp(m);return `<article class="realLetterPaper guiqiFullLetter"><div class="guiqiFullLetterTop"><span>PRIVATE CORRESPONDENCE</span><span class="guiqiFullLetterPostmark" aria-hidden="true">${stamp}<small>归栖 · POST</small></span></div><div class="guiqiFullLetterDate">${esc(mailChineseDate(m.created_at))}<small>${esc(date)}</small></div><div class="letterFormalHead"><div><small>寄信人</small><b class="${side==='user'?'identityUser':'identityDaddy'}">${esc(from)}</b></div><div><small>${future?'开启日期':'收信人'}</small><b>${esc(future?(m.unlock_at||date):to)}</b></div></div><div class="letterSalutation">亲爱的 ${esc(to)}：</div><div class="letterBody authoredText ${side}">${esc(m.content||'')}</div><div class="letterSignature authoredText ${side}">${esc(from)}</div><div class="letterDate">${esc(date)}</div></article>`}
+function rootMailItems(){const ids=new Set((state.mail||[]).map(x=>String(x.id)));return (state.mail||[]).filter(m=>!m.reply_to||!ids.has(String(m.reply_to)))}
+function unifiedMailItems(){return rootMailItems().map(x=>({...x,_kind:'mail',future:false})).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))}
+function mailThread(rootId){return (state.mail||[]).filter(m=>String(m.id)===String(rootId)||String(m.reply_to||'')===String(rootId)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))}
+function mailCanPreview(m){return !m.locked&&seenState(m,'user')&&String(m.content||'').trim()}
+function bubbleHtml(item){const side=authorSide(item.author),src=getAvatarSrc(side==='user'?'ryan':'daddy'),name=actorName(side);return `<div class="bubbleRow ${side}">${side==='daddy'?`<span class="bubbleAvatar">${src?`<img src="${esc(src)}">`:esc(name[0]||'D')}</span>`:''}<div class="bubble"><div class="authoredText ${side}">${esc(item.content||'')}</div><div class="bubbleMeta ${side==='user'?'identityUser':'identityDaddy'}">${esc(name)} · ${fmt(item.created_at)}</div></div>${side==='user'?`<span class="bubbleAvatar">${src?`<img src="${esc(src)}">`:esc(name[0]||'瑞')}</span>`:''}</div>`}
+async function openUnifiedMail(m){if(!m)return;if(m.future){if(m.locked)return toast(`要到 ${m.unlock_at||'那一天'} 才能打开`);openDetail('未来信',`${formalLetterHtml(m,{future:true})}<div class="seenPair"><span class="seenChip ${'on'}">${esc(actorName('user'))} · ${'已拆'}</span><span class="seenChip ${seenState(m,'daddy')?'on':''}">${esc(actorName('daddy'))} · ${postFromMe(m)&&m.daddy_seen==null?'暂无回执':seenState(m,'daddy')?'已拆':'未拆'}</span></div>`);postOpened(m,true);if(!seenState(m,'user')&&state.conn.connected){try{await nativeRequest('POST','/api/capsules/read',{id:m.id,actor:'user'});m.user_seen=true;const saved=state.capsules.find(x=>String(x.id)===String(m.id));if(saved)saved.user_seen=true;renderCapsules();renderMail()}catch{}}return}return openMailDetail(m.id)}
+function mailReplyNoteHtml(item){const side=authorSide(item.author);return `<article class="mailReplyNote"><div class="mailReplyNoteMeta"><span>${esc(actorName(item.author||''))} · 回信</span><time>${esc(formalMailDate(item.created_at))}</time></div><div class="mailReplyNoteBody authoredText ${side}">${esc(item.content||'')}</div></article>`;}
+async function sendMailReply(rootId){
+ const input=$('#mailReplyText'),button=$('#mailReplySend'),content=input?.value.trim();
+ if(!content)return toast('先写下回信内容');
+ if(button){button.disabled=true;button.textContent='寄送中…';}
+ try{await apiWrite('/api/mail',{author:'user',content,reply_to:rootId});await loadRemote();await openMailDetail(rootId);toast('回信已放在原信下面');}
+ catch(e){toast(e?.message||'回信发送失败');if(button){button.disabled=false;button.textContent='寄出回信';}}
+}
+async function openMailDetail(id){const roots=rootMailItems(),index=Math.max(0,roots.findIndex(x=>String(x.id)===String(id))),m=roots[index]||state.mail.find(x=>String(x.id)===String(id));if(!m)return;state.mailOpenId=m.id;const thread=mailThread(m.id),replies=thread.filter(x=>String(x.id)!==String(m.id));openDetail('一封信',`${formalLetterHtml(m)}<div class="seenPair" style="margin-top:10px"><span class="seenChip ${'on'}">${esc(actorName('user'))} · ${'已拆'}</span><span class="seenChip ${seenState(m,'daddy')?'on':''}">${esc(actorName('daddy'))} · ${postFromMe(m)&&m.daddy_seen==null?'暂无回执':seenState(m,'daddy')?'已拆':'未拆'}</span></div><div class="mailReplyThread"><div class="mailReplyThreadTitle">往来回信 · ${replies.length} 封</div>${replies.map(mailReplyNoteHtml).join('')}</div><div class="replyBox"><textarea class="field" id="mailReplyText" placeholder="回一封信……"></textarea><button class="softBtn" id="mailReplySend">寄出回信</button></div><div class="letterNav"><button class="softBtn" id="mailPrev">‹ 上一封</button><button class="paperDeleteLink" id="detailDeleteMail">删除</button><button class="softBtn" id="mailNext">下一封 ›</button></div>`);$('#detailDeleteMail').onclick=()=>deleteItem('/api/mail/delete',m.id,'这封信',()=>hide('#detailModal'));$('#mailPrev').onclick=()=>roots.length&&openMailDetail(roots[(index-1+roots.length)%roots.length].id);$('#mailNext').onclick=()=>roots.length&&openMailDetail(roots[(index+1)%roots.length].id);$('#mailReplySend').onclick=()=>sendMailReply(m.id);postOpened(m,false);if(!seenState(m,'user')&&state.conn.connected){try{await nativeRequest('POST','/api/mail/read',{id:m.id,actor:'user'});m.user_seen=true;renderCapsules();renderMail()}catch{}}}
+function renderMail(){
+ const root=$('#mailList');if(!root)return;
+ const items=unifiedMailItems();
+ if(!items.length){root.innerHTML='<div class="empty">'+(state.conn.connected?'还没有收到信。':'连接后才能打开信箱。')+'</div>';return}
+ state.mailCarouselIndex=Math.max(0,Math.min(items.length-1,state.mailCarouselIndex||0));
+ root.innerHTML='<div class="guiqiLetterStack" aria-label="信件叠放列表">'+items.map((m,i)=>{
+  const side=authorSide(m.author),date=new Date(m.created_at||Date.now()),day=String(date.getDate()).padStart(2,'0'),month=((date.getMonth()+1)+'月');
+  const sender=actorName(m.author||''),preview=mailCanPreview(m)?String(m.content||'').replace(/\\s+/g,' ').slice(0,80):'尚未拆封 · 轻触阅读';
+  return `<button type="button" class="guiqiLetterSlip ${i===state.mailCarouselIndex?'current':''}" data-letter-index="${i}" aria-label="阅读${esc(sender)}的信"><span class="guiqiLetterDate"><strong>${day}</strong><small>${month}</small></span><span class="guiqiLetterInfo"><em>from ${esc(sender)}</em><small>${esc(formalMailDate(m.created_at))}</small><span class="guiqiLetterExcerpt">${esc(preview)}</span></span><span class="guiqiLetterStamp" aria-hidden="true">${mailPaperStamp(m)}<small>归栖</small></span></button>`
+ }).join('')+'</div><div class="guiqiLetterCount">'+items.length+' 封来信 · 上下滑动翻阅</div>';
+ const slips=[...root.querySelectorAll('[data-letter-index]')];
+ slips.forEach(el=>el.onclick=()=>{const i=Number(el.dataset.letterIndex);state.mailCarouselIndex=i;renderMail();openMailDetail(items[i].id)});
+ let touchY=null;
+ root.ontouchstart=e=>{touchY=e.touches[0]?.clientY??null};
+ root.ontouchend=e=>{if(touchY===null)return;const delta=(e.changedTouches[0]?.clientY??touchY)-touchY;touchY=null;if(Math.abs(delta)>45){state.mailCarouselIndex=Math.max(0,Math.min(items.length-1,state.mailCarouselIndex+(delta<0?1:-1)));root.querySelectorAll('.guiqiLetterSlip').forEach((el,i)=>el.classList.toggle('current',i===state.mailCarouselIndex));}};
+ const prev=$('#mailPrevCard'),next=$('#mailNextCard');
+ if(prev)prev.disabled=items.length<2;if(next)next.disabled=items.length<2;
+}
+function renderCapsules(){const root=$('#capsuleList');if(!root)return;const items=[...(state.capsules||[])].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));if(!items.length){root.innerHTML='<div class="empty">还没有未来信。</div>';return}state.capsuleCarouselIndex=((state.capsuleCarouselIndex%items.length)+items.length)%items.length;const m=items[state.capsuleCarouselIndex],side=authorSide(m.author),locked=!!m.locked,seen=seenState(m,'user'),sealed=locked||!seen,preview=!locked&&seen&&String(m.content||'').trim()?String(m.content||'').slice(0,105):'',date=formalMailDate(m.created_at),to=actorName(side==='daddy'?'user':'daddy');root.innerHTML=`<article class="mailSingle futureLetter" data-future-mail="current"><div class="mailFormalMeta"><div><div class="mailFieldLabel">FROM THE PAST</div><div class="mailFieldValue ${side==='user'?'identityUser':'identityDaddy'}">${esc(actorName(m.author||''))}</div></div><div><div class="mailFieldLabel">OPEN</div><div class="mailFieldValue">${esc(m.unlock_at||'')}</div></div></div><div class="futureEnvelope ${sealed?'sealed':'opened'}">${sealed?`<span class="futureFoldL"></span><span class="futureFoldR"></span><span class="futureStamp">FUTURE<br>MAIL</span><span class="futurePostmark">${esc((m.unlock_at||'').slice(5).replace('-','.'))}</span><span class="futureWax">♡</span><div class="futureEnvelopeText"><b>${locked?'给未来的你':'已经到日子了，等你拆开'}</b><small>TO · ${esc(to)}</small><small>${locked?`开启日 · ${esc(m.unlock_at||'')}`:'信已经到达 · 点一下拆信'}</small></div>`:`<div class="futureLetterPaper"><div class="futurePaperKicker">TO · ${esc(to)} · FUTURE LETTER</div><div class="futurePaperPreview authoredText ${side}">${esc(preview||'这封未来信已经拆开。')}</div><div class="futurePaperSign authoredText ${side}">${esc(actorName(m.author||''))} · ${esc(date)}</div></div>`}</div><div class="futureLockHint">${locked?'信封仍然封着，日期到了才可以拆。':seen?'已拆封':'已解锁但还没拆封'}</div>${!locked?`<div class="seenPair"><span class="seenChip ${seenState(m,'user')?'on':''}">${esc(actorName('user'))} · ${seenState(m,'user')?'已拆':'未拆'}</span><span class="seenChip ${seenState(m,'daddy')?'on':''}">${esc(actorName('daddy'))} · ${seenState(m,'daddy')?'已拆':'未拆'}</span></div>`:''}</article>`;const card=$('[data-future-mail]');if(card)card.onclick=()=>openUnifiedMail({...m,_kind:'capsule',future:true});const prev=$('#capsulePrevCard'),next=$('#capsuleNextCard');if(prev)prev.disabled=items.length<2;if(next)next.disabled=items.length<2}
+function openMailArchive(){const items=unifiedMailItems(),groups=new Map();for(const m of items){const key=dayArchiveKey(m.created_at);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(m)}const dates=[...groups.keys()];const row=m=>`<button class="traceListRow archiveLetter" data-archive-mail="${esc(m.id)}"><span class="mailKindBadge">信</span><span class="traceListMain"><b>${esc(actorName(m.author||''))}</b><small>${mailCanPreview(m)?esc(String(m.content||'').slice(0,38)):'未拆'}</small></span><time>${fmt(m.created_at)}</time></button>`;const bind=(scopeItems=items)=>$$('[data-archive-mail]').forEach(b=>b.onclick=()=>{const m=scopeItems.find(x=>String(x.id)===String(b.dataset.archiveMail))||items.find(x=>String(x.id)===String(b.dataset.archiveMail));if(m)openMailDetail(m.id)});const showDates=()=>{openDetail('全部普通信',`<div class="mailArchiveSearch"><input class="field" id="archiveSearch" placeholder="搜索已经解锁的普通信"></div><div id="mailArchiveBody">${dates.length?dates.map(k=>`<button class="glass archiveDate" data-archive-date="${esc(k)}"><b>${esc(k)}</b><span>${groups.get(k).length} 封</span></button>`).join(''):'<div class="empty">还没有普通信。</div>'}</div>`);$$('[data-archive-date]').forEach(b=>b.onclick=()=>showDay(b.dataset.archiveDate));$('#archiveSearch').oninput=e=>showSearch(e.target.value)};const showDay=k=>{const body=$('#mailArchiveBody');if(!body)return;body.innerHTML=`<button class="softBtn" id="archiveBack">‹ 按日期</button><div class="archiveDayTitle editorialTitle">${esc(k)}</div>${(groups.get(k)||[]).map(row).join('')}`;$('#archiveBack').onclick=showDates;bind(groups.get(k)||[])};const showSearch=q=>{const body=$('#mailArchiveBody'),x=String(q||'').trim().toLowerCase();if(!body)return;if(!x){body.innerHTML=dates.map(k=>`<button class="glass archiveDate" data-archive-date="${esc(k)}"><b>${esc(k)}</b><span>${groups.get(k).length} 封</span></button>`).join('');$$('[data-archive-date]').forEach(b=>b.onclick=()=>showDay(b.dataset.archiveDate));return}const found=items.filter(m=>String(m.content||'').toLowerCase().includes(x)||actorName(m.author||'').toLowerCase().includes(x));body.innerHTML=found.length?found.map(row).join(''):'<div class="empty">没有找到普通信。</div>';bind(found)};showDates()}
+function openCapsuleArchive(){const items=[...(state.capsules||[])].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));const groups=new Map();for(const m of items){const key=dayArchiveKey(m.created_at);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(m)}openDetail('全部未来信',items.length?[...groups.entries()].map(([k,list])=>`<div class="archiveDayTitle editorialTitle">${esc(k)}</div>${list.map(m=>`<button class="traceListRow" data-capsule-archive="${items.indexOf(m)}"><span class="mailKindBadge future">未来信</span><span class="traceListMain"><b>${esc(actorName(m.author||''))}</b><small>${m.locked?`锁到 ${esc(m.unlock_at||'')}`:`已解锁 · ${esc(String(m.content||'').slice(0,32))}`}</small></span><time>${fmt(m.created_at)}</time></button>`).join('')}`).join(''):'<div class="empty">还没有未来信。</div>');$$('[data-capsule-archive]').forEach(b=>b.onclick=()=>{const m=items[Number(b.dataset.capsuleArchive)];if(m)openUnifiedMail({...m,_kind:'capsule',future:true})})}
+function renderRiver(){const root=$('#riverTrack');if(!state.conn.connected&&!state.dailybook.length){root.style.width='100%';root.innerHTML='<div class="empty" style="padding-top:120px">连接后显示日常册时间河。</div>';return}const items=[...state.dailybook].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||(new Date(a.created_at||0)-new Date(b.created_at||0)));if(!items.length){root.style.width='100%';root.innerHTML='<div class="empty" style="padding-top:120px">日常册还没有第一页。</div>';return}const width=Math.max(720,220+items.length*190),height=400;root.style.width=width+'px';const pts=items.map((e,i)=>({x:105+i*190,y:190+Math.sin(i*1.35)*34,e,i}));let d=`M ${pts[0].x} ${pts[0].y}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];d+=` C ${a.x+62} ${a.y}, ${b.x-62} ${b.y}, ${b.x} ${b.y}`}const nodes=pts.map(p=>{const up=p.i%2===0,bubbleTop=up?p.y-126:p.y+30,dateTop=up?p.y+18:p.y-30,img=(p.e.images||[])[0];return `<div class="riverNode" style="left:${p.x}px;top:0"><span class="riverDot" style="top:${p.y-5}px"></span><span class="riverDate" style="top:${dateTop}px">${esc(p.e.date||dayLabel(p.e.created_at))}</span><button class="glass contentGlass riverBubble" data-book-id="${esc(p.e.id)}" style="top:${bubbleTop}px">${img?`<img class="riverThumb" src="${esc(serverUrl(img.url||''))}">`:''}<div class="bookTitle" style="${img?'padding-right:38px':''}">${esc(p.e.title||'今天')}</div><div class="bookMood">${esc(p.e.mood||'')}</div><div class="riverPeek authoredText ${authorSide(p.e.author)}">${esc((p.e.content||'').slice(0,48))}</div></button></div>`}).join('');root.innerHTML=`<svg class="riverSvg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none"><defs><linearGradient id="riverGradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(126,165,224,.34)"/><stop offset=".45" stop-color="rgba(255,255,255,.84)"/><stop offset="1" stop-color="rgba(215,154,190,.35)"/></linearGradient></defs><path class="riverPathGlow" d="${d}"/><path class="riverPath" d="${d}"/></svg>${nodes}`;$$('[data-book-id]').forEach(el=>el.onclick=()=>openBook(el.dataset.bookId));requestAnimationFrame(()=>{$('#riverScroller').scrollLeft=$('#riverScroller').scrollWidth})}
+function openBook(id){const e=state.dailybook.find(x=>String(x.id)===String(id));if(!e)return;const photos=(e.images||[]).length?`<div class="photos">${e.images.map(im=>`<img src="${esc(serverUrl(im.url||''))}">`).join('')}</div>`:'';const editable=isUserAuthor(e.author);openDetail(e.title||'日常册',`<div class="detailMeta">${esc(actorName(e.author||''))} · ${esc(e.date||'')} ${e.mood?'· '+esc(e.mood):''}</div><div class="detailText authoredText ${authorSide(e.author)}">${esc(e.content||'')}</div>${photos}<div class="itemActions">${editable?'<button class="softBtn" id="editBook">编辑</button>':''}<button class="dangerBtn" id="deleteBook">删除这条日常</button></div>`);if(editable)$('#editBook').onclick=()=>{hide('#detailModal');openCompose('dailybook-edit',e)};$('#deleteBook').onclick=()=>deleteItem('/api/littlephone/dailybook/delete',e.id,'这条日常',()=>hide('#detailModal'))}
+function todoDuePast(t){if(!t.due_at)return false;const d=new Date(t.due_at);return !Number.isNaN(+d)&&d.getTime()<Date.now()}
+function renderTodos(){const open=state.todos.filter(t=>!t.done);$('#todayTodo').innerHTML=open.length?open.slice(0,3).map(t=>`<label class="todoLine"><input type="checkbox" data-todo-home="${esc(t.id)}"><span class="${todoDuePast(t)?'todoOverdue':''}">${esc(t.title)}${todoDuePast(t)?' · 已逾期':''}</span></label>`).join(''):'<div class="cardText">今天没有待办。</div>';$$('[data-todo-home]').forEach(x=>x.onchange=()=>toggleTodo(x.dataset.todoHome,x.checked));renderTodoModal()}
+function todoItemHtml(t,archived=false){return `<div class="glass contentGlass todoItem ${archived?'todoArchived':''}"><input type="checkbox" data-todo-modal="${esc(t.id)}" ${t.done?'checked':''}><div class="todoBody"><div class="todoTitle" style="${t.done?'text-decoration:line-through;opacity:.55':''}">${esc(t.title)} ${!t.done&&todoDuePast(t)?'<span class="todoOverdue">· 已逾期</span>':''}</div><div class="todoMeta">${t.due_at?'到期 '+esc(t.due_at):'没有到期时间'} · ${esc(actorName(t.author||''))}</div></div><button class="softBtn" data-edit-todo="${esc(t.id)}">编辑</button><button class="dangerBtn" data-delete-todo="${esc(t.id)}">删</button></div>`}
+function renderTodoModal(){const root=$('#todoList');if(!root)return;if(!state.conn.connected&&!state.todos.length){root.innerHTML='<div class="glass empty">连接后显示待办。</div>';return}const current=state.todos.filter(t=>!(t.done&&todoDuePast(t))),archive=state.todos.filter(t=>t.done&&todoDuePast(t));root.innerHTML=(current.length?current.map(t=>todoItemHtml(t)).join(''):'<div class="glass empty">当前没有待办。</div>')+(archive.length?`<div class="todoArchiveTitle">历史 / 已归档</div>${archive.map(t=>todoItemHtml(t,true)).join('')}`:'');$$('[data-todo-modal]').forEach(x=>x.onchange=()=>toggleTodo(x.dataset.todoModal,x.checked));$$('[data-edit-todo]').forEach(b=>b.onclick=()=>openCompose('todo-edit',state.todos.find(t=>String(t.id)===String(b.dataset.editTodo))));$$('[data-delete-todo]').forEach(b=>b.onclick=()=>deleteItem('/api/littlephone/todos/delete',b.dataset.deleteTodo,'这个待办'))}
+function paperReplyHtml(r){const side=authorSide(r.author);return `<div class="paperReplyNote"><div class="replyWho ${side==='user'?'identityUser':'identityDaddy'}">${esc(actorName(r.author||''))}</div><div class="replyText authoredText ${side}">${esc(r.content||'')}</div><div class="replyWhen">${fmt(r.created_at)}</div></div>`}
+function paperRootsSorted(){const ids=new Set((state.papers||[]).map(p=>String(p.id)));return (state.papers||[]).filter(p=>!p.reply_to||!ids.has(String(p.reply_to))).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))}
+
+function renderDesktopSystemBar(){
+  const n=state.native||{},battery=Math.max(0,Math.min(100,Number(n.battery_percent??0)));
+  if($('#desktopNetwork'))$('#desktopNetwork').textContent=String(n.network_type||'').toLowerCase().includes('wifi')?'Wi‑Fi':(n.network_type||'离线');
+  if($('#desktopBatteryText'))$('#desktopBatteryText').textContent=n.battery_percent>=0?`${Math.round(battery)}%`:'—';
+  if($('#desktopBatteryFill'))$('#desktopBatteryFill').style.width=`${battery}%`;
+}
+function renderDesktopShell(){renderDesktopSystemBar();applyAvatars();applyIdentityTheme()}
+
+/* Gift app: metadata is read from the server, never unlocked on the client. */
+const giftStore={items:[],selected:null,query:'',loading:false,loaded:false,view:'gallery'};
+/* Gift HTML is stored in persistent WebView IndexedDB, not transient HTTP cache.
+   Only server-unlocked HTML is cached; drafts and future-locked content never enter it. */
+const giftLocalDb=(()=>{let pending;return ()=>{if(!('indexedDB' in window))return Promise.reject(Error('本机不支持离线存储'));if(!pending)pending=new Promise((resolve,reject)=>{const req=indexedDB.open('guiqi-gift-library',2);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('gifts'))db.createObjectStore('gifts',{keyPath:'id'});if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);}).catch(err=>{pending=null;throw err});return pending}})();
+async function giftLocalRead(id){try{const db=await giftLocalDb();return await new Promise((resolve,reject)=>{const req=db.transaction('gifts','readonly').objectStore('gifts').get(String(id));req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}catch(e){console.warn('gift offline read unavailable',e);return null}}
+async function giftLocalSave(id,html,updatedAt){try{const db=await giftLocalDb();await new Promise((resolve,reject)=>{const tx=db.transaction('gifts','readwrite');tx.objectStore('gifts').put({id:String(id),html,updated_at:updatedAt||null,saved_at:new Date().toISOString()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});return true}catch(e){console.warn('gift offline save unavailable',e);return false}}
+async function giftLocalDelete(id){try{const db=await giftLocalDb();await new Promise((resolve,reject)=>{const tx=db.transaction('gifts','readwrite');tx.objectStore('gifts').delete(String(id));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}catch(e){console.warn('gift offline removal unavailable',e)}}
+
+async function giftLocalMetadata(){try{const db=await giftLocalDb();return await new Promise((resolve,reject)=>{const req=db.transaction('meta','readonly').objectStore('meta').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)})}catch(e){return []}}
+async function giftSaveMetadata(items){try{const db=await giftLocalDb();await new Promise((resolve,reject)=>{const tx=db.transaction('meta','readwrite');const store=tx.objectStore('meta');store.clear();items.filter(g=>g&&g.id!=null).forEach(g=>store.put({id:String(g.id),title:g.title||g.name||'',message:g.message||'',preview_message:g.preview_message||'',created_at:g.created_at||'',unlock_at:g.unlock_at||'',unlocked:giftPublic(g),status:g.status||'',updated_at:g.updated_at||''}));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}catch(e){console.warn('gift metadata cache unavailable',e)}}
+function giftSafeDate(v){if(!v)return '';const d=new Date(v);return Number.isNaN(d.getTime())?String(v).slice(0,24):d.toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'});}
+function giftPublic(g){return g&&g.unlocked!==false&&g.status!=='locked'&&g.locked!==true;}
+function giftAllowedText(g){return [g.title,g.name,g.message,g.preview_message,g.created_at,g.unlock_at].filter(Boolean).join(' ');}
+function renderGiftApp(){
+ const gallery=$('#giftGallery'),detail=$('#giftDetail'),viewer=$('#giftViewer');if(!gallery||!detail||!viewer)return;
+ gallery.hidden=giftStore.view!=='gallery';detail.hidden=giftStore.view!=='detail';const full=giftStore.view==='viewer';
+ if(full&&!viewer.open)viewer.showModal();
+ if(!full&&viewer.open)viewer.close();
+ document.documentElement.classList.toggle('giftViewing',full);
+ const list=$('#giftList');const items=giftStore.items;
+ $('#giftCount').textContent=String(items.length).padStart(2,'0');$('#giftWaiting').textContent='份礼物 · '+items.filter(g=>!giftPublic(g)).length+' 份等待开启';
+ const q=giftStore.query.trim().toLocaleLowerCase();const found=items.filter(g=>giftAllowedText(g).toLocaleLowerCase().includes(q));
+ list.innerHTML=found.length?found.map(g=>{const unlocked=giftPublic(g);const name=g.title||g.name||(unlocked?'未命名的礼物':'神秘礼物');return '<button type="button" class="giftCard" data-gift-id="'+esc(g.id)+'"><span class="giftIcon">'+(unlocked?'✧':'♧')+'</span><span class="giftCardText"><b>'+esc(name)+'</b><small>'+esc(giftSafeDate(g.created_at||g.unlock_at))+'</small><small>'+(unlocked?'已经可以打开':'等待开启')+'</small></span><span class="giftArrow">›</span></button>'}).join(''):'<div class="glass appEmpty">'+(giftStore.loading?'正在读取礼物…':q?'没有找到这份礼物':giftStore.loaded?'还没有收到礼物。':'连接后查看礼物。')+'</div>';
+ if(giftStore.view==='detail')renderGiftDetail();
+}
+function renderGiftDetail(){const g=giftStore.selected;if(!g)return;const unlocked=giftPublic(g);const title=g.title||g.name||(unlocked?'未命名的礼物':'神秘礼物');const note=g.message||g.preview_message||'知归还没有留下可展示的留言。';const date=giftSafeDate(unlocked?g.created_at:g.unlock_at);
+ $('#giftDetailBody').innerHTML='<div class="giftCover">'+(unlocked?'✧':'♧')+'</div><div class="giftTitle">'+esc(title)+'</div><div class="giftStatus">'+(unlocked?'已经解锁':'等待开启')+'</div><div class="giftInfo"><div class="giftInfoRow"><span>赠送者</span><span>知归</span></div><div class="giftInfoRow"><span>'+(unlocked?'收到时间':'解锁时间')+'</span><span>'+esc(date||'暂不公开')+'</span></div><div>知归的话</div><div>'+esc(note)+'</div></div><button class="giftAction" data-gift-open '+(unlocked?'':'disabled')+'>'+(unlocked?'打开礼物':'尚未解锁')+'</button>';
+}
+async function loadGiftApp(){if(giftStore.loading)return;giftStore.loading=true;renderGiftApp();try{const cached=await giftLocalMetadata();if(cached.length){giftStore.items=cached;giftStore.loaded=true;renderGiftApp();}if(!state.conn.connected)return;const d=await nativeRequest('GET','/api/littlephone/gifts');giftStore.items=(Array.isArray(d)?d:Array.isArray(d.gifts)?d.gifts:[]).filter(g=>g&&g.id!=null);giftStore.items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));const liveIds=new Set(giftStore.items.filter(g=>giftPublic(g)).map(g=>String(g.id)));const obsolete=cached.filter(g=>!liveIds.has(String(g.id)));for(const g of obsolete)await giftLocalDelete(g.id);if(giftStore.selected&&!giftStore.items.some(g=>String(g.id)===String(giftStore.selected.id)&&giftPublic(g))){giftStore.selected=null;giftStore.view='gallery';const frame=$('#giftFrame');if(frame)frame.removeAttribute('srcdoc');}giftStore.loaded=true;await giftSaveMetadata(giftStore.items);}catch(e){console.warn('gift list unavailable',e);if(!giftStore.loaded)giftStore.loaded=false;}finally{giftStore.loading=false;renderGiftApp();}}
+$('#giftViewer').addEventListener('cancel',e=>{e.preventDefault();giftCloseViewer();});
+function giftCloseViewer(){const frame=$('#giftFrame');if(frame){frame.removeAttribute('src');frame.removeAttribute('srcdoc');}giftStore.view='detail';renderGiftApp();}
+document.addEventListener('click',async function(e){
+ const toggle=e.target.closest('[data-search-toggle="gift"]');if(toggle){e.preventDefault();const bar=$('[data-search-bar="gift"]');bar.hidden=false;$('[data-search-input="gift"]').focus();return;}
+ const cancel=e.target.closest('[data-search-close="gift"]');if(cancel){e.preventDefault();giftStore.query='';$('[data-search-input="gift"]').value='';$('[data-search-bar="gift"]').hidden=true;renderGiftApp();return;}
+ const card=e.target.closest('[data-gift-id]');if(card){giftStore.selected=giftStore.items.find(g=>String(g.id)===card.dataset.giftId)||null;giftStore.view='detail';renderGiftApp();return;}
+ const back=e.target.closest('[data-gift-back]');if(back){if(giftStore.view==='viewer')giftCloseViewer();else{giftStore.view='gallery';renderGiftApp();}return;}
+ const open=e.target.closest('[data-gift-open]');
+ if(open&&giftStore.selected&&giftPublic(giftStore.selected)){
+  const g=giftStore.selected;
+  try{
+   const cached=await giftLocalRead(g.id);
+   const hasCache=!!(cached&&typeof cached.html==='string');
+   const stale=hasCache&&g.updated_at&&cached.updated_at!==g.updated_at;
+   let html=hasCache?cached.html:null;
+   if(state.conn.connected&&(!hasCache||stale)){
+    try{
+     const d=await nativeRequest('GET','/api/littlephone/gifts/'+encodeURIComponent(g.id)+'/open');
+     if(!d||typeof d.html!=='string')throw Error('礼物内容暂不可用');
+     html=d.html;
+     await giftLocalSave(g.id,html,g.updated_at);
+    }catch(err){
+     if(!hasCache)throw err;
+     console.warn('gift refresh unavailable; showing saved copy',err);
+    }
+   }
+   if(typeof html!=='string')throw Error('礼物尚未保存到本机，请联网打开');
+   if(state.page!=='app-gift'||giftStore.view!=='detail'||giftStore.selected!==g)return;
+   const frame=$('#giftFrame');// Apply the same visual preference inside sandboxed gifts without changing stored HTML.
+   const rails='<style>html,body,*{scrollbar-width:none!important;scrollbar-gutter:auto!important}::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>';
+   frame.srcdoc=html.replace(/^(\s*(?:<!doctype[^>]*>)?)/i,'$1'+rails);
+   giftStore.view='viewer';renderGiftApp();
+  }catch(err){toast(err.message||'礼物打开失败');}
+ }
+});
+document.addEventListener('input',function(e){if(e.target.matches('[data-search-input="gift"]')){giftStore.query=e.target.value;renderGiftApp();}});
+
+function renderMiniApps(){
+  // Health is intentionally lazy: the cached Xiaomi payload can be large.
+  // Rendering every field during app boot caused WebView memory spikes.
+  renderPaperApp();renderMemoryApp();renderMailApp();renderGiftApp();setAppMailKindTab(state.appMailKindTab||'normal');miniRefreshSearch();renderRiverApp();renderCalendarApp();renderTodoApp();renderPhoneApp();
+  if(state.page==='app-health')renderHealthAppV2();
+}
+async function sendPaperReplyFromApp(rootId){
+  const input=$(`#paperAppList [data-paper-app-reply-text="${CSS.escape(String(rootId))}"]`),content=input?.value.trim();
+  if(!content)return toast('回复还是空的');
+  try{await apiWrite('/api/littlephone/papers',{author:'user',content,reply_to:rootId});if(input)input.value='';await loadRemote();toast('已经回在纸条下面')}catch(e){toast(e.message||'没有回复成功')}
+}
+/* Collect every descendant reply, including replies to replies, without losing nested notes. */
+function paperThreadReplies(rootId){
+  const children=new Map();
+  for(const note of state.papers||[]){
+    const parent=String(note.reply_to||'');
+    if(!parent)continue;
+    if(!children.has(parent))children.set(parent,[]);
+    children.get(parent).push(note);
+  }
+  const result=[],seen=new Set([String(rootId)]);
+  const visit=id=>{
+    const next=(children.get(String(id))||[]).slice().sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));
+    for(const note of next){
+      const key=String(note.id);
+      if(seen.has(key))continue;
+      seen.add(key);result.push(note);visit(key);
+    }
+  };
+  visit(rootId);return result;
+}
+function renderPaperApp(){
+  const root=$('#paperAppList');if(!root)return;
+  if(!state.conn.connected&&!state.papers.length){root.innerHTML='<div class="glass appEmpty">连接后打开纸条。</div>';return}
+  const ids=new Set(state.papers.map(p=>String(p.id))),roots=state.papers.filter(p=>!p.reply_to||!ids.has(String(p.reply_to)));
+  root.innerHTML=roots.length?roots.map(p=>{const replies=paperThreadReplies(p.id);return `<article class="paperThreadCard"><div class="paperAuthor ${authorSide(p.author)==='user'?'identityUser':'identityDaddy'}">${esc(actorName(p.author||''))} · ${fmt(p.created_at)}</div><div class="paperRoot authoredText ${authorSide(p.author)}">${esc(p.content||'')}</div>${replies.length?`<div class="paperReplies">${replies.map(paperReplyHtml).join('')}</div>`:''}<div class="paperReplyRow"><input class="paperReplyInput" data-paper-app-reply-text="${esc(p.id)}" placeholder="写一句回复……"><button class="paperTinyAction" data-paper-app-reply="${esc(p.id)}">回复</button></div><div class="paperSecondary"><button class="paperDeleteLink" data-paper-app-delete="${esc(p.id)}">删除纸条</button></div></article>`}).join(''):'<div class="glass appEmpty">纸条还是空的。</div>';
+  root.querySelectorAll('[data-paper-app-reply]').forEach(b=>b.onclick=()=>sendPaperReplyFromApp(b.dataset.paperAppReply));
+  root.querySelectorAll('[data-paper-app-reply-text]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendPaperReplyFromApp(i.dataset.paperAppReplyText)}});
+  root.querySelectorAll('[data-paper-app-delete]').forEach(b=>b.onclick=()=>deleteItem('/api/littlephone/papers/delete',b.dataset.paperAppDelete,'这张纸条'));
+}
+function renderMemoryApp(){
+  const root=$('#memoryAppList');if(!root)return;const list=state.memories||[];
+  root.innerHTML=list.length?list.map(m=>`<article class="glass contentGlass memoryItem"><div class="detailText authoredText daddy">${esc(m.content||'')}</div><div class="meta">${m.confirmed?'已确认':m.confidence==='tentative'?'还在确认':'记住了'} · ${fmt(m.updated_at||m.created_at)}</div><div class="itemActions">${m.confirmed?'':`<button class="softBtn" data-app-memory-confirm="${esc(m.id)}">对</button><button class="softBtn" data-app-memory-correct="${esc(m.id)}">不是这样</button>`}<button class="dangerBtn" data-app-memory-delete="${esc(m.id)}">删除</button></div></article>`).join(''):'<div class="glass appEmpty">还没有新的理解。</div>';
+  root.querySelectorAll('[data-app-memory-confirm]').forEach(b=>b.onclick=()=>confirmMemory(b.dataset.appMemoryConfirm));
+  root.querySelectorAll('[data-app-memory-correct]').forEach(b=>b.onclick=()=>correctMemory(b.dataset.appMemoryCorrect));
+  root.querySelectorAll('[data-app-memory-delete]').forEach(b=>b.onclick=()=>deleteItem('/api/littlephone/memories/delete',b.dataset.appMemoryDelete,'这条记忆'));
+}
+/* Independent mini-app navigation and search, rebuilt without the legacy $/$$ wrappers. */
+const miniSearchKinds=['mail','papers','memory','chat'];
+const miniSearchState={mail:'',papers:'',memory:'',chat:''};
+let activeMailCategory='normal';
+function miniNodes(selector,root=document){return Array.from(root.querySelectorAll(selector));}
+function miniOne(selector,root=document){return root.querySelector(selector);}
+function miniSearchValue(kind){return String(miniSearchState[kind]||'').trim().toLocaleLowerCase();}
+function miniMatch(text,query){return String(text||'').toLocaleLowerCase().includes(query);}
+function miniApplySearch(kind){
+ const query=miniSearchValue(kind);
+ const selectors={mail:'#mailAppNormal [data-search-text],#mailAppFuture [data-search-text]',papers:'#paperAppList .paperThreadCard',memory:'#memoryAppList .memoryItem',chat:'#chatMessages .chatGroup'};
+ miniNodes(selectors[kind]||'body > .nothing').forEach(card=>{
+   const searchable=card.getAttribute('data-search-text')||card.textContent||'';
+   card.style.setProperty('display',query&&!miniMatch(searchable,query)?'none':'','important');
+   if(!query)card.style.removeProperty('display');
+ });
+ if(kind==='mail')miniUpdateMailView();
+ if(kind==='chat')miniNodes('#chatMessages .chatDateDivider').forEach(el=>{el.style.display=query?'none':'';});
+ const container=miniOne('[data-search-bar="'+kind+'"]');
+ if(container){let info=container.querySelector('.miniSearchCount');if(!info){info=document.createElement('span');info.className='miniSearchCount';container.appendChild(info);}
+ const visible=miniNodes(selectors[kind]||'body > .nothing').filter(el=>el.style.display!=='none').length;
+ info.textContent=query?'找到 '+visible+' 条':'';}
+}
+function miniUpdateMailView(){
+ const query=miniSearchValue('mail');
+ miniNodes('#page-app-mail [data-app-mail-kind]').forEach(button=>{const on=button.dataset.appMailKind===activeMailCategory;button.classList.toggle('active',on);button.setAttribute('aria-selected',String(on));});
+ miniNodes('#page-app-mail [data-app-mail-panel]').forEach(panel=>{
+  const show=!!query||panel.dataset.appMailPanel===activeMailCategory;
+  panel.classList.toggle('active',show);
+  panel.style.setProperty('display',show?'block':'none','important');
+ });
+}
+function setAppMailKindTab(kind){activeMailCategory=kind==='future'?'future':'normal';state.appMailKindTab=activeMailCategory;miniUpdateMailView();}
+function miniToggleSearch(kind,show){
+ if(!miniSearchKinds.includes(kind))return;
+ const bar=miniOne('[data-search-bar="'+kind+'"]'),input=miniOne('[data-search-input="'+kind+'"]');
+ if(!bar||!input)return;
+ bar.hidden=!show;bar.style.display=show?'flex':'none';
+ if(show){input.focus();input.select();}else{input.value='';miniSearchState[kind]='';miniApplySearch(kind);}
+}
+document.addEventListener('click',function(event){
+ const category=event.target.closest('#page-app-mail [data-app-mail-kind]');
+ if(category){event.preventDefault();setAppMailKindTab(category.dataset.appMailKind);return;}
+ const open=event.target.closest('[data-search-toggle]');
+ if(open){event.preventDefault();miniToggleSearch(open.dataset.searchToggle,true);return;}
+ const close=event.target.closest('[data-search-close]');
+ if(close){event.preventDefault();miniToggleSearch(close.dataset.searchClose,false);}
+},true);
+document.addEventListener('input',function(event){
+ const input=event.target.closest('[data-search-input]');if(!input)return;
+ const kind=input.dataset.searchInput;if(!miniSearchKinds.includes(kind))return;
+ miniSearchState[kind]=input.value;miniApplySearch(kind);
+},true);
+function miniRefreshSearch(){miniSearchKinds.forEach(kind=>{if(miniSearchValue(kind))miniApplySearch(kind);});}
+function renderMailApp(){
+ if(togetherMode){renderPost();return}
+ $('#mailAppNormal').onclick=null;$('#mailAppFuture').onclick=null;
+ $$('[data-app-mail-kind]').forEach(b=>b.textContent=b.dataset.appMailKind==='normal'?'普通信':'未来信');
+  const normal=$('#mailAppNormal'),future=$('#mailAppFuture');if(!normal||!future)return;
+  const roots=unifiedMailItems();
+  normal.innerHTML=roots.length?'<div class="guiqiLetterStack appPaperStack">'+roots.map((m,i)=>{const opened=mailCanPreview(m),side=authorSide(m.author),to=actorName(side==='daddy'?'user':'daddy'),d=new Date(m.created_at||Date.now());return `<button type="button" class="guiqiLetterSlip appPaperSlip" data-app-mail="${esc(m.id)}" data-search-text="${esc([m.content,m.created_at,m.author,to].join(' '))}"><span class="guiqiLetterDate"><strong>${String(d.getDate()).padStart(2,'0')}</strong><small>${((d.getMonth()+1)+'月')}</small></span><span class="guiqiLetterInfo"><em>from ${esc(actorName(m.author||''))}</em><small>TO ${esc(to)} · ${esc(formalMailDate(m.created_at))}</small><span class="guiqiLetterExcerpt">${esc(opened?String(m.content||'').replace(/\\s+/g,' ').slice(0,85):'尚未拆封 · 轻触阅读')}</span></span><span class="guiqiLetterStamp" aria-hidden="true">${mailPaperStamp(m)}<small>归栖</small></span></button>`}).join('')+'</div><p class="guiqiLetterCount">共 '+roots.length+' 封 · 上下滑动翻阅，轻触展开</p>':'<div class="appEmpty">普通信箱还是空的。</div>';
+  normal.querySelectorAll('[data-app-mail]').forEach(c=>c.onclick=()=>openMailDetail(c.dataset.appMail));
+  const futures=[...(state.capsules||[])].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+  future.innerHTML=futures.length?'<div class="guiqiLetterStack appPaperStack futurePaperStack">'+futures.map(m=>{const side=authorSide(m.author),locked=!!m.locked,seen=seenState(m,'user'),to=actorName(side==='daddy'?'user':'daddy'),d=new Date(m.created_at||Date.now()),unlock=String(m.unlock_at||'').replace(/^(\\d{4})-(\\d{2})-(\\d{2})/,'$1年$2月$3日'),preview=locked?'这封信仍在等待开启的日子':seen?String(m.content||'').replace(/\\s+/g,' ').slice(0,85):'信已抵达 · 轻触拆开';return `<button type="button" class="guiqiLetterSlip appPaperSlip futurePaperSlip ${locked?'futurePaperLocked':''}" data-app-future="${esc(m.id)}" data-search-text="${esc([locked?'':m.content,m.unlock_at,m.created_at,m.author,to].join(' '))}" aria-label="${esc(actorName(m.author||''))}的未来信，${locked?'尚未解锁':'可阅读'}"><span class="guiqiLetterDate"><strong>${String(d.getDate()).padStart(2,'0')}</strong><small>${d.getMonth()+1}月</small></span><span class="guiqiLetterInfo"><em>from ${esc(actorName(m.author||''))}</em><small>TO ${esc(to)} · ${esc(formalMailDate(m.created_at))}</small><span class="guiqiLetterExcerpt">${esc(preview)}</span><span class="futurePaperUnlock">${locked?'封存至':'开启日'} · ${esc(unlock)}</span></span><span class="guiqiLetterStamp" aria-hidden="true">${mailPaperStamp(m)}<small>${locked?'封存':'归栖'}</small></span></button>`}).join('')+'</div><p class="guiqiLetterCount">共 '+futures.length+' 封未来信 · 未到日期的信保持封存</p>':'<div class="appEmpty">还没有未来信。</div>';
+  future.querySelectorAll('[data-app-future]').forEach(c=>{const m=futures.find(x=>String(x.id)===String(c.dataset.appFuture));c.onclick=()=>openUnifiedMail(m?{...m,_kind:'capsule',future:true}:null)});
+}
+function chatTime(iso){const d=new Date(iso);if(Number.isNaN(+d))return esc(iso||'');const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}年${p(d.getMonth()+1)}月${p(d.getDate())}日 ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`}
+function splitChatDisplay(content,side){
+  const raw=String(content||'').trim();
+  if(!raw)return [''];
+  if(side!=='daddy')return [raw];
+  const paragraphs=raw.split(String.fromCharCode(10)+String.fromCharCode(10)).map(x=>x.trim()).filter(Boolean);
+  const out=[];
+  for(const p of paragraphs){
+    const isCode=p.startsWith('```');
+    const isList=p.split(String.fromCharCode(10)).some(line=>/^\s*(?:[-*•]|[0-9]+[.)])\s+/.test(line));
+    const hasLink=p.includes('http://')||p.includes('https://');
+    if(isCode||isList||hasLink||p.length>220){out.push(p);continue}
+    const lines=p.split(String.fromCharCode(10)).map(x=>x.trim()).filter(Boolean);
+    for(const line of lines){
+      if(line.length<=34){out.push(line);continue}
+      const parts=line.match(/[^。！？!?…]+(?:[。！？!?…]+|$)/g)||[line];
+      let buf='';
+      for(const rawPart of parts){
+        const part=rawPart.trim();if(!part)continue;
+        if(!buf){buf=part;continue}
+        if(buf.length<18&&buf.length+part.length<=38){buf+=part;continue}
+        out.push(buf);buf=part;
+      }
+      if(buf)out.push(buf);
+    }
+  }
+  const compact=[];
+  for(const s of out.filter(Boolean)){
+    const prev=compact[compact.length-1];
+    if(prev&&prev.length<8&&s.length<12&&prev.length+s.length<=18)compact[compact.length-1]=prev+s;
+    else compact.push(s);
+  }
+  return compact.length?compact:[raw];
+}
+function chatDividerTime(value){const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';const pad=n=>String(n).padStart(2,'0');return d.getFullYear()+'年'+pad(d.getMonth()+1)+'月'+pad(d.getDate())+'日 '+pad(d.getHours())+':'+pad(d.getMinutes())}
+/* Optional, shareable heart-note; never an inferred or hidden model reasoning trace. */
+const chatThinkingOpen=new Set();
+function chatThinkingHtml(m){
+  if(authorSide(m.author)!=='daddy'||!String(m.thinking||'').trim())return '';
+  const id=String(m.id),open=chatThinkingOpen.has(id)?' open':'';
+  const bulb='<svg class="chatThinkingBulb" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 15.5C7 14.3 6 12.7 6 10.5a6 6 0 1 1 12 0c0 2.2-1 3.8-2.5 5L15 18H9l-.5-2.5Z"/></svg>';
+  return '<details class="chatThinking" data-chat-thinking="'+esc(id)+'"'+open+'><summary>'+bulb+'<span>思考</span><span class="chatThinkingChevron"></span></summary><div class="chatThinkingBody">'+esc(m.thinking).replace(/\n/g,'<br>')+'</div></details>';
+}
+function renderChatApp(){const box=$('#chatMessages');if(!box)return;const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<110,firstRender=!box.dataset.chatRendered;const items=[...(state.chats||[])].sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));let previousTime=NaN,previousDay='';box.innerHTML=items.length?items.map((m,i)=>{const currentTime=new Date(m.created_at).getTime(),day=Number.isFinite(currentTime)?new Date(currentTime).toDateString():'';const dividerNeeded=Number.isFinite(currentTime)&&(i===0||day!==previousDay||!Number.isFinite(previousTime)||currentTime-previousTime>=30*60*1000);previousTime=currentTime;previousDay=day;const divider=dividerNeeded?'<div class="chatDateDivider">'+chatDividerTime(m.created_at)+'</div>':'';const side=authorSide(m.author),who=side==='daddy'?'daddy':'ryan',parts=splitChatDisplay(m.content,side);const thinking=chatThinkingHtml(m),attachmentId=parseChatAttachment(m.content),locationMatch=/^\[位置\]\s+https:\/\/www\.google\.com\/maps\?q=([-\d.]+)%2C([-\d.]+)$/i.exec(String(m.content||'')),bubbleContent=attachmentId?attachmentHtml(attachmentId):locationMatch?'<a class="chatLocationCard" href="https://www.google.com/maps?q='+encodeURIComponent(locationMatch[1]+','+locationMatch[2])+'" target="_blank" rel="noopener noreferrer" style="display:block;text-decoration:none;color:inherit;min-width:200px"><span style="display:block;font-weight:600;margin-bottom:8px">⌖ 共享位置</span><span style="display:block;font-size:13px;opacity:.7">'+esc(locationMatch[1]+', '+locationMatch[2])+'</span><span style="display:block;margin-top:10px;text-decoration:underline">在地图中打开 ↗</span></a>':esc(m.content).replace(/\\n/g,'<br>');if(side==='daddy'&&parts.length>1)return divider+`<div class="chatGroup daddy" data-chat-id="${esc(m.id)}">${parts.map((part,i)=>`<div class="chatRow daddy chatPartRow" style="--chat-part-delay:${i*55}ms"><div class="chatAvatar" data-avatar-view="${who}"></div><div class="chatPayload">${i===0?thinking:""}<div class="chatBubble chatBubblePart">${esc(part).replace(/\\n/g,'<br>')}</div><div class="chatTimestamp">${chatTime(m.created_at)}</div></div></div>`).join('')}</div>`;return divider+`<div class="chatRow chatGroup ${side}" data-chat-id="${esc(m.id)}"><div class="chatAvatar" data-avatar-view="${who}"></div><div class="chatPayload">${thinking}<div class="chatBubble">${bubbleContent}</div><div class="chatTimestamp">${chatTime(m.created_at)}</div></div></div>`}).join(''):'<div class="empty chatEmpty">这里还没有消息。</div>';box.querySelectorAll('details.chatThinking').forEach(d=>d.addEventListener('toggle',()=>{const id=d.dataset.chatThinking;if(d.open)chatThinkingOpen.add(id);else chatThinkingOpen.delete(id)}));applyAvatars();hydrateChatAttachments();if($('#chatPartnerName'))$('#chatPartnerName').textContent=actorName('daddy');box.dataset.chatRendered='1';if(firstRender||nearBottom)requestAnimationFrame(()=>{box.scrollTop=box.scrollHeight})}
+const CHAT_CACHE_KEY='lp_v083_chat_history_r1';
+function chatSorted(items){return [...(items||[])].filter(x=>x&&x.id).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||''))||String(a.id).localeCompare(String(b.id)))}
+function loadChatCache(){const cached=parse(localDataGet(CHAT_CACHE_KEY),[]);if(Array.isArray(cached)&&cached.length){const map=new Map(chatSorted([...cached,...(state.chats||[])]).map(x=>[String(x.id),x]));state.chats=chatSorted([...map.values()])}}
+function saveChatCache(){localDataSet(CHAT_CACHE_KEY,JSON.stringify(chatSorted(state.chats||[])))}
+function mergeChatMessages(incoming){const before=(state.chats||[]).length,map=new Map(chatSorted(state.chats||[]).map(x=>[String(x.id),x]));for(const m of incoming||[])if(m?.id)map.set(String(m.id),m);state.chats=chatSorted([...map.values()]);if(state.chats.length!==before)saveChatCache();return state.chats.length-before}
+async function refreshChatMessages(){
+  if(state.remoteError&&Date.now()<syncState.due)return 0;
+  if(!state.conn.connected||document.hidden||state.page!=='app-chat'||state.chatRefreshing||syncState.active||Date.now()<syncState.chatDue)return 0;
+  state.chatRefreshing=true;
+  try{
+    const items=chatSorted(state.chats||[]),last=items[items.length-1];
+    const q=last?`?limit=100&after_created_at=${encodeURIComponent(last.created_at||'')}&after_id=${encodeURIComponent(last.id||'')}`:'?limit=500';
+    const r=await nativeRequest('GET','/api/littlephone/chat'+q),added=mergeChatMessages(r.messages||[]);
+    syncState.chatErrors=0;syncState.chatDue=Date.now()+(added?3000:9000);
+    if(added)renderChatApp();
+    return added;
+  }catch(e){
+    syncState.chatDue=Date.now()+Math.min(180000,5000*2**Math.min(syncState.chatErrors++,6));
+    return 0
+  }finally{state.chatRefreshing=false;syncInfo()}
+}
+/* Chat composer extra actions: location sends through the existing authenticated chat API.
+   Media and calls must not pretend to work until a persistent attachment/call transport exists. */
+async function sendChatLocation(latitude,longitude){
+  if(!Number.isFinite(Number(latitude))||!Number.isFinite(Number(longitude))||Math.abs(Number(latitude))>90||Math.abs(Number(longitude))>180)return toast('定位数据无效');
+  const lat=Number(latitude).toFixed(6),lng=Number(longitude).toFixed(6);
+  if(!Number.isFinite(Number(latitude))||!Number.isFinite(Number(longitude)))return toast('定位数据无效');
+  const content='[位置] https://www.google.com/maps?q='+encodeURIComponent(lat+','+lng);
+  try{const r=await nativeRequest('POST','/api/littlephone/chat',{content,author:'user',client_id:mutationId('chat')});
+    if(r.message){mergeChatMessages([r.message]);saveCache();renderChatApp();toast('位置已发送')}else throw Error('message_not_saved');
+  }catch(e){toast('位置发送失败，请检查连接')}
+}
+async function handleChatExtra(kind){
+  if(kind==='位置'){
+    if(!state.conn.connected)return toast('先连接小手机');
+    const nativeFix=hasNative()&&window.LittlePhoneNative.getChatLocation?parse(window.LittlePhoneNative.getChatLocation(),{}):null;
+    if(nativeFix?.latitude!=null&&nativeFix?.longitude!=null){await sendChatLocation(nativeFix.latitude,nativeFix.longitude);return}
+    if(hasNative())return toast(nativeFix?.error==='permission_required'?'请先在系统设置中开启定位权限':'暂无近期定位，请先打开定位服务');
+    if(!navigator.geolocation)return toast('当前设备不支持定位');
+    toast('正在获取位置…');
+    navigator.geolocation.getCurrentPosition(p=>sendChatLocation(p.coords.latitude,p.coords.longitude),e=>toast(e.code===1?'定位权限未开启':'无法获取当前位置，请检查定位服务'),{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+    return;
+  }
+  if(kind==='图片'||kind==='文件'){
+    const picker=$('#chatAttachmentPicker');if(!picker)return toast('文件选择器不可用');toast('正在选择'+kind+'…');
+    toast('正在选择'+kind+'…');
+    picker.accept=kind==='图片'?'image/*':'*/*';picker.multiple=true;picker.value='';picker.click();return;
+  }
+  if(kind==='语音通话'||kind==='视频通话')return toast('通话服务尚未接通，不能发起真实通话');
+  toast('附件上传服务尚未接通，暂不能发送'+kind);
+}
+const chatAttachmentCache=new Map();
+function parseChatAttachment(content){
+  const m=/^\[附件:([0-9a-f-]{36})\]$/.exec(String(content||''));return m?m[1]:null;
+}
+function attachmentHtml(id){return '<div class="chatAttachment" data-chat-attachment="'+esc(id)+'"><span>附件加载中…</span></div>'}
+async function hydrateChatAttachments(){
+  for(const el of $$('[data-chat-attachment]')){
+    if(el.dataset.loaded==='1'||el.dataset.loaded==='loading')continue;
+    el.dataset.loaded='loading';const id=el.dataset.chatAttachment;
+    try{
+      let item=chatAttachmentCache.get(id);
+      if(!item){const r=await nativeRequestLong('GET','/api/littlephone/chat/attachment?id='+encodeURIComponent(id),null,70000);item=r.attachment;if(!item)throw Error('not_found');chatAttachmentCache.set(id,item)}
+      if(!el.isConnected)return;
+      const binary=atob(item.data_base64),bytes=new Uint8Array(binary.length);
+      for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+      const blob=new Blob([bytes],{type:item.mime||'application/octet-stream'});
+      const objectUrl=URL.createObjectURL(blob);
+      el.textContent='';
+      if((item.mime||'').startsWith('image/')){
+        const img=document.createElement('img');img.src=objectUrl;img.alt=item.name;img.style.cssText='display:block;max-width:100%;max-height:260px;border-radius:12px;object-fit:contain;cursor:zoom-in';img.onclick=()=>{const overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';const full=document.createElement('img');full.src=objectUrl;full.alt=item.name;full.style.cssText='max-width:100%;max-height:92%;object-fit:contain';overlay.appendChild(full);const close=document.createElement('button');close.textContent='×';close.setAttribute('aria-label','关闭图片');close.style.cssText='position:absolute;top:24px;right:24px;border:0;background:rgba(255,255,255,.2);color:white;font-size:32px;width:48px;height:48px;border-radius:50%';overlay.appendChild(close);overlay.onclick=()=>overlay.remove();document.body.appendChild(overlay)};el.appendChild(img);
+      }
+      const link=document.createElement('a');link.href=objectUrl;link.download=item.name||'附件';link.textContent=(item.name||'附件')+' · '+Math.ceil(item.size/1024)+' KB';link.style.cssText='display:block;margin-top:6px;overflow-wrap:anywhere';el.appendChild(link);
+      el.dataset.loaded='1';
+    }catch(e){if(el.isConnected){el.textContent='附件读取失败 · 点击重试';el.dataset.loaded='error';el.onclick=()=>{el.dataset.loaded='0';hydrateChatAttachments()}}}
+  }
+}
+function fileAsBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||'').split(',')[1]||'');reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file)})}
+async function prepareChatAttachment(file){
+  if(file.type.startsWith('image/')&&file.type!=='image/svg+xml'){
+    const bitmap=await (typeof createImageBitmap==='function'?createImageBitmap(file):new Promise((resolve,reject)=>{const image=new Image(),url=URL.createObjectURL(file);image.onload=()=>{URL.revokeObjectURL(url);resolve({width:image.naturalWidth,height:image.naturalHeight,close(){},source:image})};image.onerror=()=>{URL.revokeObjectURL(url);reject(Error('image_decode_failed'))};image.src=url}));try{
+      const scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext('2d').drawImage(bitmap.source||bitmap,0,0,canvas.width,canvas.height);
+      let blob=null;for(const quality of [.82,.68,.5,.35]){blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));if(blob&&blob.size<=768*1024)break}
+      if(!blob||blob.size>768*1024)throw Error('too_large');
+      return {file:blob,name:file.name.replace(/\.[^.]+$/, '')+'.jpg',mime:'image/jpeg'};
+    }finally{bitmap.close()}
+  }
+  return {file,name:file.name,mime:file.type||'application/octet-stream'};
+}
+async function sendChatAttachments(files){
+  if(!state.conn.connected)return toast('先连接小手机');
+  if(!files||!files.length)return toast('没有收到选中的文件');
+  for(const file of Array.from(files).slice(0,6)){
+    try{
+      toast('正在处理 '+file.name);
+      const item=await prepareChatAttachment(file);
+      if(item.file.size>768*1024)throw Error('too_large');
+      toast('正在上传 '+file.name);
+      const base64=await fileAsBase64(item.file);
+      const uploaded=await nativeRequestLong('POST','/api/littlephone/chat/attachment',{name:item.name,mime:item.mime,base64},70000);
+      const id=uploaded.attachment?.id;if(!id)throw Error('upload_failed');
+      const r=await nativeRequest('POST','/api/littlephone/chat',{content:'[附件:'+id+']',author:'user',client_id:mutationId('chat')});
+      if(r.message){mergeChatMessages([r.message]);saveCache();renderChatApp();toast(file.name+' 发送成功')}else{throw Error('message_not_saved')}
+    }catch(e){toast(file.name+(String(e.message).includes('too_large')?'超过 768KB 限制':' 发送失败：'+String(e.message||e).slice(0,100)))}
+  }
+}
+async function sendChatMessage(){const input=$('#chatInput'),content=String(input?.value||'').trim();if(!content)return;if(!state.conn.connected)return toast('先连接小手机');const btn=$('#chatComposer button');if(btn)btn.disabled=true;input.disabled=true;try{const r=await nativeRequestLong('POST','/api/littlephone/chat/generate',{content,client_id:mutationId('chat'),reply_client_id:mutationId('chat-reply')},70000);const incoming=[r.user_message,r.reply].filter(Boolean);if(incoming.length){mergeChatMessages(incoming);saveCache()}input.value='';renderChatApp()}catch(e){input.value='';await refreshChatMessages();toast('消息已保存；模型暂时没有回复，请检查聊天 API 配置')}finally{input.disabled=false;if(btn)btn.disabled=false;input.focus()}}
+
+function renderRiverApp(){
+  const root=$('#riverAppTrack'),sc=$('#riverAppScroller');if(!root||!sc)return;
+  const groups=[['dailybook',state.dailybook||[]],['diary',state.diaries||[]],['memory',state.memories||[]],['paper',state.papers||[]],['mail',state.mail||[]],['future_letter',state.capsules||[]],['chat',state.chats||[]],['date',state.dates||[]]];
+  const records=[];
+  for(const [source,rows] of groups)for(const [index,raw] of (Array.isArray(rows)?rows:[]).entries()){
+    if(!raw||typeof raw!=='object')continue;
+    const title=String(raw.title||raw.subject||raw.name||raw.content||raw.text||'一段记忆').slice(0,60);
+    const date=String(raw.date||raw.event_date||raw.created_at||raw.send_at||raw.deliver_at||'').slice(0,10);
+    records.push({source,id:String(raw.id??raw.entry_id??raw.message_id??(source+'-'+index)),title,date,raw});
+  }
+  records.sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.source.localeCompare(b.source)||a.id.localeCompare(b.id));
+  const sources={dailybook:['日常册','✦'],diary:['日记','✎'],memory:['记住的事','✧'],paper:['纸条','▤'],mail:['信件','✉'],future_letter:['未来信','⌛'],chat:['聊天','☏'],date:['重要日期','♡']};
+  const query=(root.dataset.memoryQuery||'').trim().toLocaleLowerCase();
+  const sourceFilter=root.dataset.memorySource||'all';
+  const matched=records.filter(e=>(sourceFilter==='all'||e.source===sourceFilter)&&(!query||[e.title,e.date,e.raw.content,e.raw.body,e.raw.text,e.raw.message,e.raw.description,e.raw.sender,e.raw.recipient,sources[e.source]?.[0]].some(v=>String(v||'').toLocaleLowerCase().includes(query))));
+  const mode=root.dataset.memoryMode||'sea',shown=matched.slice(-160);
+  const tools='<div class="memorySeaTools"><input type="search" id="memorySeaSearch" placeholder="搜索信件、日记、纸条和记忆…" value="'+esc(root.dataset.memoryQuery||'')+'"><select id="memorySeaSource"><option value="all">全部来源</option>'+Object.entries(sources).map(([key,v])=>'<option value="'+key+'"'+(sourceFilter===key?' selected':'')+'>'+v[0]+'</option>').join('')+'</select></div><div class="memorySeaCount">找到 '+matched.length+' 条记录'+(matched.length>160?' · 星海显示最近160条':'')+'</div>';
+  const switcher='<div class="memorySeaSwitch"><button type="button" data-memory-mode="sea" aria-pressed="'+(mode==='sea')+'">记忆星海</button><button type="button" data-memory-mode="time" aria-pressed="'+(mode==='time')+'">时间</button></div>';
+  root.style.height='auto';root.style.width='100%';
+  if(!shown.length){root.innerHTML=switcher+tools+'<div class="memorySeaEmpty">'+(state.conn.connected?'暂时没有读到记忆，点这里重新同步。':'尚未连接，先连接小手机后读取记忆。')+'</div>';const retry=root.querySelector('.memorySeaEmpty');if(state.conn.connected)retry.onclick=()=>{retry.textContent='正在重新同步…';loadRemote()}}
+  else if(mode==='time')root.innerHTML=switcher+tools+'<div class="memoryTimeline">'+shown.slice().reverse().map((e,i)=>'<button class="memoryTimeItem" data-memory-idx="'+(shown.length-1-i)+'"><small>'+esc(e.date||'未标日期')+' · '+esc(sources[e.source]?.[0]||e.source)+'</small><b>'+esc(e.title)+'</b></button>').join('')+'</div>';
+  else {
+    const w=1200,h=1200,cx=w/2,cy=h/2;
+    const pos=shown.map((e,i)=>{
+      const angle=i*2.399963229728653,rad=90+Math.sqrt(i+1)*37;
+      return {x:cx+Math.cos(angle)*rad,y:cy+Math.sin(angle)*rad};
+    });
+    const colors={dailybook:'#d6c9ff',diary:'#ffc8dc',memory:'#f9dba0',paper:'#b4e8ec',mail:'#f2d4ff',future_letter:'#e9ccff',chat:'#b7d6ff',date:'#ffd9b3'};
+    const edges=[];for(let i=0;i<shown.length;i++)for(let j=i+1;j<shown.length;j++){
+      const a=shown[i].title.trim(),b=shown[j].title.trim();
+      if(a.length>=3&&b.length>=3&&(a.includes(b)||b.includes(a)))edges.push('<line x1="'+pos[i].x+'" y1="'+pos[i].y+'" x2="'+pos[j].x+'" y2="'+pos[j].y+'"/>');
+      if(edges.length>=240)break;
+    }
+    root.innerHTML=switcher+tools+'<div class="memorySeaViewport"><div class="memorySeaCanvas" style="width:'+w+'px;height:'+h+'px"><svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><circle cx="'+cx+'" cy="'+cy+'" r="90" fill="none" stroke="rgba(255,220,170,.18)" stroke-width="2"/>'+edges.join('')+'</svg><div class="memoryCore" style="left:'+cx+'px;top:'+cy+'px"><i></i><span>归栖</span></div>'+shown.map((e,i)=>'<button class="memoryStar" data-memory-idx="'+i+'" style="left:'+pos[i].x+'px;top:'+pos[i].y+'px;--star:'+colors[e.source]+'"><i></i><span>'+esc(e.title.slice(0,12))+'</span></button>').join('')+'</div></div>';
+    const viewport=root.querySelector('.memorySeaViewport'),canvas=root.querySelector('.memorySeaCanvas');
+    const fit=Math.max(.28,Math.min((viewport.clientWidth||360)/1100,(viewport.clientHeight||440)/1100,.65));
+    const initial={x:viewport.clientWidth/2-cx*fit,y:viewport.clientHeight/2-cy*fit,z:fit};
+    let {x,y,z}=initial;const active=new Map();let start=null,dragged=false;
+    const apply=()=>{canvas.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';root._memoryTransform={x,y,z}};
+    const snapshot=()=>{const pts=[...active.values()];start={x,y,z,pts:pts.map(p=>({...p})),distance:pts.length>1?Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y):0}};
+    viewport.addEventListener('pointerdown',e=>{active.set(e.pointerId,{x:e.clientX,y:e.clientY});viewport.setPointerCapture(e.pointerId);if(active.size===1)dragged=false;snapshot()});
+    viewport.addEventListener('pointermove',e=>{
+      if(!active.has(e.pointerId)||!start)return;active.set(e.pointerId,{x:e.clientX,y:e.clientY});const pts=[...active.values()];
+      if(pts.length>=2&&start.pts.length>=2){
+        const oldX=(start.pts[0].x+start.pts[1].x)/2,oldY=(start.pts[0].y+start.pts[1].y)/2;
+        const newX=(pts[0].x+pts[1].x)/2,newY=(pts[0].y+pts[1].y)/2;
+        const d=Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y);
+        const next=Math.max(.22,Math.min(2.6,start.z*d/Math.max(1,start.distance)));
+        const rect=viewport.getBoundingClientRect(),ox=oldX-rect.left,oy=oldY-rect.top,nx=newX-rect.left,ny=newY-rect.top;
+        x=nx-(ox-start.x)*next/start.z;y=ny-(oy-start.y)*next/start.z;z=next;dragged=true;
+      }else if(pts.length===1&&start.pts.length===1){
+        x=start.x+pts[0].x-start.pts[0].x;y=start.y+pts[0].y-start.pts[0].y;
+        if(Math.hypot(pts[0].x-start.pts[0].x,pts[0].y-start.pts[0].y)>6)dragged=true;
+      }apply();
+    });
+    const finish=e=>{active.delete(e.pointerId);if(active.size)snapshot();else{start=null;if(dragged){viewport.dataset.justDragged='1';setTimeout(()=>{delete viewport.dataset.justDragged},160)}}};
+    viewport.addEventListener('pointerup',finish);viewport.addEventListener('pointercancel',finish);
+    viewport.addEventListener('wheel',e=>{e.preventDefault();const r=viewport.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,next=Math.max(.22,Math.min(2.6,z*(e.deltaY<0?1.12:.89)));x=px-(px-x)*next/z;y=py-(py-y)*next/z;z=next;apply()},{passive:false});
+    apply();
+  }
+  const search=root.querySelector('#memorySeaSearch'),filter=root.querySelector('#memorySeaSource');
+  if(search){search.oninput=()=>{root.dataset.memoryQuery=search.value;const pos=search.selectionStart;renderRiverApp();const next=root.querySelector('#memorySeaSearch');if(next){next.focus();try{next.setSelectionRange(pos,pos)}catch{}}};}
+  if(filter)filter.onchange=()=>{root.dataset.memorySource=filter.value;renderRiverApp()};
+  root.querySelectorAll('[data-memory-mode]').forEach(btn=>btn.onclick=()=>{root.dataset.memoryMode=btn.dataset.memoryMode;renderRiverApp();sc.scrollTop=0});
+  root.querySelectorAll('[data-memory-idx]').forEach(btn=>btn.onclick=()=>{
+    if(root.querySelector('.memorySeaViewport')?.dataset.justDragged)return;
+    const e=shown[Number(btn.dataset.memoryIdx)];if(!e)return;
+    if(e.source==='dailybook'){openBook(e.id);return}
+    const raw=e.raw,content=String(raw.content||raw.body||raw.text||raw.message||raw.description||'');
+    openDetail(e.title,'<div class="detailMeta">'+esc(e.date||'')+' · '+esc(sources[e.source]?.[0]||e.source)+'</div><div class="detailText">'+esc(content||e.title)+'</div>');
+  });
+}
+function renderHealthApp(){
+  const root=$('#healthAppBody');if(!root)return;
+  // Never build the expensive health DOM while another mini app / desktop is active.
+  if(state.page!=='app-health'){root.innerHTML='';return}
+  const h=state.health||{};
+  if(!h.connected){root.innerHTML=`<div class="glass healthAppMetric healthAppWide"><small>小米健康</small><b>${state.healthRefreshing?'读取中…':'未连接'}</b><div class="healthAppNote">${esc(healthRefreshMessage())}</div></div>`;return}
+  const sl=h.sleep||{},st=h.steps||{},hr=h.heart_rate||{},cy=h.cycle||{};
+  const mins=sl.duration_minutes??sl.total_minutes??sl.sleep_minutes,heart=hr.latest??hr.resting??hr.average;
+  const top=`<div class="healthAppOverview"><div class="glass healthAppMetric healthAppWide"><small>昨夜睡眠</small><b>${healthMinutesLabel(mins)}</b><div class="healthAppNote">${formatHealthClock(sl.sleep_at)||'—'} → ${formatHealthClock(sl.wake_at)||'—'}${sl.score!=null?` · 睡眠评分 ${esc(sl.score)}`:''}</div></div><div class="glass healthAppMetric"><small>今日步数</small><b>${healthMetric(st.count)}</b></div><div class="glass healthAppMetric"><small>最近心率</small><b>${healthMetric(heart,heart!=null?' bpm':'')}</b></div></div>`;
+  const known=new Set(['connected','source','date','updated_at','error','sleep','steps','heart_rate','cycle']);
+  const extras={};Object.entries(h).forEach(([k,v])=>{if(!known.has(k))extras[k]=v});
+  const sync={connected:h.connected,source:h.source,date:h.date,updated_at:h.updated_at,error:h.error};
+  root.innerHTML=top+healthDataSection('睡眠 · 全部可读数据',sl,'sleep')+healthDataSection('心率 · 全部可读数据',hr,'heart_rate')+healthDataSection('活动 · 全部可读数据',st,'steps')+(Object.keys(cy).length?healthDataSection('周期 · 可读数据',cy,'cycle'):'')+(Object.keys(extras).length?healthDataSection('其他可读数据',extras,''):'')+healthDataSection('同步信息',sync,'');
+  bindHealthComplexLoaders();
+}
+
+function renderCalendarApp(){
+  const root=$('#appCalendarGrid'),title=$('#appCalendarTitle'),up=$('#appCalendarUpcoming');if(!root||!title||!up)return;const view=monthContext(state.appCalendarOffset||0);title.textContent=`${view.getFullYear()}年 ${view.getMonth()+1}月`;
+  root.innerHTML=calendarCells(view,(ds)=>{const hits=state.dates.filter(x=>{if(x.kind==='anniversary'||x.kind==='relationship_start')return x.date?.slice(5)===ds.slice(5);return x.date===ds});if(!hits.length)return{};return calendarMarks(hits)});
+  root.querySelectorAll('[data-cal-date]').forEach(cell=>cell.onclick=()=>showCalendarRecord(cell.dataset.calDate));
+  up.hidden=true;
+  if($('#appCalendarSearchButton'))$('#appCalendarSearchButton').onclick=()=>{const p=$('#calendarSearchPanel');p.hidden=!p.hidden;if(!p.hidden){$('#calendarRecordCard').hidden=true;searchCalendarRecords();$('#calendarSearchInput').focus()}};if($('#calendarSearchInput'))$('#calendarSearchInput').oninput=searchCalendarRecords;
+  if($('#appCalendarPrev'))$('#appCalendarPrev').onclick=()=>{state.appCalendarOffset=(state.appCalendarOffset||0)-1;renderCalendarApp()};if($('#appCalendarNext'))$('#appCalendarNext').onclick=()=>{state.appCalendarOffset=(state.appCalendarOffset||0)+1;renderCalendarApp()};
+}
+
+function showCalendarRecord(ds){
+ const panel=$('#calendarRecordCard'),search=$('#calendarSearchPanel');if(search)search.hidden=true;
+ const hits=(state.dates||[]).filter(x=>x.date===ds || ((x.kind==='anniversary'||x.kind==='relationship_start')&&x.date?.slice(5)===ds.slice(5)));
+ if(!panel)return;
+ panel.hidden=false;
+ panel.innerHTML='<div class="dateMeta">'+esc(ds)+'</div>'+(hits.length?hits.map(x=>'<div style="padding:12px 0;border-bottom:1px solid rgba(120,120,140,.12)"><b>'+esc(x.title||'重要日期')+'</b><div style="white-space:pre-wrap;margin:9px 0;font-size:13px">'+esc(x.note||'')+'</div><button class="softBtn" data-record-edit="'+esc(x.id)+'">编辑</button></div>').join(''):'<div class="meta" style="margin:12px 0">这一天还没有记录。</div>')+'<button class="softBtn" id="calendarRecordAdd" style="margin-top:12px">＋ 添加记录</button><button class="softBtn" id="calendarRecordClose" style="margin-left:8px">收起</button>';
+ panel.querySelectorAll('[data-record-edit]').forEach(b=>b.onclick=()=>{setDateModalMode(false);resetDateForm();editDate(b.dataset.recordEdit);renderDates();show('#dateModal')});
+ $('#calendarRecordAdd').onclick=()=>{setDateModalMode(false);resetDateForm();$('#dateValue').value=ds;renderDates();show('#dateModal')};
+ $('#calendarRecordClose').onclick=()=>panel.hidden=true;
+}
+async function searchCalendarRecords(){
+ const q=($('#calendarSearchInput')?.value||'').trim().toLocaleLowerCase(),root=$('#calendarSearchResults');if(!root)return;
+ if(!q){root.innerHTML='<div class="meta" style="margin-top:12px">输入关键词，可搜索所有年份。</div>';return}
+ let hits=(state.dates||[]).filter(x=>[x.title,x.note,x.date].some(v=>String(v||'').toLocaleLowerCase().includes(q))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));try{const remote=await nativeRequest('GET','/api/littlephone/dates/search?q='+encodeURIComponent(q));if(($('#calendarSearchInput')?.value||'').trim().toLocaleLowerCase()!==q)return;if(Array.isArray(remote.dates)){const all=new Map([...hits,...remote.dates].map(x=>[String(x.id),x]));hits=[...all.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date)))}}catch{}
+ root.innerHTML=hits.length?hits.map(x=>'<button class="glass contentGlass" data-record-date="'+esc(x.date)+'" style="display:block;width:100%;text-align:left;margin-top:9px;padding:12px"><b>'+esc(x.title||'重要日期')+'</b><small style="display:block;margin-top:4px">'+esc(x.date)+'</small><span style="display:block;white-space:pre-wrap;margin-top:5px;font-size:12px">'+esc((x.note||'').slice(0,110))+'</span></button>').join(''):'<div class="meta" style="margin-top:12px">没有找到相关记录</div>';
+ root.querySelectorAll('[data-record-date]').forEach(b=>b.onclick=()=>{const ds=b.dataset.recordDate,d=new Date(ds+'T12:00:00');if(!isNaN(d)){const now=new Date();state.appCalendarOffset=(d.getFullYear()-now.getFullYear())*12+d.getMonth()-now.getMonth();renderCalendarApp()}showCalendarRecord(ds)});
+}
+function renderTodoApp(){
+  const root=$('#todoAppList');if(!root)return;if(!state.conn.connected&&!state.todos.length){root.innerHTML='<div class="glass appEmpty">连接后显示待办。</div>';return}
+  const current=state.todos.filter(t=>!(t.done&&todoDuePast(t))),archive=state.todos.filter(t=>t.done&&todoDuePast(t));root.innerHTML=(current.length?current.map(t=>todoItemHtml(t)).join(''):'<div class="glass appEmpty">当前没有待办。</div>')+(archive.length?`<div class="todoArchiveTitle">历史 / 已归档</div>${archive.map(t=>todoItemHtml(t,true)).join('')}`:'');
+  root.querySelectorAll('[data-todo-modal]').forEach(x=>x.onchange=()=>toggleTodo(x.dataset.todoModal,x.checked));root.querySelectorAll('[data-edit-todo]').forEach(b=>b.onclick=()=>openCompose('todo-edit',state.todos.find(t=>String(t.id)===String(b.dataset.editTodo))));root.querySelectorAll('[data-delete-todo]').forEach(b=>b.onclick=()=>deleteItem('/api/littlephone/todos/delete',b.dataset.deleteTodo,'这个待办'));
+}
+function renderPhoneApp(){
+  const root=$('#phoneAppBody');if(!root)return;const g=state.guidian||{},dn=state.profile.daddy_name||state.native.companion_name||'daddy';
+  const title=$('#phoneAppTitle'),sub=$('#phoneAppSubtitle'),gear=$('#phoneSettingsButton');
+  if(state.phoneSettingsOpen){
+    if(title)title.childNodes[0].nodeValue='来电设置';if(sub)sub.textContent='全屏来电的具体设置';if(gear)gear.textContent='‹';
+    root.innerHTML=`<div class="glass phoneSettingsPanel"><div class="guidianProfile"><span class="avatar">${getAvatarSrc('daddy')?`<img src="${esc(getAvatarSrc('daddy'))}" alt="">`:esc(dn?.[0]||'G')}</span><div><div class="callName">${esc(g.caller_name||dn)} 的来电</div><div class="callNote">全屏来电是唯一主界面，不再额外弹来电通知。</div></div></div><label class="meta">来电名称</label><input class="field" id="phoneCallerName" value="${esc(g.caller_name||dn)}"><label class="meta">来电顶部小字</label><input class="field" id="phoneCallerSubtitle" value="${esc(g.caller_subtitle||'从小手机打给你')}"><label class="meta">默认来电文案 · 一行一句</label><textarea class="field" id="phonePrompts">${esc(g.prompts||'')}</textarea><label class="meta">接通后打开的软件包名</label><input class="field" id="phoneTargetPackage" value="${esc(g.target_package||'')}"><label class="toggleRow field"><span>启用来电</span><input type="checkbox" id="phoneCallEnabled" ${g.enabled!==false?'checked':''}></label><label class="toggleRow field"><span>允许 ${esc(dn)} 远程来电</span><input type="checkbox" id="phoneCallRemote" ${g.allow_remote!==false?'checked':''}></label><div class="miniForm"><div><label class="meta">两次来电冷却 / 分钟</label><input class="field" id="phoneCooldown" type="number" min="0" max="10080" value="${g.cooldown_minutes??60}"></div><div><label class="meta">每天最多次数</label><input class="field" id="phoneDaily" type="number" min="0" max="99" value="${g.daily_max??3}"></div></div><label class="toggleRow field"><span>安静时段</span><input type="checkbox" id="phoneQuiet" ${g.quiet_enabled!==false?'checked':''}></label><div class="miniForm"><input class="field" id="phoneQuietStart" type="time" value="${esc(g.quiet_start||'23:30')}"><input class="field" id="phoneQuietEnd" type="time" value="${esc(g.quiet_end||'08:00')}"></div><button class="submit" id="phoneCallSave">保存来电设置</button></div>`;
     $('#phoneCallSave').onclick=savePhoneCallSettings;return;
   }
   if(title)title.childNodes[0].nodeValue='电话';if(sub)sub.textContent='最近通话';if(gear)gear.textContent='⚙';

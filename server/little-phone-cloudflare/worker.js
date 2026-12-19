@@ -1143,15 +1143,33 @@ async function addPaperApi(env, body) { const item=await addPaper(env,body); ret
 async function listPapers(env, limit=200) { const rows=await env.DB.prepare("SELECT * FROM lp_papers ORDER BY created_at DESC LIMIT ?").bind(limit).all(); return rows.results||[]; }
 async function listPapersApi(env,url){ return json({ok:true,papers:await listPapers(env,asLimit(url,200,500))}); }
 
-async function addMail(env, body) {
+function letterIndex(rows,future){
+  return rows.map(row=>{
+    if(row.locked||row.daddy_seen)return row;
+    const {content,...summary}=row;
+    return {...summary,open_with:"open_little_phone_letter",future};
+  });
+}
+async function readSingleLetter(env,args){
+  const id=clip(args.id||"",100).trim();
+  if(!id)return {ok:false,error:"id_required"};
+  const future=args.future===true;
+  const row=await env.DB.prepare(future?"SELECT * FROM lp_capsules WHERE id=?":"SELECT * FROM lp_mail WHERE id=?").bind(id).first();
+  if(!row)return {ok:false,error:"not_found"};
+  const receipt=await (future?markCapsuleSeen:markMailSeen)(env,{id,actor:"daddy"},"daddy");
+  if(!receipt.ok)return receipt;
+  return {ok:true,letter:{...row,daddy_seen:true},receipt};
+}
+async function addMail(env, body, sender) {
   const content=clip(body.content||"",6000).trim();
   if(!content) return {error:"content_required"};
   const id=clientId(body); const existing=await env.DB.prepare("SELECT * FROM lp_mail WHERE id=?").bind(id).first();
   if(existing)return rowMail(existing);
-  const author=clip(body.author||"用户",40), actor=actorFromAuthor(author);
+  const author=clip(body.author||"用户",40), actor=sender||actorFromAuthor(author);
   const item={id,author,content,kind:"letter",reply_to:clip(body.reply_to||"",80),created_at:nowIso(),seen:false,user_seen:actor==="user",daddy_seen:actor==="daddy"};
   const wr=await env.DB.prepare("INSERT OR IGNORE INTO lp_mail(id,author,content,kind,reply_to,created_at,seen,user_seen,daddy_seen) VALUES(?,?,?,?,?,?,0,?,?)").bind(item.id,item.author,item.content,item.kind,item.reply_to,item.created_at,boolInt(item.user_seen),boolInt(item.daddy_seen)).run();
-  if(Number(wr.meta?.changes??0)>0)await insertEvent(env,{actor:actorFromAuthor(item.author),type:"mail",title:`${item.author} 投递了一封信`,content:item.content.slice(0,240),metadata:{mail_id:item.id}});
+  if(item.reply_to&&Number(wr.meta?.changes??0)>0)await markMailSeen(env,{id:item.reply_to,actor});
+  if(Number(wr.meta?.changes??0)>0)await insertEvent(env,{actor,type:"mail",title:`${item.author} 投递了一封信`,content:item.content.slice(0,240),metadata:{mail_id:item.id}});
   const row=await env.DB.prepare("SELECT * FROM lp_mail WHERE id=?").bind(id).first();return row?rowMail(row):item;
 }
 function rowMail(r){return {...r,seen:Boolean(r.seen),user_seen:Boolean(r.user_seen),daddy_seen:Boolean(r.daddy_seen)};}
@@ -1170,10 +1188,10 @@ async function markMailSeen(env,body,defaultActor="user"){
 async function markMailSeenApi(env,body){ return json(await markMailSeen(env,body,"user")); }
 
 function todayUtc(){ return new Date().toISOString().slice(0,10); }
-async function addCapsule(env,body){
+async function addCapsule(env,body,sender){
   const content=clip(body.content||"",8000).trim(); if(!content)return {error:"content_required"};
   let unlock=clip(body.unlock_at||"",32); if(!/^\d{4}-\d{2}-\d{2}$/.test(unlock)){const d=new Date(Date.now()+86400000);unlock=d.toISOString().slice(0,10)}
-  const author=clip(body.author||"用户",40),actor=actorFromAuthor(author);
+  const author=clip(body.author||"用户",40),actor=sender||actorFromAuthor(author);
   const item={id:uuid(),author,content,created_at:nowIso(),unlock_at:unlock,user_seen:actor==="user",daddy_seen:actor==="daddy"};
   await env.DB.prepare("INSERT INTO lp_capsules(id,author,content,created_at,unlock_at,user_seen,daddy_seen) VALUES(?,?,?,?,?,?,?)").bind(item.id,item.author,item.content,item.created_at,item.unlock_at,boolInt(item.user_seen),boolInt(item.daddy_seen)).run();
   await insertEvent(env,{actor:actorFromAuthor(item.author),type:"capsule",title:`${item.author} 放入一封未来信`,content:"",metadata:{capsule_id:item.id,unlock_at:item.unlock_at}});
@@ -1747,10 +1765,11 @@ const MCP_TOOLS = [
   tool("leave_little_phone_paper","往纸条箱写一张纸条；可通过 reply_to 回复已有纸条。",{content:{type:"string"},author:{type:"string",default:"daddy"},reply_to:{type:"string",default:""}},["content"]),
   tool("list_little_phone_papers","读取纸条箱。",{limit:{type:"integer",minimum:1,maximum:500,default:200}}),
   tool("send_little_phone_letter","给小手机写一封普通信。",{content:{type:"string"},author:{type:"string",default:"daddy"},reply_to:{type:"string",default:""}},["content"]),
-  tool("list_little_phone_mail","读取信箱里的普通信。读取列表不会自动标记 daddy 已拆。",{limit:{type:"integer",minimum:1,maximum:300,default:80}}),
+  tool("open_little_phone_letter","按列表中的 id 打开指定信件并同时写入知归拆信回执。阅读正文时使用。未来信须传 future=true，未到期不可拆。",{id:{type:"string"},future:{type:"boolean",default:false}},["id"]),
+  tool("list_little_phone_mail","读取信箱里的普通信。看正文请调用 open_little_phone_letter，列表不标记 daddy 已拆。",{limit:{type:"integer",minimum:1,maximum:300,default:80}}),
   tool("mark_little_phone_letter_read","明确标记 daddy 已经拆读一封普通信。",{id:{type:"string"}},["id"]),
   tool("send_future_letter","封一封未来信，到 unlock_at 日期才显示正文。",{content:{type:"string"},unlock_at:{type:"string",description:"YYYY-MM-DD"},author:{type:"string",default:"daddy"}},["content","unlock_at"]),
-  tool("list_future_letters","读取未来信列表；未到日期的正文不会返回。读取列表不会自动标记已拆。",{limit:{type:"integer",minimum:1,maximum:100,default:30}}),
+  tool("list_future_letters","读取未来信列表；未到日期的正文不会返回。看正文请调用 open_little_phone_letter，列表不标记已拆。",{limit:{type:"integer",minimum:1,maximum:100,default:30}}),
   tool("mark_future_letter_read","在未来信到期解锁后，明确标记 daddy 已经拆读。",{id:{type:"string"}},["id"]),
   tool("add_dailybook_entry","向日常册的时间河写一条长期记录。",{title:{type:"string"},content:{type:"string",default:""},mood:{type:"string",default:""},date:{type:"string",default:""},author:{type:"string",default:"daddy"},image_urls:{type:"array",items:{type:"string"},default:[]}},["title"]),
   tool("list_dailybook_entries","读取日常册长期记录。",{limit:{type:"integer",minimum:1,maximum:300,default:100}}),
@@ -1968,11 +1987,12 @@ async function callTool(name,args,env){
     case "list_chat_messages": return mcpText({ok:true,messages:await listChatMessages(env,Math.max(1,Math.min(1000,Number(args.limit||300))))});
     case "delete_chat_message": {const id=clip(args.id||"",100);const r=await env.DB.prepare("DELETE FROM lp_chat_messages WHERE id=?").bind(id).run();return mcpText({ok:Number(r.meta?.changes||0)>0,id},Number(r.meta?.changes||0)<1);}
     case "list_little_phone_papers": return mcpText({ok:true,papers:await listPapers(env,Math.max(1,Math.min(500,Number(args.limit||200))))});
-    case "send_little_phone_letter": {const mail=await addMail(env,args);return mcpText(mail.error?{ok:false,error:mail.error}:{ok:true,mail},Boolean(mail.error));}
-    case "list_little_phone_mail": return mcpText({ok:true,mail:await listMail(env,Math.max(1,Math.min(300,Number(args.limit||80))))});
-    case "mark_little_phone_letter_read": return mcpText(await markMailSeen(env,{id:args.id,actor:"daddy"},"daddy"));
-    case "send_future_letter": {const c=await addCapsule(env,args);if(c.error)return mcpText({ok:false,error:c.error},true);const out={...c,locked:String(c.unlock_at)>todayUtc()};if(out.locked)delete out.content;return mcpText({ok:true,capsule:out});}
-    case "list_future_letters": return mcpText({ok:true,capsules:await listCapsules(env,Math.max(1,Math.min(100,Number(args.limit||30))))});
+    case "send_little_phone_letter": {const mail=await addMail(env,args,'daddy');return mcpText(mail.error?{ok:false,error:mail.error}:{ok:true,mail},Boolean(mail.error));}
+    case "open_little_phone_letter": {const r=await readSingleLetter(env,args);return mcpText(r,!r.ok);}
+    case "list_little_phone_mail": return mcpText({ok:true,mail:letterIndex(await listMail(env,Math.max(1,Math.min(300,Number(args.limit||80)))),false)});
+    case "mark_little_phone_letter_read": if(!String(args.id||"").trim())return mcpText({ok:false,error:"id_required"},true); return mcpText(await markMailSeen(env,{id:args.id,actor:"daddy"},"daddy"));
+    case "send_future_letter": {const c=await addCapsule(env,args,'daddy');if(c.error)return mcpText({ok:false,error:c.error},true);const out={...c,locked:String(c.unlock_at)>todayUtc()};if(out.locked)delete out.content;return mcpText({ok:true,capsule:out});}
+    case "list_future_letters": return mcpText({ok:true,capsules:letterIndex(await listCapsules(env,Math.max(1,Math.min(100,Number(args.limit||30)))),true)});
     case "mark_future_letter_read": {const r=await markCapsuleSeen(env,{id:args.id,actor:"daddy"},"daddy");return mcpText(r,!r.ok);}
     case "add_dailybook_entry": {const images=(Array.isArray(args.image_urls)?args.image_urls:[]).map(url=>({url}));const e=await addDailybook(env,{...args,images});return mcpText(e.error?{ok:false,error:e.error}:{ok:true,entry:e},Boolean(e.error));}
     case "list_dailybook_entries": return mcpText({ok:true,entries:await listDailybook(env,Math.max(1,Math.min(300,Number(args.limit||100))))});

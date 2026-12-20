@@ -4433,7 +4433,11 @@ function unifiedMailItems(){return rootMailItems().map(x=>({...x,_kind:'mail',fu
 function mailThread(rootId){return (state.mail||[]).filter(m=>String(m.id)===String(rootId)||String(m.reply_to||'')===String(rootId)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))}
 function mailCanPreview(m){return !m.locked&&seenState(m,'user')&&String(m.content||'').trim()}
 function bubbleHtml(item){const side=authorSide(item.author),src=getAvatarSrc(side==='user'?'ryan':'daddy'),name=actorName(side);return `<div class="bubbleRow ${side}">${side==='daddy'?`<span class="bubbleAvatar">${src?`<img src="${esc(src)}">`:esc(name[0]||'D')}</span>`:''}<div class="bubble"><div class="authoredText ${side}">${esc(item.content||'')}</div><div class="bubbleMeta ${side==='user'?'identityUser':'identityDaddy'}">${esc(name)} · ${fmt(item.created_at)}</div></div>${side==='user'?`<span class="bubbleAvatar">${src?`<img src="${esc(src)}">`:esc(name[0]||'瑞')}</span>`:''}</div>`}
-function replyPanel(replies){return `<details open class="mailReplyThread"><summary class="mailReplyThreadTitle">往来回信 · ${replies.length} 封</summary>${replies.map(mailReplyNoteHtml).join('')}</details><div class="replyBox"><textarea class="field" id="mailReplyText" placeholder="回一封信……"></textarea><button class="softBtn" id="mailReplySend">寄出回信</button></div>`}
+function replyPanel(replies){return `<details class="mailReplyThread"><summary class="mailReplyThreadTitle">往来回信 · ${replies.length} 封</summary>${replies.map(mailReplyNoteHtml).join('')}</details><div class="replyBox"><textarea rows="1" class="field" id="mailReplyText" aria-label="回信内容" placeholder="回一封信……"></textarea><button class="softBtn" id="mailReplySend">寄出回信</button></div>`}
+document.addEventListener('input',e=>{
+ const t=e.target;if(t.id!=='mailReplyText')return;
+ t.style.height='auto';t.style.height=Math.min(156,t.scrollHeight+2)+'px';
+});
 function futureKey(m){return 'capsule:'+m.id}
 function futureReplyRoot(id){return (state.capsules||[]).find(c=>futureKey(c)===id&&!c.locked&&c.unlocked!==false)}
 function showFuture(m){
@@ -4441,7 +4445,9 @@ function showFuture(m){
  const replies=mailThread(key);
  const available=(state.capsules||[]).filter(c=>!c.locked&&c.unlocked!==false).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
  const index=available.findIndex(c=>String(c.id)===String(m.id));
- openDetail('未来信',formalLetterHtml(m)+replyPanel(replies)+(available.length>1?'<div class="letterNav"><button class="softBtn" id="mailPrev">‹ 上一封</button><button class="softBtn" id="mailNext">下一封 ›</button></div>':''));
+ const nav=available.length>1;
+ openDetail('未来信',formalLetterHtml(m)+replyPanel(replies)+`<div class="letterNav">${nav?'<button class="softBtn" id="mailPrev">‹ 上一封</button>':''}<button class="paperDeleteLink" id="detailDeleteFuture">删除</button>${nav?'<button class="softBtn" id="mailNext">下一封 ›</button>':''}</div>`);
+ $('#detailDeleteFuture').onclick=()=>deleteItem('/api/capsules/delete',m.id,'这封未来信（删除后无法恢复，回信将保留在服务器，但无法再从原信查看）',()=>hide('#detailModal'));
  $('#mailReplySend').onclick=()=>sendMailReply(key);
  if(available.length>1)for(const [sel,d] of [['#mailPrev',-1],['#mailNext',1]])$('#detailBody').querySelector(sel).onclick=()=>openUnifiedMail({...available[(index+d+available.length)%available.length],future:true});
 }
@@ -4453,7 +4459,7 @@ async function sendMailReply(rootId){
  const input=$('#mailReplyText'),button=$('#mailReplySend'),content=input?.value.trim();
  if(!content)return toast('先写下回信内容');
  if(button){button.disabled=true;button.textContent='寄送中…';}
- try{await apiWrite('/api/mail',{author:'user',content,reply_to:rootId});await loadRemote();if(future){const parent=futureReplyRoot(rootId);if(parent)showFuture(parent)}else await openMailDetail(rootId);toast('回信已放在原信下面');}
+ try{await apiWrite('/api/mail',{author:'user',content,reply_to:rootId});await loadRemote();if(future){const parent=futureReplyRoot(rootId);if(parent)showFuture(parent)}else await openMailDetail(rootId);const thread=$('#detailBody .mailReplyThread');if(thread)thread.open=true;toast('回信已放在原信下面');}
  catch(e){toast(e?.message||'回信发送失败');if(button){button.disabled=false;button.textContent='寄出回信';}}
 }
 async function openMailDetail(id){const roots=rootMailItems(),index=Math.max(0,roots.findIndex(x=>String(x.id)===String(id))),m=roots[index]||state.mail.find(x=>String(x.id)===String(id));if(!m)return;state.mailOpenId=m.id;const thread=mailThread(m.id),replies=thread.filter(x=>String(x.id)!==String(m.id));openDetail('一封信',`${formalLetterHtml(m)}${replyPanel(replies)}<div class="letterNav"><button class="softBtn" id="mailPrev">‹ 上一封</button><button class="paperDeleteLink" id="detailDeleteMail">删除</button><button class="softBtn" id="mailNext">下一封 ›</button></div>`);$('#detailDeleteMail').onclick=()=>deleteItem('/api/mail/delete',m.id,'这封信',()=>hide('#detailModal'));$('#mailPrev').onclick=()=>roots.length&&openMailDetail(roots[(index-1+roots.length)%roots.length].id);$('#mailNext').onclick=()=>roots.length&&openMailDetail(roots[(index+1)%roots.length].id);$('#mailReplySend').onclick=()=>sendMailReply(m.id);postOpened(m,false);if(!seenState(m,'user')&&state.conn.connected){try{await nativeRequest('POST','/api/mail/read',{id:m.id,actor:'user'});m.user_seen=true;renderCapsules();renderMail()}catch{}}}
@@ -5626,9 +5632,15 @@ body{--stationery:url(data:image/webp;base64,UklGRmKzAQBXRUJQVlA4IFazAQCw7wSdASp
 #detailModal .mailReplyNoteBody{color:#493321!important;white-space:pre-wrap}
 .mailReplyNoteMeta span{flex:1}
 .mailReplyThread summary{cursor:pointer}
-#detailModal.paperMailReading .replyBox:focus-within{display:grid;gap:10px;background:#fff8eb}
-#detailModal.paperMailReading #mailReplyText{height:145px;line-height:30px;background:repeating-linear-gradient(#fffaf0 0 29px,#d7c4a5 29px 30px) content-box!important}
-#detailModal.paperMailReading #mailReplySend{justify-self:end;background:#394d38!important;color:#fff5dc!important}
+#detailModal.paperMailReading .mailReplyThreadTitle{display:flex;align-items:center;gap:9px;list-style:none;font-size:15px;color:#543e30;letter-spacing:.04em;margin:0 6px 12px}
+.mailReplyThreadTitle::-webkit-details-marker{display:none}
+.mailReplyThreadTitle:after{content:"";width:7px;height:7px;transform:rotate(45deg);border:solid currentColor;border-width:1.5px 1.5px 0 0}
+details[open]>.mailReplyThreadTitle:after{transform:rotate(135deg)}
+#detailModal.paperMailReading .replyBox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:0;margin:0 4px 16px;background:none;border:0;box-shadow:none}
+#detailModal.paperMailReading #mailReplyText{box-sizing:border-box;width:100%;min-width:0;height:44px;min-height:44px;max-height:156px;resize:none;padding:10px 12px;font-size:16px;line-height:22px;border-radius:13px;background:#fffbf3!important;box-shadow:none}
+#detailModal.paperMailReading #mailReplySend{height:44px;padding:0 14px;font-size:15px;white-space:nowrap;border:0!important;border-radius:13px!important;background:#394d38!important;color:#fff5dc!important}
+#detailModal.paperMailReading .letterNav .paperDeleteLink{font-size:13px;padding:0 14px;min-height:40px;opacity:1;color:#905342!important;background:none!important;border:0!important}
+#detailModal .letterNav .paperDeleteLink:only-child{margin:auto}
 .postMark b{letter-spacing:-.04em}
 @layer guiqiSystem {html body,html body *{font-family:system-ui,sans-serif!important}}
 html body .postCard .postNames i,html body .heirloom time,html body .mailReplyNoteMeta time,html body .postTag time,html body .postMark *{font-family:system-ui,sans-serif!important;font-style:normal!important}

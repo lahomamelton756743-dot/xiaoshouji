@@ -2975,6 +2975,20 @@ body.gTogether.diaryMode #page-diary.active:has(.journalV2Page) .journalIntegrat
 #page-diary:has([data-season="12"]){--top489:#bed0eb}
 #journalBook .leave489{display:block;margin:8px auto 16px;color:var(--ink);padding:10px 24px;border-radius:32px;background:#fff7;border:1px solid #c9a57488;font:16px serif}
 #journalBook .contentsSheet .scene489{cursor:default}
+</style><style>
+#journalBook .scene489{width:102%;margin:18px -1% 0;mask-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MjUgNjIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48ZmlsdGVyIGlkPSJ3IiB4PSItMjAlIiB5PSItMzAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNjAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxOCIvPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIuMDE5IiBudW1PY3RhdmVzPSI0IiBzZWVkPSIxMCIgcmVzdWx0PSJncmFpbiIvPjxmZURpc3BsYWNlbWVudE1hcCBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJncmFpbiIgc2NhbGU9IjY3IiB4Q2hhbm5lbFNlbGVjdG9yPSJSIiB5Q2hhbm5lbFNlbGVjdG9yPSJHIi8+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTIiLz48L2ZpbHRlcj48cGF0aCBmaWx0ZXI9InVybCgjdykiIGZpbGw9IndoaXRlIiBkPSJNNDkgMjYwIFEyNiAxNDMgOTQgMTE1VDMwMiA0NFE0NDQgMTcgNTkxIDYxVDc1OSAxMzZMNzY1IDIzOVE3ODMgMzY0IDc2MiA0MzZUNjc5IDUzM1E0OTIgNTk2IDI5OSA1NThUNzIgNDkzUTM1IDQ1MCA0OSAyNjBaIi8+PC9zdmc+");mask-size:100% 100%;mask-repeat:no-repeat;mix-blend-mode:multiply}
+#journalBook .contentsSheet .scene489{width:104%;margin:10px -2% 0}
+#journalBook .journalV2Scroll{overflow-x:hidden!important}
+body #journalBook .leave489{margin:-6px auto 16px;position:relative;display:flex;align-items:center;justify-content:center;gap:7px;letter-spacing:1px;font:600 16px serif;color:#915d17;background:none!important;border:none!important;box-shadow:none!important;min-height:46px;padding:8px 16px;text-shadow:0 1px #fff}
+#journalBook .leave489 svg{width:23px;height:26px}
+#journalBook .leave489:active{opacity:.62}
+#journalBook [data-jv2-id] .journalEndActions{display:none!important}
+#more490{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;padding:0;border:0}
+#more490::backdrop{background:#2a1c140f}
+#more490 section{position:absolute;right:12px;padding:6px 14px;background:#fff9f0 url(paper.webp);border-radius:15px;box-shadow:0 6px 26px #49271c33;border:1px solid #b8996940}
+#more490 button{display:block;min-height:48px;background:none;border:none;color:#493b32;width:100%;text-align:left;font:16px serif;padding:0 14px}
+#more490 button+button{border-top:1px solid #b8996940}
+#more490 [data-del]{color:#a43e45}
 </style></head>
 <body>
 <div class="aurora"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
@@ -4296,7 +4310,7 @@ function journalV2Page(d,index,total){
   return '<article class="bookPage journalPhysicalPage journalV2Page" data-jv2-id="'+esc(d.id||'')+'">'+
     '<div class="journalV2Scroll">'+journalV2Annotations(d)+'<div class="journalPaperMeta"><span>'+esc(d.date||'')+'</span><span>'+esc(actorName(d.author||'daddy'))+'</span></div>'+
     '<div class="journalTitle">'+esc(d.title||'今天')+'</div>'+
-    '<div class="journalText authoredText '+side+'">'+esc(d.content||'')+'</div><div class="scene489"></div><button class="leave489">✧　夹一张纸条</button><div class="itemActions journalEndActions"><button class="softBtn" data-jv2-edit>编辑</button><button class="dangerBtn" data-jv2-delete-entry>删除这一篇</button></div></div>'+
+    '<div class="journalText authoredText '+side+'">'+esc(d.content||'')+'</div><div class="scene489"></div><button class="leave489"><svg aria-hidden="true" viewBox="0 0 26 28" fill="none" stroke="#a26519" stroke-linejoin="round"><path fill="#edc271" d="M5 21Q6 6 24 2L20 10L16 11L19 12L14 17L10 17L12 18Z"/><path d="M2 26Q10 13 22 4M9 16L10 11M13 12L14 7"/></svg>夹一张纸条</button><div class="itemActions journalEndActions"><button class="softBtn" data-jv2-edit>编辑</button><button class="dangerBtn" data-jv2-delete-entry>删除这一篇</button></div></div>'+
     '<div class="journalFolio">'+(index+1)+' / '+total+'</div></article>';
 }
 function bindJournalV2(d,list){
@@ -5142,6 +5156,7 @@ if($('#connectionButton'))$('#connectionButton').onclick=()=>{if(hasNative())win
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)hide('#'+m.id)}));if($('#journalBack'))$('#journalBack').onclick=()=>go('home');
 document.addEventListener('visibilitychange',()=>{if(document.hidden){state.hiddenAt=Date.now()}else if(state.hiddenAt&&Date.now()-state.hiddenAt>=600000){selectPaper(true);renderTraceHub();state.hiddenAt=0}});setInterval(()=>{const now=Date.now(),changed=Number(localStorage.getItem('lp_v051_paper_changed')||0);if(state.papers.length&&now-changed>=600000){selectPaper(true);renderTraceHub()}},60000);
 function handleBack(){
+ if(document.querySelector('#more490[open]')){document.querySelector('#more490').close();return true}
  if(document.querySelector('#leaves489[open]')){document.querySelector('#leaves489').close();return true}
  if($('#openingStage')?.open){$('#openingStage').close();return true}
  if($('#gDrawer')?.open){$('#gDrawer').close();return true}
@@ -5511,7 +5526,26 @@ body.diaryMode #journalBook .journalRail,body.diaryMode .journalTurnLegend{displ
  #page-app-river .riverAppVerticalShell{min-height:0!important}
 }
 `;document.head.append(__lpScrollFix);
-function bindArchiveExports(){for(const [page,selector,label,keys] of [['diary','.journalIntegratedHead','日记',['diaries']],['app-papers','.miniAppActions','纸条',['papers']],['app-mail','.miniAppActions','信箱',['mail','capsules']]]){const host=document.querySelector('#page-'+page+' '+selector);if(!host)continue;const b=document.createElement('button');b.type='button';b.className=page==='diary'?'softBtn journalArchiveExport':'softBtn';b.textContent='导出';b.onclick=()=>{if(!hasNative()||!window.LittlePhoneNative.exportAppArchive)return toast('请在新版 Android 归栖中使用');if(!confirm('导出当前已加载的'+label+'记录为 ZIP？未同步的云端记录可能不在其中。'))return;const data={};for(const k of keys)data[k]=state[k]||[];const payload=JSON.stringify({format:'guiqi-app-archive',version:1,app:label,exported_at:new Date().toISOString(),complete:false,data});if(!window.LittlePhoneNative.exportAppArchive(payload))toast('无法开始导出，请重试')};host.append(b)}}bindArchiveExports();
+function bindArchiveExports(){for(const [page,selector,label,keys] of [['diary','.journalIntegratedHead','日记',['diaries']],['app-papers','.miniAppActions','纸条',['papers']],['app-mail','.miniAppActions','信箱',['mail','capsules']]]){const host=document.querySelector('#page-'+page+' '+selector);if(!host)continue;const b=document.createElement('button');b.type='button';b.className=page==='diary'?'softBtn journalArchiveExport':'softBtn';b.textContent='导出';b.onclick=()=>{if(!hasNative()||!window.LittlePhoneNative.exportAppArchive)return toast('请在新版 Android 归栖中使用');if(!confirm('导出当前已加载的'+label+'记录为 ZIP？未同步的云端记录可能不在其中。'))return;const data={};for(const k of keys)data[k]=state[k]||[];const payload=JSON.stringify({format:'guiqi-app-archive',version:1,app:label,exported_at:new Date().toISOString(),complete:false,data});if(!window.LittlePhoneNative.exportAppArchive(payload))toast('无法开始导出，请重试')};if(page==='diary'){
+const exportAll=b.onclick
+b.textContent='•••';b.setAttribute('aria-label','日记更多操作')
+b.onclick=()=>{
+ const pageEl=document.querySelector('#journalBook [data-jv2-id]')
+ const menu=document.createElement('dialog');menu.id='more490'
+ menu.innerHTML='<section>'+(pageEl?'<button data-edit>编辑日记</button>':'')+'<button data-out>导出日记</button>'+(pageEl?'<button data-del>删除这一篇</button>':'')+'</section>'
+ document.body.append(menu);menu.onclose=()=>menu.remove()
+ menu.querySelector('section').style.top=(b.getBoundingClientRect().bottom+6)+'px'
+ menu.onclick=e=>{
+ if(e.target===menu)return menu.close()
+ const op=e.target.closest('button');if(!op)return
+ menu.close()
+ if(op.hasAttribute('data-out'))return exportAll()
+ if(!pageEl?.isConnected)return toast('日记已刷新，请重新选择')
+ pageEl.querySelector(op.hasAttribute('data-edit')?'[data-jv2-edit]':'[data-jv2-delete-entry]')?.click()
+ }
+ menu.showModal()
+}
+}host.append(b)}}bindArchiveExports();
 const gStyle=document.createElement('style');gStyle.textContent=`.gMenu,#gDrawer:not([open]),body.gRoot #systemHomePill{display:none!important}
 .gMenu,#gDrawer button,.gChoose button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;box-sizing:border-box}
 body.gRoot .gMenu{display:grid!important;place-items:center;color:var(--gInk);width:40px;height:42px;flex:0 0 40px;padding:0;font-size:30px}

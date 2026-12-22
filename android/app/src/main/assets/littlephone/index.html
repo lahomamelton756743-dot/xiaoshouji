@@ -2925,6 +2925,56 @@ body.settingsMode #page-settings-detail.active > #settingsDetailBody{
 .mailReplyNoteBody{font-family:"Songti SC",serif;font-size:15px;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere;color:#51463c!important}
 .replyBox{margin-top:20px;padding:18px;background:#f8eee1;border:1px solid #e4d4c1;border-radius:12px}
 .replyBox #mailReplyText{background:#fffcf5!important;color:#51463c!important;min-height:92px}
+</style><style>[data-season="9"]{--ink:#3e604c;--silk:url(tab9.webp);--scene:url(scene9.webp)}
+[data-season="10"]{--ink:#845420;--silk:url(tab10.webp);--scene:url(scene10.webp)}
+[data-season="11"]{--ink:#88434d;--silk:url(tab11.webp);--scene:url(scene11.webp)}
+[data-season="12"]{--ink:#39506f;--silk:url(tab12.webp);--scene:url(scene12.webp)}
+body #page-diary #journalBook .journalV2Page,body #journalBook .contentsSheet,#leaves489{background:#fbf5eb url(paper.webp) repeat!important;background-size:160px 60px!important;box-shadow:inset 3px 0 #cba77f42,inset 6px 0 #fff9,inset 9px 0 6px #a9826229,0 8px 25px #35271136!important;color:var(--ink)!important;font-family:"Noto Serif CJK SC","Songti SC",serif!important}
+body.diaryMode #page-diary #journalBook>.bookPage.journalV2Page{padding:0 0 calc(37px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+body #page-diary #journalBook .journalV2Page:before,body #page-diary #journalBook .journalV2Page:after{display:none!important}
+body #page-diary #journalBook .silk489{position:absolute!important;top:0;right:6%;background:var(--silk) center/100% 100%;width:36px;height:96px;border:none;z-index:12;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);border-radius:0;padding:0}
+.silk489[data-fresh=true]:after{content:'✦';color:#fff7cb;text-shadow:0 0 5px #de8d08,0 0 9px gold;position:absolute;top:10px;left:8px;font-size:21px}
+.edge489{position:absolute;right:0;top:42%;background:#ecc3c0;border-radius:6px 0 0 6px;width:7px;height:29px;box-shadow:0 34px #b9cce0;pointer-events:none}
+body #page-diary #journalBook .journalV2Scroll{padding:24px 0 10px!important;scrollbar-width:none;width:100%;box-sizing:border-box;mask-image:linear-gradient(black 0 100%)}
+body #page-diary #journalBook .journalPaperMeta{display:flex!important;justify-content:flex-start!important;gap:14px;color:var(--ink)!important;padding:0 60px 0 8%!important;border:none!important;font:15px serif!important}
+body #page-diary #journalBook .journalV2Scroll .journalTitle{margin:12px 0 20px!important;padding:0 calc(6% + 46px) 0 8%!important;color:var(--ink)!important;text-align:left!important;font:600 23px/1.45 serif!important;overflow-wrap:anywhere;min-height:38px}
+body #page-diary #journalBook .journalV2Scroll .journalText{padding:0!important;margin:0 8%!important;text-align:left!important;font:17px/1.85 serif!important;color:#44352e!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+.journalV2Scroll .journalText:before{content:"✦";display:block;color:#cb9f57;line-height:18px;text-align:center;background:linear-gradient(90deg,#cba569 44%,transparent 44% 56%,#cba569 56%) center/100% 1px no-repeat;margin:8px 0 20px}
+.scene489{background:var(--scene) center/100% 100%;width:100%;aspect-ratio:825/620;margin:16px auto 0;mask-image:linear-gradient(transparent,#000 13% 89%,transparent)}
+[data-season="12"] .scene489{aspect-ratio:825/490}
+body #page-diary #journalBook .journalFolio{position:absolute!important;left:0!important;right:0!important;text-align:center!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;color:var(--ink)!important;font:italic 15px Georgia!important;transform:none!important}
+.journalFolio:before,.journalFolio:after{content:' ─ ✧ ─ ';color:#bd985b}
+body #journalBook .contentsSheet [data-jump]{gap:8px;line-height:1.6;border:0}
+.contentsSheet [data-jump] i{flex:1;min-width:10px;border-bottom:1px dotted #bc975d}
+.contentsSheet [data-jump] b{white-space:nowrap;font:italic 14px Georgia}
+#leaves489{border:none;border-radius:16px;width:min(90vw,440px);padding:16px;box-sizing:border-box}
+#leaves489[open]{display:flex;flex-direction:column;max-height:85dvh}
+#leaves489::backdrop{background:#30231966;backdrop-filter:blur(4px)}
+#leaves489 header,#leaves489 form div{display:flex;align-items:center;justify-content:space-between}
+#leaves489 section{overflow:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y}
+#leaves489 article{margin:10px 18px 10px 0;padding:14px;background:#e0ebf6;box-shadow:0 3px 6px #5749351a;border-radius:3px}
+#leaves489 .rose{margin:10px 0 10px 18px;background:#f8e1df}
+#leaves489 p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;color:#423431}
+#leaves489 button{border:none;background:none;color:inherit;padding:9px;font-size:14px}
+#leaves489 textarea{width:100%;box-sizing:border-box;min-height:60px;border:1px solid #c9b497;background:#ffffff85;padding:10px;font-size:16px;color:#423431}
+#leaves489 button[type=submit]{background:var(--ink);color:white;border-radius:16px;white-space:nowrap}
+body #page-diary #journalBook .journalV2Scroll{position:relative!important;padding-top:20px!important}
+body.diaryMode #page-diary #journalBook>.bookPage.journalV2Page{padding-top:0!important}
+body #page-diary #journalBook .journalV2Scroll .journalTitle{font-size:21px!important}
+body #page-diary #journalBook .journalV2Scroll .journalText{line-height:1.85!important}
+body #page-diary #journalBook .journalV2Scroll .journalPaperMeta{font-size:14px!important}
+body #page-diary #journalBook .silk489{height:86px;width:32px}
+body #page-diary #journalBook .edge489{top:240px}
+body #journalBook .contentsSheet{padding:20px!important;max-height:82%!important;overflow-y:auto!important}
+body #journalBook .contentsSheet h2{color:var(--ink);border-bottom:1px solid #caaa77;padding-bottom:16px}
+body.diaryMode #page-diary.active #journalBook>.bookPage.journalV2Page{padding-top:0!important}
+body.gTogether.diaryMode #page-diary.active:has(.journalV2Page) .journalIntegratedHead:before{content:"";position:absolute;inset:-10px -12px -5px;background:linear-gradient(#fffc,#ffffff75),var(--top489,#e7ecf2);z-index:-1;pointer-events:none}
+#page-diary:has([data-season="9"]){--top489:#b5cdac}
+#page-diary:has([data-season="10"]){--top489:#f4c487}
+#page-diary:has([data-season="11"]){--top489:#edb5bb}
+#page-diary:has([data-season="12"]){--top489:#bed0eb}
+#journalBook .leave489{display:block;margin:8px auto 16px;color:var(--ink);padding:10px 24px;border-radius:32px;background:#fff7;border:1px solid #c9a57488;font:16px serif}
+#journalBook .contentsSheet .scene489{cursor:default}
 </style></head>
 <body>
 <div class="aurora"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
@@ -3587,7 +3637,7 @@ function showVolumes(root,list){
  const entries=groups.get(pickedVolume)||[];
  const title=pickedVolume==='其他'?'其他日期':pickedVolume.replace('-',' 年 ')+' 月';
  const box=document.createElement('div');box.className='volumeShade';
- box.innerHTML='<article class="contentsSheet"><button class="shutVolume" aria-label="合上目录">×</button><h2>'+title+'</h2>'+(entries.length?entries.map(({d,index})=>'<button data-jump="'+index+'"><small>'+esc(String(d.date||'').slice(5))+'</small>'+esc(d.title||'无题')+'</button>').join(''):'<p>这一册还没有日记。</p>')+'</article>';
+ box.innerHTML='<article class="contentsSheet" data-season="'+season(pickedVolume)+'"><button class="shutVolume" aria-label="合上目录">×</button><h2>'+title+'</h2>'+(entries.length?entries.map(({d,index})=>'<button data-jump="'+index+'"><small>'+esc(String(d.date||'').slice(5))+'</small><span>'+esc(d.title||'无题')+'</span><i></i><b>'+(freshLeaf(d)?'✦ ':leaves(d).length?'♡ ':'')+(index+1)+'</b></button>').join(''):'<p>这一册还没有日记。</p>')+'<div class="scene489"></div></article>';
  box.onclick=e=>{if(e.target===box)returnShelf()};
  root.append(box);
 }
@@ -4198,34 +4248,63 @@ function stepJournalAnimated(delta){
 function stepJournal(delta){stepJournalAnimated(delta)}
 
 /* v0.8.3-19: clean diary + Xiaomi Health renderers. Old mixed renderers remain dormant. */
+function season(date){const m=Number(String(date).slice(5,7));return [9,10,11,12].includes(m)?m:12}
+function leaves(d){return [...new Map([...(state.diaryAnnotations||[]).filter(a=>a.diary_id===d.id),...(d.annotations||[])].map(a=>[a.id,a])).values()].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)))}
+function otherLeaf(a){return authorSide(a.author)==='daddy'||/知归|谢知衡/.test(a.author)}
+function freshLeaf(d){return leaves(d).some(a=>otherLeaf(a)&&!localStorage.getItem('leafSeen:'+a.id))}
 function journalV2Annotations(d){
-  const notes=(state.diaryAnnotations||[]).filter(x=>String(x.diary_id)===String(d.id));
-  const first=notes[0];
-  return '<div class="journalV2Tabs"><button class="journalV2Tab journalV2Bookmark" '+(first?'data-jv2-note="'+esc(first.id)+'"':'data-jv2-add')+' aria-label="批注书签"><span>♡</span></button></div>'+
-    '<div class="journalV2NoteLayer" data-jv2-layer>'+notes.map(n=>'<div class="journalV2Note" data-jv2-paper="'+esc(n.id)+'"><div>'+esc(n.content||'')+'</div><small>'+esc(actorName(n.author||'user'))+' · '+esc(fmt(n.created_at||''))+'</small><div class="journalV2NoteActions"><button data-jv2-edit-note="'+esc(n.id)+'">编辑</button><button data-jv2-delete="'+esc(n.id)+'">删除</button></div></div>').join('')+
-    '<div class="journalV2Note journalV2Compose" data-jv2-compose><textarea data-jv2-input placeholder="写一句批注…"></textarea><div><button data-jv2-cancel>取消</button><button data-jv2-submit>保存批注</button></div></div></div>';
+ return '<button class="silk489" aria-label="时光书签" data-fresh="'+freshLeaf(d)+'"></button>'+ (leaves(d).length?'<i class="edge489"></i>':'')
+}
+function openLeaves(d){
+ if(document.querySelector('#leaves489'))return
+ const box=document.createElement('dialog')
+ box.id='leaves489';box.dataset.season=season(d.date)
+ box.innerHTML='<header><strong>时光书签</strong><button aria-label="关闭书签">×</button></header><section></section><form><textarea maxlength="4000" placeholder="给这一页留句话…" required></textarea><div><button type="button">取消编辑</button><small></small><button type="submit">夹进书里</button></div></form>'
+ document.body.append(box)
+ const section=box.querySelector('section'),form=box.querySelector('form'),input=form.querySelector('textarea'),cancel=form.querySelector('button'),msg=form.querySelector('small')
+ let editing='',busy=false
+ function reset(){input.value='';editing='';cancel.hidden=true;msg.textContent=''}
+ cancel.onclick=reset;reset()
+ function draw(){
+ const notes=leaves(d)
+ section.innerHTML=notes.map(a=>'<article class="'+(otherLeaf(a)?'blue':'rose')+'"><small>'+esc(actorName(otherLeaf(a)?'daddy':'user'))+' · '+esc(fmt(a.created_at||''))+'</small><p>'+esc(a.content||'')+'</p>'+(otherLeaf(a)?'':'<button data-change>编辑</button>')+'<button data-remove>删除</button></article>').join('')||'<p>还没有留言，写下第一张纸条吧。</p>'
+ section.querySelectorAll('article').forEach((el,i)=>{
+ const a=notes[i]
+ if(otherLeaf(a))localStorage.setItem('leafSeen:'+a.id,'1')
+ const edit=el.querySelector('[data-change]')
+ if(edit)edit.onclick=()=>{if(busy||input.value&&!confirm('替换正在写的内容？'))return;input.value=a.content;editing=a.id;cancel.hidden=false;input.focus()}
+ el.querySelector('[data-remove]').onclick=async()=>{if(busy||!confirm('确定取下这张纸条？'))return
+ busy=true;try{await apiWrite('/api/littlephone/diary-annotations/delete',{id:a.id});if(editing===a.id)reset();await refresh()}catch(e){msg.textContent='未能删除'}finally{busy=false}}
+ })
+ section.scrollTop=section.scrollHeight
+ }
+ async function refresh(){await loadRemote();d=journalSorted().find(x=>x.id===d.id)||d;draw();if(state.remoteError)msg.textContent='已提交，等同步后再查看'}
+ form.onsubmit=async e=>{e.preventDefault();const content=input.value.trim();if(!content||busy)return
+ busy=true;input.disabled=cancel.disabled=true;msg.textContent='保存中…'
+ try{
+ await apiWrite('/api/littlephone/diary-annotations',{diary_id:d.id,content,author:'user'})
+ const old=editing;reset()
+ if(old)try{await apiWrite('/api/littlephone/diary-annotations/delete',{id:old})}catch{msg.textContent='新留言已存，原留言仍保留'}
+ await refresh()
+ }catch{msg.textContent='未能确认保存，请检查连接'}finally{busy=false;input.disabled=cancel.disabled=false}}
+ box.querySelector('header button').onclick=()=>box.close()
+ box.onclose=()=>{box.remove();if(state.page==='diary')renderJournalV2()}
+ box.showModal();draw()
 }
 function journalV2Page(d,index,total){
   const side=authorSide(d.author||'daddy');
   return '<article class="bookPage journalPhysicalPage journalV2Page" data-jv2-id="'+esc(d.id||'')+'">'+
-    journalV2Annotations(d)+'<div class="journalPaperMeta"><span>'+esc(d.date||'')+'</span><span>'+esc(actorName(d.author||'daddy'))+'</span></div>'+
-    '<div class="journalV2Scroll"><div class="journalTitle">'+esc(d.title||'今天')+'</div>'+
-    '<div class="journalText authoredText '+side+'">'+esc(d.content||'')+'</div><div class="itemActions journalEndActions"><button class="softBtn" data-jv2-edit>编辑</button><button class="dangerBtn" data-jv2-delete-entry>删除这一篇</button></div></div>'+
+    '<div class="journalV2Scroll">'+journalV2Annotations(d)+'<div class="journalPaperMeta"><span>'+esc(d.date||'')+'</span><span>'+esc(actorName(d.author||'daddy'))+'</span></div>'+
+    '<div class="journalTitle">'+esc(d.title||'今天')+'</div>'+
+    '<div class="journalText authoredText '+side+'">'+esc(d.content||'')+'</div><div class="scene489"></div><button class="leave489">✧　夹一张纸条</button><div class="itemActions journalEndActions"><button class="softBtn" data-jv2-edit>编辑</button><button class="dangerBtn" data-jv2-delete-entry>删除这一篇</button></div></div>'+
     '<div class="journalFolio">'+(index+1)+' / '+total+'</div></article>';
 }
 function bindJournalV2(d,list){
   const root=$('#journalBook');
   root?.querySelector('[data-jv2-edit]')?.addEventListener('click',e=>{e.stopPropagation();openCompose('diary-edit',d)});
   root?.querySelector('[data-jv2-delete-entry]')?.addEventListener('click',e=>{e.stopPropagation();deleteItem('/api/littlephone/diaries/delete',d.id,'这篇日记',()=>{state.journalIndex=Math.max(0,state.journalIndex-1);renderJournalV2()})});
-  const layer=root?.querySelector('[data-jv2-layer]'),compose=root?.querySelector('[data-jv2-compose]');
-  const closeNotes=()=>{layer?.classList.remove('open');root?.querySelectorAll('[data-jv2-paper]').forEach(x=>x.classList.remove('active'));compose?.classList.remove('active')};
-  root?.querySelectorAll('[data-jv2-note]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();layer?.classList.add('open');compose?.classList.remove('active');root.querySelectorAll('[data-jv2-paper]').forEach(x=>x.classList.toggle('active',String(x.dataset.jv2Paper)===String(b.dataset.jv2Note)))}));
-  root?.querySelector('[data-jv2-add]')?.addEventListener('click',e=>{e.stopPropagation();layer?.classList.add('open');root.querySelectorAll('[data-jv2-paper]').forEach(x=>x.classList.remove('active'));compose?.classList.add('active');setTimeout(()=>root.querySelector('[data-jv2-input]')?.focus(),30)});
-  root?.querySelectorAll('[data-jv2-edit-note]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const n=(state.diaryAnnotations||[]).find(x=>String(x.id)===String(b.dataset.jv2EditNote));if(!n)return;root.querySelectorAll('[data-jv2-paper]').forEach(x=>x.classList.remove('active'));compose?.classList.add('active');const input=root.querySelector('[data-jv2-input]');if(input){input.value=n.content||'';input.dataset.editId=n.id;input.focus()}}));
-  root?.querySelector('[data-jv2-cancel]')?.addEventListener('click',e=>{e.stopPropagation();closeNotes()});
-  root?.querySelector('[data-jv2-submit]')?.addEventListener('click',async e=>{e.stopPropagation();const input=root.querySelector('[data-jv2-input]'),content=String(input?.value||'').trim(),editId=input?.dataset.editId;if(!content)return toast('批注还是空的');try{if(editId)await apiWrite('/api/littlephone/diary-annotations/delete',{id:editId});await apiWrite('/api/littlephone/diary-annotations',{diary_id:d.id,content,author:'user'});await loadRemote();renderJournalV2();toast('批注已保存')}catch(err){toast(err.message||'批注没有保存')}});
-  root?.querySelectorAll('[data-jv2-delete]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();try{await apiWrite('/api/littlephone/diary-annotations/delete',{id:b.dataset.jv2Delete});await loadRemote();renderJournalV2()}catch(err){toast(err.message||'批注没有删除')}}));
-  layer?.addEventListener('click',e=>{if(e.target===layer){e.stopPropagation();closeNotes()}});
+  root.querySelector('.leave489').onclick=root.querySelector('.silk489').onclick=e=>{e.stopPropagation();openLeaves(d)};
+  root.dataset.season=season(d.date);
   root.onclick=e=>{if(e.target.closest('button,input,textarea,select,a,.journalV2NoteLayer'))return;const r=root.getBoundingClientRect(),dir=e.clientX<r.left+r.width/2?-1:1;if(dir<0){if(state.journalIndex<=0){state.journalCoverOpen=true;state.journalIndex=-1;renderJournalV2()}else{state.journalIndex--;renderJournalV2()}}else if(state.journalIndex<list.length-1){state.journalIndex++;renderJournalV2()}else{root.classList.remove('boundaryTap');void root.offsetWidth;root.classList.add('boundaryTap')}};
 }
 function renderJournalV2(){
@@ -5063,6 +5142,7 @@ if($('#connectionButton'))$('#connectionButton').onclick=()=>{if(hasNative())win
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)hide('#'+m.id)}));if($('#journalBack'))$('#journalBack').onclick=()=>go('home');
 document.addEventListener('visibilitychange',()=>{if(document.hidden){state.hiddenAt=Date.now()}else if(state.hiddenAt&&Date.now()-state.hiddenAt>=600000){selectPaper(true);renderTraceHub();state.hiddenAt=0}});setInterval(()=>{const now=Date.now(),changed=Number(localStorage.getItem('lp_v051_paper_changed')||0);if(state.papers.length&&now-changed>=600000){selectPaper(true);renderTraceHub()}},60000);
 function handleBack(){
+ if(document.querySelector('#leaves489[open]')){document.querySelector('#leaves489').close();return true}
  if($('#openingStage')?.open){$('#openingStage').close();return true}
  if($('#gDrawer')?.open){$('#gDrawer').close();return true}
  if(giftStore.view==="viewer"){giftCloseViewer();return true}if(window.GuiqiChatApiBack?.())return true;if(closeTopOverlay())return true;

@@ -2976,7 +2976,6 @@ body.gTogether.diaryMode #page-diary.active:has(.journalV2Page) .journalIntegrat
 #journalBook .leave489{display:block;margin:8px auto 16px;color:var(--ink);padding:10px 24px;border-radius:32px;background:#fff7;border:1px solid #c9a57488;font:16px serif}
 #journalBook .contentsSheet .scene489{cursor:default}
 </style><style>
-#journalBook .scene489{width:102%;margin:18px -1% 0;mask-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MjUgNjIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48ZmlsdGVyIGlkPSJ3IiB4PSItMjAlIiB5PSItMzAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNjAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxOCIvPjxmZVR1cmJ1bGVuY2UgdHlwZT0iZnJhY3RhbE5vaXNlIiBiYXNlRnJlcXVlbmN5PSIuMDE5IiBudW1PY3RhdmVzPSI0IiBzZWVkPSIxMCIgcmVzdWx0PSJncmFpbiIvPjxmZURpc3BsYWNlbWVudE1hcCBpbj0iU291cmNlR3JhcGhpYyIgaW4yPSJncmFpbiIgc2NhbGU9IjY3IiB4Q2hhbm5lbFNlbGVjdG9yPSJSIiB5Q2hhbm5lbFNlbGVjdG9yPSJHIi8+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTIiLz48L2ZpbHRlcj48cGF0aCBmaWx0ZXI9InVybCgjdykiIGZpbGw9IndoaXRlIiBkPSJNNDkgMjYwIFEyNiAxNDMgOTQgMTE1VDMwMiA0NFE0NDQgMTcgNTkxIDYxVDc1OSAxMzZMNzY1IDIzOVE3ODMgMzY0IDc2MiA0MzZUNjc5IDUzM1E0OTIgNTk2IDI5OSA1NThUNzIgNDkzUTM1IDQ1MCA0OSAyNjBaIi8+PC9zdmc+");mask-size:100% 100%;mask-repeat:no-repeat;mix-blend-mode:multiply}
 #journalBook .contentsSheet .scene489{width:104%;margin:10px -2% 0}
 #journalBook .journalV2Scroll{overflow-x:hidden!important}
 body #journalBook .leave489{margin:-6px auto 16px;position:relative;display:flex;align-items:center;justify-content:center;gap:7px;letter-spacing:1px;font:600 16px serif;color:#915d17;background:none!important;border:none!important;box-shadow:none!important;min-height:46px;padding:8px 16px;text-shadow:0 1px #fff}
@@ -2989,6 +2988,27 @@ body #journalBook .leave489{margin:-6px auto 16px;position:relative;display:flex
 #more490 button{display:block;min-height:48px;background:none;border:none;color:#493b32;width:100%;text-align:left;font:16px serif;padding:0 14px}
 #more490 button+button{border-top:1px solid #b8996940}
 #more490 [data-del]{color:#a43e45}
+</style><style>body.diaryMode #page-diary.active #journalBook>.bookPage.journalV2Page{padding-inline:0!important}
+body #page-diary #journalBook .journalV2Scroll .journalText{margin-inline:9%!important}
+#journalBook .scene489,#journalBook .contentsSheet .scene489{
+ position:relative;pointer-events:none;isolation:isolate;overflow:visible;
+ width:100%;margin:0;mask-image:none;background:none;mix-blend-mode:multiply
+}
+#journalBook .contentsSheet .scene489{width:calc(100% + 40px);margin:14px -20px -12px}
+#journalBook .contentsSheet{overflow-x:hidden!important}
+#journalBook .scene489:before,#journalBook .scene489:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:var(--scene) center/100% 100% no-repeat
+}
+#journalBook .scene489:before{
+ top:-44%;bottom:22%;filter:blur(15px);opacity:.66;
+ mask-image:linear-gradient(transparent,#0002 14%,#0006 28%,#000 47%,transparent 79%)
+}
+#journalBook .scene489:after{
+ mask-image:linear-gradient(transparent,#0006 5%,#000e 14%,black 21% 83%,#000a 92%,transparent)
+}
+#journalBook .contentsSheet .scene489:before{top:-23%;opacity:.45;filter:blur(9px)}
+body #journalBook .leave489{margin:0 auto 10px}
 </style></head>
 <body>
 <div class="aurora"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>

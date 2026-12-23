@@ -3140,6 +3140,8 @@ body.miniAppMode .shell>main>#page-app-calendar.active{position:fixed!important;
 #art499 .decal,#tray499 .decal{display:block;aspect-ratio:1;background:url(decals494.webp) var(--sx) var(--sy)/400% 400% no-repeat}
 #sheet499 .line499{justify-content:space-between}
 #sheet499 #art499{margin-left:auto}
+#calendarSearchInput{padding:12px;border-radius:18px;background:#fffcf4;outline:none;color:#54371c;overflow-wrap:anywhere;font-size:16px;min-height:44px;user-select:text!important}
+#calendarSearchInput:empty:before{content:attr(aria-label);color:#94775b;font-size:14px}
 </style></head>
 <body>
 <div class="aurora"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
@@ -3408,7 +3410,7 @@ body.miniAppMode .shell>main>#page-app-calendar.active{position:fixed!important;
 
     <section class="page phoneAppPage" id="page-app-calendar">
 <div class="miniAppHead"><div class="miniAppTitle">日历</div><div class="miniAppActions"><button id="appCalendarSearchButton" aria-label="搜索"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button><button id="plus499" aria-label="添加">＋</button></div></div>
-<div id="calendarSearchPanel" hidden><input class="field" id="calendarSearchInput" placeholder="搜索所有年份的标题、正文或日期"><div id="calendarSearchResults"></div></div>
+<div id="calendarSearchPanel" hidden><div contenteditable="true" role="searchbox" id="calendarSearchInput" aria-label="搜索所有年份的标题、正文或日期"></div><div id="calendarSearchResults"></div></div>
 <div id="paper499"><div class="nav499"><button id="appCalendarPrev">‹</button><div id="appCalendarTitle"></div><button id="appCalendarNext">›</button><button id="today499">今天</button></div>
 <div id="week499"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="appCalendarGrid"></div><div id="calendarRecordCard"></div></div></section>
 
@@ -5269,6 +5271,8 @@ function renderCalendarApp(){
  $('#plus499').onclick=()=>sheet499()
  $('#appCalendarSearchButton').onclick=()=>{const p=$('#calendarSearchPanel');p.hidden=!p.hidden;if(!p.hidden){searchCalendarRecords();$('#calendarSearchInput').focus()}}
  $('#calendarSearchInput').oninput=searchCalendarRecords
+ $('#calendarSearchInput').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.target.blur()}}
+ $('#calendarSearchInput').onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain').replace(/\s+/g,' '))}
  showCalendarRecord(state.day499)
 }
 function showCalendarRecord(ds){
@@ -5334,9 +5338,9 @@ function sheet499(x={},read=false){
 }
 
 async function searchCalendarRecords(){
- const q=($('#calendarSearchInput')?.value||'').trim().toLocaleLowerCase(),root=$('#calendarSearchResults');if(!root)return;
+ const q=($('#calendarSearchInput')?.textContent||'').trim().toLocaleLowerCase(),root=$('#calendarSearchResults');if(!root)return;
  if(!q){root.innerHTML='<div class="meta" style="margin-top:12px">输入关键词，可搜索所有年份。</div>';return}
- let hits=(state.dates||[]).filter(x=>[x.title,x.note,x.date].some(v=>String(v||'').toLocaleLowerCase().includes(q))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));try{const remote=await nativeRequest('GET','/api/littlephone/dates/search?q='+encodeURIComponent(q));if(($('#calendarSearchInput')?.value||'').trim().toLocaleLowerCase()!==q)return;if(Array.isArray(remote.dates)){const all=new Map([...hits,...remote.dates].map(x=>[String(x.id),x]));hits=[...all.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date)))}}catch{}
+ let hits=(state.dates||[]).filter(x=>[x.title,x.note,x.date].some(v=>String(v||'').toLocaleLowerCase().includes(q))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));try{const remote=await nativeRequest('GET','/api/littlephone/dates/search?q='+encodeURIComponent(q));if(($('#calendarSearchInput')?.textContent||'').trim().toLocaleLowerCase()!==q)return;if(Array.isArray(remote.dates)){const all=new Map([...hits,...remote.dates].map(x=>[String(x.id),x]));hits=[...all.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date)))}}catch{}
  root.innerHTML=hits.length?hits.map(x=>'<button class="glass contentGlass" data-record-date="'+esc(x.date)+'" style="display:block;width:100%;text-align:left;margin-top:9px;padding:12px"><b>'+esc(x.title||'重要日期')+'</b><small style="display:block;margin-top:4px">'+esc(x.date)+'</small><span style="display:block;white-space:pre-wrap;margin-top:5px;font-size:12px">'+esc((x.note||'').slice(0,110))+'</span></button>').join(''):'<div class="meta" style="margin-top:12px">没有找到相关记录</div>';
  root.querySelectorAll('[data-record-date]').forEach((b,i)=>b.onclick=()=>{jump499(b.dataset.recordDate);sheet499(hits[i],true)});
 }

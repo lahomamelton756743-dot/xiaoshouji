@@ -3206,6 +3206,14 @@ body.miniAppMode .shell>main>#page-app-gift.active{background:linear-gradient(#f
 #giftList.wood501{padding-bottom:0}
 .unwrap501 span{position:absolute;top:47%;left:6%;width:88%;height:5%;background:linear-gradient(#bf8a40,#fff2ba,#ba7733);animation:ribbon501 .45s both;border-radius:5px}
 @keyframes ribbon501{0%{opacity:0}15%{opacity:1}100%{transform:translateX(80%) rotate(24deg);opacity:0}}
+</style><style>
+#year497 article h3,#year497 article h2,#year497 .warn502{margin:1.2em 9% .6em;font:inherit;color:#825131;overflow-wrap:anywhere}
+#year497 article h2{text-align:center;font-size:1.12em}
+#year497 .warn502{font-size:16px}
+#year497 article button.item502{visibility:visible!important;position:relative;display:block;margin:0 9%;width:82%;padding:16px 26px 16px 4px;text-align:left;line-height:1.55;overflow-wrap:anywhere;border-bottom:1px solid #a7744844;border-radius:0}
+#year497 .item502:after{content:'›';position:absolute;right:5px;color:#95643d}
+#year497 .item502:active{background:#ab713519}
+#year497 article{overflow-y:auto;overscroll-behavior:contain;padding-bottom:2em}
 </style></head>
 <body>
 <div class="aurora"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
@@ -4772,30 +4780,65 @@ function show497(){
   d.style.backgroundImage='url('+(box?'box':'book')+'497.webp)'
   title.textContent=box?'情书匣':'情书集'
   swap.textContent='⇄  '+(box?'换成情书集':'换成情书匣')
-  cover.innerHTML='我们相遇的这一年<small>✧　'+(box?'取出这封信':'翻开情书集')+'　✧</small>'
+  cover.innerHTML='年度情书<small>✧　'+(box?'打开情书匣':'翻开情书集')+'　✧</small>'
  }
  swap.onclick=()=>{box=!box;localStorage.annual497=box?'box':'book';render()}
+ let seq=0,reading=false,rows=[],warning=''
+ const api='/api/littlephone/annual-letters'
+ const original=()=>(state.dailybook||[]).find(annualRecord498)||(state.mail||[]).find(annual497)
+ function directory(){
+  seq++;reading=false;title.textContent='年度情书'
+  page.replaceChildren()
+  const el=(tag,t)=>{let x=document.createElement(tag);x.textContent=t;page.append(x);return x}
+  if(warning)el('p',warning).className='warn502'
+  let y
+  for(const r of rows){
+   if(y!==r.year){y=r.year;el('h3',y+' 年  ·  '+rows.filter(v=>v.year===y).length+' 封')}
+   const link=el('button',r.title)
+   link.className='item502';link.onclick=()=>openLetter(r)
+  }
+  if(warning){const retry=el('button','重新取信');retry.className='item502';retry.onclick=()=>cover.onclick()}
+  page.scrollTop=0
+ }
  cover.onclick=async()=>{
+  const token=++seq
   d.classList.add('reading498')
   d.style.setProperty('--sheet',box?'url(sunset.webp)':'url(moon.webp)')
-  title.textContent='2026 · 年度情书'
+  title.textContent='年度情书'
   page.hidden=false;page.textContent='正在取信…'
-  let m=(state.dailybook||[]).find(annualRecord498)
-  if(!m&&state.conn.connected)try{
-   const data=await nativeRequestLong('GET','/api/littlephone/dailybook?limit=300',null,20000)
-   m=data.entries?.find(annualRecord498)
+  let list=[],msg=''
+  try{
+   if(!state.conn.connected)throw Error()
+   const data=await nativeRequestLong('GET',api,null,20000)
+   if(!Array.isArray(data.letters))throw Error()
+   list=data.letters
+  }catch{msg='暂时连不上归栖，仅显示本机已有的信。'}
+  if(!d.open||seq!==token)return
+  if(!list.length&&original()?.content)list=[{year:2026,id:0,title:'我们相遇的这一年',local:true}]
+  rows=list;warning=msg||(!list.length?'还没有年度情书。':'')
+  directory()
+ }
+ async function openLetter(r){
+  const token=++seq
+  reading=true;title.textContent=r.year+' · 年度情书'
+  page.textContent='正在取信…'
+  let m
+  if(!r.local)try{
+   m=(await nativeRequestLong('GET',api+'?year='+r.year+'&id='+(r.id??0),null,20000)).letter
+   if((m?.id??0)!==(r.id??0)||m?.year!==r.year)m=null
   }catch{}
-  if(!d.open||page.hidden)return
-  m=m||(state.mail||[]).find(annual497)
+  if(seq!==token||!d.open)return
+  if(!m&&r.year===2026&&!r.id)m=original()
   if(!m?.content){page.textContent='还没取到信，请连接归栖刷新后再来。';return}
   const body=document.createElement('div'),tail=document.createElement('div')
   body.className='words498';tail.className='art498'
   const idx=m.content.lastIndexOf('写于二〇')
   body.textContent=idx<0?m.content:m.content.slice(0,idx)
   if(idx>=0){const sign=document.createElement('span');sign.textContent=m.content.slice(idx);body.append(sign)}
-  page.replaceChildren(body,tail);page.scrollTop=0
+  const heading=document.createElement('h2');heading.textContent=r.title
+  page.replaceChildren(heading,body,tail);page.scrollTop=0
  }
- back.onclick=()=>{if(page.hidden)d.close();else{page.hidden=true;d.classList.remove('reading498');render()}}
+ back.onclick=()=>{seq++;if(page.hidden)d.close();else if(reading)directory();else{page.hidden=true;d.classList.remove('reading498');render()}}
  d.oncancel=e=>{e.preventDefault();back.click()}
  d.onclose=()=>d.remove()
  render();d.showModal()

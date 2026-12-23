@@ -3079,7 +3079,68 @@ body .slip494:after{content:'';display:block;position:absolute;inset:auto 0 0 au
 #year497 .art498{width:100%;aspect-ratio:1/1;background:var(--sheet) center bottom/100% auto no-repeat;margin-top:-15%;mask-image:linear-gradient(transparent,#000 18%);-webkit-mask-image:linear-gradient(transparent,#000 18%)}
 @layer guiqiSystem { #year497.reading498 strong,#year497.reading498 article,#year497 .words498,#year497 .words498 span{font-family:Ink498,KaiTi,serif!important;font-weight:400!important} }
 </style>
-</head>
+<style>@layer guiqiSystem{
+#page-app-calendar #appCalendarGrid b,#page-app-calendar #appCalendarTitle{font-family:Georgia,serif!important}
+#sheet499,#sheet499 *,#page-app-calendar .entry499 span,#page-app-calendar .miniAppTitle{font-family:Ink498,serif!important}
+}
+body .shell main #page-app-calendar.active{background:#e9d2b5 url(wall494.webp) center/cover!important;padding:0 3.6vw 32px!important;color:#513422;scrollbar-width:none}
+#page-app-calendar .miniAppHead{background:#e9d3bbbd!important;backdrop-filter:blur(12px);margin:0 -4vw 10px!important;height:62px!important;padding:0 5vw!important;align-items:center!important}
+#page-app-calendar .miniAppTitle{position:absolute;left:50%;transform:translateX(-50%);font-size:26px!important;color:#513422!important;letter-spacing:3px}
+#page-app-calendar .miniAppActions{margin-left:auto;display:flex;gap:7px}
+#page-app-calendar button,#sheet499 button{background:none;color:inherit;box-shadow:none;border:0;padding:0;min-width:0}
+#page-app-calendar .miniAppActions button{font-size:26px;width:35px;height:42px}
+#paper499,#sheet499,#calendarSearchPanel{background:linear-gradient(#fff9ecaf,#fff6eab8),url(fiber495.webp) center/390px,#fff8ed;color:#4d2f20;border:none;border-radius:7px;box-shadow:0 4px 12px #68432342,0 2px #f2e3cb,0 4px #d4b695;position:relative}
+#paper499{padding:12px 2.3vw 20px;min-height:82dvh}
+#calendarSearchPanel{margin:10px 0;padding:15px}
+#paper499 .nav499,#sheet499 #repeat499,.line499,#sheet499 #save499,#page-app-calendar .entry499{display:flex;align-items:center;justify-content:space-between}
+#paper499 .nav499{justify-content:center;height:56px;gap:10px}
+#paper499 #appCalendarTitle{font-size:21px;font-weight:bold}
+#paper499 .nav499 button{width:35px;font-size:28px;color:#8e5b37}
+#paper499 #today499{position:absolute;right:3%;font-size:13px;border:1px solid #cba87e;border-radius:17px;width:43px;padding:4px 0}
+#week499,#appCalendarGrid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;position:relative}
+#week499{border-block:1px solid #a47a463b;padding:10px 0;color:#916743;font-size:14px}
+#appCalendarGrid{height:clamp(330px,46dvh,490px);margin:3px -2vw}
+#appCalendarGrid:before{content:'';position:absolute;inset:0;background:url(seasons499.webp) var(--scene)/200% 200%;opacity:.29;mask-image:radial-gradient(ellipse 72% 70%,black 50%,transparent 98%);mix-blend-mode:multiply}
+#appCalendarGrid button{position:relative;display:grid;place-items:center}
+#appCalendarGrid b{font-size:22px;font-weight:500;line-height:35px;width:35px;text-shadow:0 0 5px #fff;border-radius:50%}
+#appCalendarGrid .other b{opacity:.4}
+#appCalendarGrid .now b{box-shadow:inset 0 0 0 1px #a7443c}
+#appCalendarGrid .chosen b{background:#943a34;color:ivory;text-shadow:none}
+#appCalendarGrid small{position:absolute;top:calc(50% + 16px);color:#962e2d;font-size:13px;line-height:13px}
+#calendarRecordCard{border-top:1px solid #b9905885;margin:8px;padding-top:14px}
+.line499{font-size:14px;color:#946431;gap:10px}
+#page-app-calendar .entry499{padding:16px 0;width:100%;font-size:23px;gap:12px;text-align:left;border-bottom:1px solid #bd905832}
+.entry499 span{flex:1;overflow-wrap:anywhere;font-size:21px}
+.entry499 small{display:block;color:#956b50;font-size:12px;margin-top:6px}
+.ill499{display:block;width:55px;aspect-ratio:1;background:url(icons499.webp) 0 0/200% 300%;mix-blend-mode:multiply}
+#sheet499{position:fixed;inset:auto 0 1.6dvh;margin:auto;width:min(94vw,490px);max-width:96vw;max-height:93dvh;overflow:auto;scrollbar-width:none;padding:16px 5vw 21px;font-size:18px;border-radius:13px 9px 14px 7px;text-align:center}
+#sheet499::backdrop{background:#46260e52;backdrop-filter:blur(5px)}
+#sheet499 header{color:#8c5026;letter-spacing:3px;font-size:25px;line-height:1.2}
+#sheet499 #close499{position:absolute;right:10px;top:9px;font-size:25px;width:36px}
+.stamp499{position:relative;display:inline-block;border:1px dashed #ac493d;border-radius:30px;color:#902e23;margin:12px auto;padding:5px 18px;font-size:18px}
+.stamp499 input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+#sheet499 #title499{width:100%;border:0;border-bottom:1px solid #c89a67;background:none;color:inherit;font-size:24px;padding:9px 0;outline:none}
+#types499,#tray499:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}
+#sheet499 #types499 button{font-size:17px;padding:5px 0;border-radius:10px;position:relative}
+#sheet499 .picked{background:#eab4a467;color:#88291d}
+#types499 .picked:after{content:'✓';color:white;background:#982f24;border-radius:50%;font-size:11px;width:15px;position:absolute;right:1px;top:0}
+#types499 .ill499,#tray499 i{width:13vw;max-width:60px;margin:auto}
+#note499{min-height:16dvh;font-size:21px;line-height:1.65;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;padding:10px 0}
+#note499:empty:before{content:attr(data-hint);color:#a38c77}
+#sheet499 .line499{min-height:42px;font-size:17px}
+#art499 i{width:93px}
+#sheet499 #repeat499{border-top:1px solid #bb965569;margin:8px 0;padding:12px 0;font-size:17px}
+#sheet499 #repeat499 button{padding:3px 9px;border-radius:24px;font-size:16px}
+#sheet499 #save499{margin:auto;justify-content:center;font-size:23px;gap:9px;color:#852f1e}
+#save499 i{filter:drop-shadow(0 3px 2px #5333);width:62px}
+body.miniAppMode .shell>main>#page-app-calendar.active{position:fixed!important;inset:0!important;margin:0!important;width:100%!important;max-width:none!important}
+#save499 i{clip-path:circle(45%);filter:none}
+#sheet499 #title499:read-only{white-space:normal;overflow-wrap:anywhere;text-align:left}
+#sheet499 #pick499[hidden],#tray499[hidden]{display:none!important}
+#art499 .decal,#tray499 .decal{display:block;aspect-ratio:1;background:url(decals494.webp) var(--sx) var(--sy)/400% 400% no-repeat}
+#sheet499 .line499{justify-content:space-between}
+#sheet499 #art499{margin-left:auto}
+</style></head>
 <body>
 <div class="aurora"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <div class="shell">
@@ -3346,13 +3407,10 @@ body .slip494:after{content:'';display:block;position:absolute;inset:auto 0 0 au
     </section>
 
     <section class="page phoneAppPage" id="page-app-calendar">
-      <div class="miniAppHead"><div class="miniAppTitle">日历<small>纪念日与重要日期</small></div><div class="miniAppActions"><button class="iconBtn" id="appCalendarSearchButton" aria-label="搜索历史记录">⌕</button></div></div>
-      <div class="glass appCalendarCard">
-        <div class="calendarHead"><button class="softBtn" id="appCalendarPrev">‹</button><div class="dateTitle" id="appCalendarTitle"></div><button class="softBtn" id="appCalendarNext">›</button></div>
-        <div class="monthGrid" id="appCalendarGrid"></div>
-      </div>
-      <div class="appCalendarUpcoming" id="appCalendarUpcoming" hidden></div><div class="glass contentGlass" id="calendarRecordCard" hidden></div><div class="glass contentGlass" id="calendarSearchPanel" hidden><input class="field" id="calendarSearchInput" placeholder="搜索所有年份的标题、正文或日期"><div id="calendarSearchResults"></div></div>
-    </section>
+<div class="miniAppHead"><div class="miniAppTitle">日历</div><div class="miniAppActions"><button id="appCalendarSearchButton" aria-label="搜索"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button><button id="plus499" aria-label="添加">＋</button></div></div>
+<div id="calendarSearchPanel" hidden><input class="field" id="calendarSearchInput" placeholder="搜索所有年份的标题、正文或日期"><div id="calendarSearchResults"></div></div>
+<div id="paper499"><div class="nav499"><button id="appCalendarPrev">‹</button><div id="appCalendarTitle"></div><button id="appCalendarNext">›</button><button id="today499">今天</button></div>
+<div id="week499"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="appCalendarGrid"></div><div id="calendarRecordCard"></div></div></section>
 
     <section class="page phoneAppPage" id="page-app-todo">
       <div class="miniAppHead"><div class="miniAppTitle">待办<small>今天和接下来的事</small></div><div class="miniAppActions"><button class="softBtn" data-compose="todo">添加</button></div></div>
@@ -3431,7 +3489,7 @@ body .slip494:after{content:'';display:block;position:absolute;inset:auto 0 0 au
 <div class="modal" id="todoModal"><div class="modalCard"><div class="modalHead"><div class="modalTitle">待办</div><button class="close" id="todoClose">×</button></div><div class="paperToolbar"><button class="softBtn" data-compose="todo">添加待办</button></div><div id="todoList"></div></div></div>
 
 <div class="modal" id="profileModal"><div class="modalCard"><div class="modalHead"><div class="modalTitle">编辑资料</div><button class="close" id="profileClose">×</button></div><div class="profilePreview"><span class="avatar" id="profileAvatarPreview">瑞</span><div style="flex:1"><input class="field" id="profileName" placeholder="名字"><button class="softBtn" id="profileChoosePhoto">更换头像</button></div></div><div class="profileColorRow"><span>纸条颜色</span><input type="color" id="profileColor" value="#6E83C1"></div><div class="meta">颜色只用于纸条和纸条回复。</div><button class="submit" id="profileSave">保存</button></div></div>
-<div class="modal" id="dateModal"><div class="modalCard dateModalCard"><div class="modalHead"><div><div class="modalTitle" id="dateModalTitle">纪念日与重要日期</div><div class="meta" id="dateModalSub">“在一起第 N 天”从这里的起始纪念日计算。</div></div><button class="close" id="dateClose">×</button></div><div class="dateManageOnly" id="dateManageOnly"><div class="calendarHead"><button class="softBtn" id="datePrev">‹</button><div class="dateTitle" id="dateMonthTitle"></div><button class="softBtn" id="dateNext">›</button></div><div class="glass monthGrid" id="dateCalendar"></div></div><div class="editHint" id="dateEditHint">添加一个新日期</div><div class="dateQuickDate" id="dateQuickDate"></div><div class="dateAdvanced"><div class="miniForm"><input class="field" id="dateTitle" placeholder="名称"><input class="field" id="dateValue" type="date"></div><div class="miniForm"><select class="field" id="dateKind"><option value="important">重要日期</option><option value="relationship_start">在一起起始日</option><option value="anniversary">纪念日</option></select><input class="field" id="dateRemind" type="number" min="0" max="60" value="3" placeholder="提前几天提醒"></div></div><div class="dateMarkEditor"><select class="field" id="dateMarkStyle"><option value="circle">○ 纪念</option><option value="star">★ 重要</option><option value="heart">❤️ 红心·重要日</option><option value="underline">— 记住</option><option value="dashed">◌ 未来</option><option value="flag">⚑ 特别</option></select><select class="field" id="dateMarkedBy"><option value="user">由我标记</option><option value="daddy">由对方标记</option></select></div><textarea class="field" id="dateNote" rows="4" placeholder="正文：写下这一天的故事（可选）"></textarea><button class="submit" id="dateAdd">添加日期</button><div class="dateManageOnly" id="dateListWrap"><div style="height:12px"></div><div id="dateList"></div></div></div></div>
+<dialog id="sheet499"></dialog><div class="modal" id="dateModal"><div class="modalCard dateModalCard"><div class="modalHead"><div><div class="modalTitle" id="dateModalTitle">纪念日与重要日期</div><div class="meta" id="dateModalSub">“在一起第 N 天”从这里的起始纪念日计算。</div></div><button class="close" id="dateClose">×</button></div><div class="dateManageOnly" id="dateManageOnly"><div class="calendarHead"><button class="softBtn" id="datePrev">‹</button><div class="dateTitle" id="dateMonthTitle"></div><button class="softBtn" id="dateNext">›</button></div><div class="glass monthGrid" id="dateCalendar"></div></div><div class="editHint" id="dateEditHint">添加一个新日期</div><div class="dateQuickDate" id="dateQuickDate"></div><div class="dateAdvanced"><div class="miniForm"><input class="field" id="dateTitle" placeholder="名称"><input class="field" id="dateValue" type="date"></div><div class="miniForm"><select class="field" id="dateKind"><option value="important">重要日期</option><option value="relationship_start">在一起起始日</option><option value="anniversary">纪念日</option></select><input class="field" id="dateRemind" type="number" min="0" max="60" value="3" placeholder="提前几天提醒"></div></div><div class="dateMarkEditor"><select class="field" id="dateMarkStyle"><option value="circle">○ 纪念</option><option value="star">★ 重要</option><option value="heart">❤️ 红心·重要日</option><option value="underline">— 记住</option><option value="dashed">◌ 未来</option><option value="flag">⚑ 特别</option></select><select class="field" id="dateMarkedBy"><option value="user">由我标记</option><option value="daddy">由对方标记</option></select></div><textarea class="field" id="dateNote" rows="4" placeholder="正文：写下这一天的故事（可选）"></textarea><button class="submit" id="dateAdd">添加日期</button><div class="dateManageOnly" id="dateListWrap"><div style="height:12px"></div><div id="dateList"></div></div></div></div>
 <div class="modal" id="cycleModal"><div class="modalCard"><div class="modalHead"><div><div class="modalTitle">周期记录</div><div class="meta">只记录你主动填写的周期信息。</div></div><button class="close" id="cycleClose">×</button></div><div class="calendarHead"><button class="softBtn" id="cyclePrev">‹</button><div class="dateTitle" id="cycleMonthTitle"></div><button class="softBtn" id="cycleNext">›</button></div><div class="glass monthGrid" id="cycleCalendar"></div><div class="hintBox" id="cycleSummary">还没有设置。</div><label class="toggleRow field"><span>开启周期提醒</span><input type="checkbox" id="cycleEnabled"></label><label class="meta">上次开始日期</label><input class="field" type="date" id="cycleLast"><div class="miniForm"><div><label class="meta">周期长度</label><input class="field" type="number" id="cycleLength" min="15" max="60" value="30"></div><div><label class="meta">经期长度</label><input class="field" type="number" id="periodLength" min="1" max="14" value="6"></div></div><label class="meta">提前几天提醒</label><input class="field" type="number" id="cycleRemind" min="0" max="14" value="3"><button class="submit" id="cycleSave">保存周期设置</button><div class="subSection">历史记录</div><div class="miniForm"><input class="field" type="date" id="recordStart"><input class="field" type="date" id="recordEnd"></div><input class="field" id="recordNote" placeholder="备注"><button class="softBtn" id="recordAdd">添加一次记录</button><div id="cycleRecords" style="margin-top:12px"></div></div></div>
 <div class="modal" id="journalSearchModal"><div class="modalCard journalSearchModalCard"><div class="modalHead"><div><div class="modalTitle">搜索日记</div><div class="meta">按标题、正文、日期或作者查找。</div></div><button class="close" id="journalSearchClose">×</button></div><input class="field" id="journalSearchInput" placeholder="输入关键词"><div class="journalSearchResults" id="journalSearchResults"></div></div></div>
 <div class="modal" id="healthModal"><div class="modalCard"><div class="modalHead"><div><div class="modalTitle">小米健康</div><div class="meta">睡眠、心率、步数 · 读取小米健康云端</div></div><button class="close" id="healthClose">×</button></div><div class="paperToolbar"><button class="softBtn healthRefreshInline" id="healthRefreshButton">刷新最新数据</button></div><div class="healthRows" id="healthDetails"></div></div></div>
@@ -4592,13 +4650,13 @@ function openDetail(title,html){$('#detailTitle').textContent=title;$('#detailBo
 function monthContext(offset=0){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+offset);return d}
 function calendarMarks(hits){if(!hits.length)return{};const symbols={star:'★',heart:'❤️',flag:'⚑'};return{cls:'mark has-layered-marks',title:hits.map(x=>x.title||x.note||'标记').join('、'),marks:'<span class="calendarMarkLayers" aria-hidden="true">'+hits.map((x,i)=>{const style=['circle','star','heart','underline','dashed','flag'].includes(x.mark_style)?x.mark_style:'circle',actor=x.marked_by==='daddy'?'daddy':'user';return '<i class="calendarMarkLayer layer-'+style+' layer-'+actor+'" style="--layer-color:'+identityColor(actor)+';--layer-index:'+i+'">'+(symbols[style]||'')+'</i>'}).join('')+'</span>'};}
 function calendarCells(view,flags){const y=view.getFullYear(),m=view.getMonth(),start=new Date(y,m,1-new Date(y,m,1).getDay()),today=new Date().toISOString().slice(0,10);let html=['日','一','二','三','四','五','六'].map(x=>`<div class="weekLabel">${x}</div>`).join('');for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const f=flags(ds,d)||{};html+=`<button type="button" class="monthCell ${d.getMonth()!==m?'muted':''} ${ds===today?'today':''} ${f.cls||''}" data-cal-date="${ds}" title="${esc(f.title||'')}" ${f.style?`style="${esc(f.style)}"`:''}>${d.getDate()}${f.marks|| (f.symbol?`<i class="calendarMarkSymbol">${esc(f.symbol)}</i>`:'')}</button>`}return html}
-function renderDateCalendar(){const view=monthContext(state.dateMonthOffset),root=$('#dateCalendar');$('#dateMonthTitle').textContent=`${view.getFullYear()}年 ${view.getMonth()+1}月`;root.innerHTML=calendarCells(view,(ds)=>{const hits=state.dates.filter(x=>{if(x.kind==='anniversary'||x.kind==='relationship_start')return x.date?.slice(5)===ds.slice(5);return x.date===ds});if(!hits.length)return{};return calendarMarks(hits)});$$('#dateCalendar [data-cal-date]').forEach(cell=>cell.onclick=()=>openDateQuick(cell.dataset.calDate))}
+function renderDateCalendar(){const view=monthContext(state.dateMonthOffset),root=$('#dateCalendar');$('#dateMonthTitle').textContent=`${view.getFullYear()}年 ${view.getMonth()+1}月`;root.innerHTML=calendarCells(view,(ds)=>{const hits=state.dates.filter(x=>{return occurs499(x,ds)});if(!hits.length)return{};return calendarMarks(hits)});$$('#dateCalendar [data-cal-date]').forEach(cell=>cell.onclick=()=>openDateQuick(cell.dataset.calDate))}
 function renderDates(){const root=$('#dateList');if(!root)return;renderDateCalendar();const u=actorName('user'),daddy=actorName('daddy');const mb=$('#dateMarkedBy');if(mb){const uo=mb.querySelector('option[value="user"]'),dd=mb.querySelector('option[value="daddy"]');if(uo)uo.textContent=`由 ${u} 标记`;if(dd)dd.textContent=`由 ${daddy} 标记`}const items=[...state.dates].sort((a,b)=>a.date.localeCompare(b.date));const label={circle:'○ 纪念',star:'★ 重要',heart:'♡ 心意',underline:'— 记住',dashed:'◌ 未来',flag:'⚑ 特别'};root.innerHTML=items.length?items.map(d=>`<div class="glass contentGlass dateItem"><div class="dateLine"><div><div class="dateTitle authoredText ${d.marked_by==='daddy'?'daddy':'user'}">${esc(d.title||d.note||label[d.mark_style]||'标记')}</div><div class="dateMeta">${esc(d.date)} · ${label[d.mark_style]||'○ 纪念'} · ${esc(actorName(d.marked_by||'user'))}${d.note?' · '+esc(d.note):''}</div></div><span class="tinyBadge">${d.kind==='relationship_start'?'起始日':d.kind==='anniversary'?'纪念日':'标记'}</span></div><div class="itemActions"><button class="softBtn" data-edit-date="${esc(d.id)}">编辑</button><button class="dangerBtn" data-delete-date="${esc(d.id)}">删除</button></div></div>`).join(''):'<div class="glass empty">还没有重要日期。点月历上的一天就能留下标记。</div>';$$('[data-edit-date]').forEach(b=>b.onclick=()=>{state.dateQuickMode=false;setDateModalMode(false);editDate(b.dataset.editDate)});$$('[data-delete-date]').forEach(b=>b.onclick=()=>deleteItem('/api/littlephone/dates/delete',b.dataset.deleteDate,'这个日期',()=>{state.editDateId='';resetDateForm()}))}
 function setDateModalMode(quick){state.dateQuickMode=!!quick;const card=$('#dateModal .dateModalCard');if(card)card.classList.toggle('quickMark',!!quick);if($('#dateModalTitle'))$('#dateModalTitle').textContent=quick?'给这一天留个标记':'纪念日与重要日期';if($('#dateModalSub'))$('#dateModalSub').textContent=quick?'为这一天写下标题、正文和标记。':'“在一起第 N 天”从这里的起始纪念日计算。'}
 function resetDateForm(){state.editDateId='';$('#dateTitle').value='';$('#dateValue').value='';$('#dateKind').value='important';$('#dateRemind').value='3';$('#dateMarkStyle').value='circle';$('#dateMarkedBy').value='user';$('#dateNote').value='';$('#dateAdd').textContent=state.dateQuickMode?'保存记录':'添加日期';$('#dateEditHint').textContent=state.dateQuickMode?'':'直接点月历日期，也可以在这里添加';if($('#dateQuickDate'))$('#dateQuickDate').textContent=''}
-function editDate(id){const d=state.dates.find(x=>String(x.id)===String(id));if(!d)return;state.editDateId=id;$('#dateTitle').value=d.title||'';$('#dateValue').value=d.date||'';$('#dateKind').value=d.kind||'important';$('#dateRemind').value=Number(d.remind_days||0);$('#dateMarkStyle').value=d.mark_style||'circle';$('#dateMarkedBy').value=d.marked_by==='daddy'?'daddy':'user';$('#dateNote').value=d.note||'';$('#dateAdd').textContent='保存修改';$('#dateEditHint').textContent=state.dateQuickMode?'正在修改这一天的标记':`正在编辑：${d.title||d.date}`;if($('#dateQuickDate'))$('#dateQuickDate').textContent=d.date||'';if(!state.dateQuickMode)$('#dateTitle').scrollIntoView({behavior:'smooth',block:'center'})}
+function editDate(id){const d=state.dates.find(x=>String(x.id)===String(id));if(!d)return;state.editDateId=id;$('#dateTitle').value=d.title||'';$('#dateValue').value=d.date||'';if(d.kind&&![...$('#dateKind').options].some(o=>o.value===d.kind))$('#dateKind').add(new Option(labels499[meta499(d).i],d.kind));$('#dateKind').value=d.kind||'important';$('#dateRemind').value=Number(d.remind_days||0);$('#dateMarkStyle').value=d.mark_style||'circle';$('#dateMarkedBy').value=d.marked_by==='daddy'?'daddy':'user';$('#dateNote').value=d.note||'';$('#dateAdd').textContent='保存修改';$('#dateEditHint').textContent=state.dateQuickMode?'正在修改这一天的标记':`正在编辑：${d.title||d.date}`;if($('#dateQuickDate'))$('#dateQuickDate').textContent=d.date||'';if(!state.dateQuickMode)$('#dateTitle').scrollIntoView({behavior:'smooth',block:'center'})}
 function openDateQuick(ds){setDateModalMode(true);resetDateForm();const hits=state.dates.filter(x=>x.date===ds&&x.kind!=='relationship_start');if(hits.length){editDate(hits[0].id)}else{$('#dateValue').value=ds;$('#dateQuickDate').textContent=ds;$('#dateEditHint').textContent='选一个标记，写不写备注都可以'}renderDates();show('#dateModal')}
-async function addDate(){const date=$('#dateValue').value,style=$('#dateMarkStyle').value||'circle',note=$('#dateNote').value.trim();const defaultTitle={circle:'纪念',star:'重要',heart:'心意',underline:'记住',dashed:'未来',flag:'特别'}[style]||'标记';const title=$('#dateTitle').value.trim()||defaultTitle;if(!date)return toast('请先选择日期');const base={title,date,kind:$('#dateKind').value,remind_days:Number($('#dateRemind').value||0),note,mark_style:style,marked_by:$('#dateMarkedBy').value||'user'},wasEdit=!!state.editDateId;try{let localOnly=false;if(wasEdit){const body={...base,id:state.editDateId},item={...body,updated_at:new Date().toISOString(),pending:true};const r=await writeWithLocalFallback('/api/littlephone/dates/update',body,'date_update',item);localOnly=!r.remote}else{const id=mutationId('date'),now=new Date().toISOString(),body={...base,client_id:id},item={id,...base,created_at:now,updated_at:now,pending:true};const r=await writeWithLocalFallback('/api/littlephone/dates',body,'date',item);localOnly=!r.remote}const quick=state.dateQuickMode;resetDateForm();if(localOnly){applyPendingWrites();state.dates.sort((a,b)=>String(a.date).localeCompare(String(b.date)));saveCache();if(hasNative()&&window.LittlePhoneNative.syncImportantDates){try{window.LittlePhoneNative.syncImportantDates(JSON.stringify(state.dates||[]))}catch{}}renderDates();renderHomeCalendar();renderNative();renderUs();toast('已先保存在手机，server 恢复后会同步')}else{await loadRemote();renderDates();renderHomeCalendar();toast(wasEdit?'标记已修改':'标记已留下')}if(quick)hide('#dateModal')}catch(e){toast(e.message||'保存失败')}}
+async function addDate(custom){const date=$('#dateValue').value,style=$('#dateMarkStyle').value||'circle',note=$('#dateNote').value.trim();const defaultTitle={circle:'纪念',star:'重要',heart:'心意',underline:'记住',dashed:'未来',flag:'特别'}[style]||'标记';const title=$('#dateTitle').value.trim()||defaultTitle;if(!date)return toast('请先选择日期');const base={title,date,kind:typeof custom==='string'?custom:$('#dateKind').value,remind_days:Number($('#dateRemind').value||0),note,mark_style:style,marked_by:$('#dateMarkedBy').value||'user'},wasEdit=!!state.editDateId;try{let localOnly=false;if(wasEdit){const body={...base,id:state.editDateId},item={...body,updated_at:new Date().toISOString(),pending:true};const r=await writeWithLocalFallback('/api/littlephone/dates/update',body,'date_update',item);localOnly=!r.remote}else{const id=mutationId('date'),now=new Date().toISOString(),body={...base,client_id:id},item={id,...base,created_at:now,updated_at:now,pending:true};const r=await writeWithLocalFallback('/api/littlephone/dates',body,'date',item);localOnly=!r.remote}const quick=state.dateQuickMode;resetDateForm();if(localOnly){applyPendingWrites();state.dates.sort((a,b)=>String(a.date).localeCompare(String(b.date)));saveCache();if(hasNative()&&window.LittlePhoneNative.syncImportantDates){try{window.LittlePhoneNative.syncImportantDates(JSON.stringify(state.dates||[]))}catch{}}renderDates();renderHomeCalendar();renderNative();renderUs();toast('已先保存在手机，server 恢复后会同步')}else{await loadRemote();renderDates();renderHomeCalendar();toast(wasEdit?'标记已修改':'标记已留下')}if(quick)hide('#dateModal');return true}catch(e){toast(e.message||'保存失败')}}
 function renderCycleCalendar(){const view=monthContext(state.cycleMonthOffset);$('#cycleMonthTitle').textContent=`${view.getFullYear()}年 ${view.getMonth()+1}月`;const c=state.cycle||{},rs=c.records||[],settings=c.settings||{},periodLen=Number(settings.period_length||6),pred=c.next_period_start||'';$('#cycleCalendar').innerHTML=calendarCells(view,(ds)=>{let recorded=false;for(const r of rs){const end=r.end_date||r.start_date;if(ds>=r.start_date&&ds<=end){recorded=true;break}}let predicted=false;if(pred){const p0=new Date(pred+'T00:00:00');for(let i=0;i<periodLen;i++){const x=new Date(p0);x.setDate(p0.getDate()+i);if(x.toISOString().slice(0,10)===ds){predicted=true;break}}}return recorded?{cls:'period',title:'已记录经期'}:predicted?{cls:'predicted',title:'预计经期'}:{}})}
 function renderCycle(){const c=state.cycle||{},settings=c.settings||{};renderCycleCalendar();const summary=$('#cycleSummary');if(summary)summary.textContent=settings.enabled?(c.next_period_start?`预计下次 ${c.next_period_start} · 还有 ${c.days_until_next} 天`:'周期提醒已开启'):'周期提醒未开启';if($('#cycleEnabled')){$('#cycleEnabled').checked=!!settings.enabled;$('#cycleLast').value=settings.last_start||'';$('#cycleLength').value=settings.cycle_length||30;$('#periodLength').value=settings.period_length||6;$('#cycleRemind').value=settings.remind_before??3}const rs=c.records||[];if($('#cycleRecords'))$('#cycleRecords').innerHTML=rs.length?rs.map(r=>`<div class="glass contentGlass cycleRecord"><div class="dateTitle">${esc(r.start_date)}${r.end_date?' → '+esc(r.end_date):''}</div><div class="dateMeta">${esc(r.note||'')}</div><div class="itemActions"><button class="softBtn" data-edit-cycle="${esc(r.id)}">编辑</button><button class="dangerBtn" data-delete-cycle="${esc(r.id)}">删除</button></div></div>`).join(''):'<div class="glass empty">还没有历史记录。</div>';$$('[data-edit-cycle]').forEach(b=>b.onclick=()=>editCycleRecord(b.dataset.editCycle));$$('[data-delete-cycle]').forEach(b=>b.onclick=()=>deleteItem('/api/littlephone/cycle/records/delete',b.dataset.deleteCycle,'这次周期记录',resetCycleRecordForm));if($('#cycleValue'))$('#cycleValue').textContent=settings.enabled?(c.days_until_next===0?'今天':c.days_until_next>=0?`${c.days_until_next}天`:'已记录'):'—'}
 async function saveCycle(){const body={enabled:$('#cycleEnabled').checked,last_start:$('#cycleLast').value,cycle_length:Number($('#cycleLength').value||30),period_length:Number($('#periodLength').value||6),remind_before:Number($('#cycleRemind').value||3)};try{if(hasNative()&&window.LittlePhoneNative.setCycleConfig)window.LittlePhoneNative.setCycleConfig(JSON.stringify(body));state.cycle=state.cycle||{};state.cycle.settings={...(state.cycle.settings||{}),...body};saveCache();renderCycle();const r=await writeWithLocalFallback('/api/littlephone/cycle/settings',body,'cycle_settings',null);if(r.remote){await loadRemote();renderCycle();toast('周期设置已保存')}else toast('周期设置已保存在手机，server 恢复后会同步')}catch(e){toast(e.message||'保存失败')}}
@@ -5170,31 +5228,117 @@ function renderHealthApp(){
   bindHealthComplexLoaders();
 }
 
+const kinds499=['anniversary','important','birthday','promise'],labels499=['纪念日','重要日','生日','约定'],cycles499=['不重复','每月','每年']
+function meta499(x){
+ const [key,r,s]=x.kind?.split('|')||[],start=key==='relationship_start',i=start?0:Math.max(0,kinds499.includes(key)?kinds499.indexOf(key):1)
+ return {i,start,r:r===undefined?(i===0||i===2?2:0):+r,s:s===undefined?-1:+s}
+}
+function occurs499(x,d){
+ if(!x.date||d<x.date)return false
+ const {r}=meta499(x)
+ return x.date===d||(r===2&&x.date.slice(5)===d.slice(5))||(r===1&&x.date.slice(8)===d.slice(8))
+}
+function iso499(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function icon499(i){return '<i class="ill499" style="background-position:'+i%2*100+'% '+Math.floor(i/2)*50+'%"></i>'}
+function jump499(ds){
+ const d=new Date(ds+'T12:00:00'),n=new Date()
+ state.appCalendarOffset=(d.getFullYear()-n.getFullYear())*12+d.getMonth()-n.getMonth()
+ $('#calendarSearchPanel').hidden=true;state.day499=ds;renderCalendarApp()
+}
 function renderCalendarApp(){
-  const root=$('#appCalendarGrid'),title=$('#appCalendarTitle'),up=$('#appCalendarUpcoming');if(!root||!title||!up)return;const view=monthContext(state.appCalendarOffset||0);title.textContent=`${view.getFullYear()}年 ${view.getMonth()+1}月`;
-  root.innerHTML=calendarCells(view,(ds)=>{const hits=state.dates.filter(x=>{if(x.kind==='anniversary'||x.kind==='relationship_start')return x.date?.slice(5)===ds.slice(5);return x.date===ds});if(!hits.length)return{};return calendarMarks(hits)});
-  root.querySelectorAll('[data-cal-date]').forEach(cell=>cell.onclick=()=>showCalendarRecord(cell.dataset.calDate));
-  up.hidden=true;
-  if($('#appCalendarSearchButton'))$('#appCalendarSearchButton').onclick=()=>{const p=$('#calendarSearchPanel');p.hidden=!p.hidden;if(!p.hidden){$('#calendarRecordCard').hidden=true;searchCalendarRecords();$('#calendarSearchInput').focus()}};if($('#calendarSearchInput'))$('#calendarSearchInput').oninput=searchCalendarRecords;
-  if($('#appCalendarPrev'))$('#appCalendarPrev').onclick=()=>{state.appCalendarOffset=(state.appCalendarOffset||0)-1;renderCalendarApp()};if($('#appCalendarNext'))$('#appCalendarNext').onclick=()=>{state.appCalendarOffset=(state.appCalendarOffset||0)+1;renderCalendarApp()};
+ const root=$('#appCalendarGrid'),v=monthContext(state.appCalendarOffset||0),m=v.getMonth(),today=iso499(new Date()),ym=iso499(v).slice(0,7)
+ if(!root)return
+ if(state.day499?.slice(0,7)!==ym)state.day499=today.startsWith(ym)?today:ym+'-01'
+ $('#appCalendarTitle').textContent=v.getFullYear()+'年 '+(m+1)+'月'
+ const start=(v.getDay()+6)%7,count=Math.ceil((start+new Date(v.getFullYear(),m+1,0).getDate())/7)*7
+ const season=Math.floor(((m+10)%12)/3)
+ root.style.setProperty('--scene',season%2*100+'% '+Math.floor(season/2)*100+'%')
+ let html=''
+ for(let j=0;j<count;j++){
+ const d=new Date(v.getFullYear(),m,j+1-start),ds=iso499(d),hits=state.dates.filter(x=>occurs499(x,ds)),letter=state.capsules.some(x=>x.unlock_at?.startsWith(ds))
+ const mark=hits.some(x=>meta499(x).i===0||x.mark_style==='heart')?'♥':hits.length?'•':''
+ html+='<button data-day="'+ds+'" class="'+(m!==d.getMonth()?'other ':'')+(ds===today?'now ':'')+(ds===state.day499?'chosen':'')+'"><b>'+d.getDate()+'</b><small>'+mark+(letter?' ✉':'')+'</small></button>'
+ }
+ root.innerHTML=html
+ root.querySelectorAll('button').forEach(b=>b.onclick=()=>jump499(b.dataset.day))
+ for(const [id,delta] of [['Prev',-1],['Next',1]])$('#appCalendar'+id).onclick=()=>{
+ state.appCalendarOffset=(state.appCalendarOffset||0)+delta;renderCalendarApp()
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)root.animate([{opacity:.35,transform:'perspective(550px) rotateY('+delta*18+'deg)'},{opacity:1,transform:'none'}],260)
+ }
+ $('#today499').onclick=()=>jump499(today)
+ $('#plus499').onclick=()=>sheet499()
+ $('#appCalendarSearchButton').onclick=()=>{const p=$('#calendarSearchPanel');p.hidden=!p.hidden;if(!p.hidden){searchCalendarRecords();$('#calendarSearchInput').focus()}}
+ $('#calendarSearchInput').oninput=searchCalendarRecords
+ showCalendarRecord(state.day499)
+}
+function showCalendarRecord(ds){
+ const panel=$('#calendarRecordCard'),hits=state.dates.filter(x=>occurs499(x,ds)),letters=state.capsules.filter(x=>x.unlock_at?.startsWith(ds))
+ panel.innerHTML='<div class="line499"><span>'+ds.replaceAll('-',' . ')+'</span><button id="add499">＋ 记下这一天</button></div>'
+ function row(i,title,sub,fn){
+ const el=document.createElement('button');el.className='entry499';el.innerHTML=icon499(i)+'<span>'+esc(title)+'<small>'+esc(sub)+'</small></span>›';el.onclick=fn;panel.append(el)
+ }
+ hits.forEach(x=>{const {i,r}=meta499(x);row(i,x.title,labels499[i]+' · '+x.date+(r?' · '+cycles499[r]:''),()=>sheet499(x,true))})
+ letters.forEach(x=>row(3,'未来信',x.locked?'等待开启':'开启日',()=>openUnifiedMail({...x,future:true})))
+ if(!hits.length&&!letters.length)row(5,'这一天，想留下什么？','写一张纪念笺',()=>sheet499())
+ $('#add499').onclick=()=>sheet499()
+}
+function sheet499(x={},read=false){
+ const dlg=$('#sheet499'),meta=meta499(x),ds=x.date||state.day499
+ let {i,r,s,start}=meta;if(!x.id)i=0
+ dlg.innerHTML=`<button id="close499" aria-label="关闭">×</button><header>· ☾ ·<br>${read?labels499[i]:'记下这一天'}</header>
+ <label class="stamp499"><span></span><input type="date" value="${esc(ds)}" ${read?'disabled':''}></label>
+ <input id="title499" maxlength="120" placeholder="给这一天取个名字" ${read?'readonly':''}>
+ ${read?'':'<div id="types499"></div>'}
+ <div id="note499" ${read?'':'contenteditable="true"'} data-hint="写下想记住的事……"></div>
+ <div class="line499"><button id="pick499">${read?'':'♡  贴纸'}</button><div id="art499"></div></div>
+ <div id="tray499" hidden></div>
+ ${read?'<div class="line499">'+cycles499[r]+'<button id="more499">•••</button></div><div id="actions499" hidden><button>编辑</button>　<button>删除</button></div>':
+ '<div id="repeat499"></div><button id="save499">'+icon499(4)+'珍藏这一天</button>'}`
+ const date=dlg.querySelector('input'),title=$('#title499'),note=$('#note499'),tray=$('#tray499')
+ title.value=x.title||'';if(read){const h=document.createElement('div');h.id='title499';h.textContent=title.value;title.replaceWith(h)}note.textContent=x.note||'';note.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}
+ date.onchange=()=>date.previousElementSibling.textContent=date.value.replace(/(\d+)-(\d+)-(\d+)/,'$1 年 $2 月 $3 日')+(read?'':'  ▾')
+ date.onchange()
+ $('#close499').onclick=()=>dlg.close()
+ function art(){$('#art499').innerHTML=s===16?icon499(5):decal(s)}
+ art()
+ if(read){
+ $('#more499').onclick=()=>$('#actions499').hidden=!$('#actions499').hidden
+ $('#actions499 button').onclick=()=>sheet499(x)
+ $('#actions499 button:last-child').onclick=async()=>{await deleteItem('/api/littlephone/dates/delete',x.id,'这个日期',()=>dlg.close());renderCalendarApp()}
+ }else{
+ function choices(){
+ $('#types499').innerHTML=labels499.map((t,j)=>'<button class="'+(i===j?'picked':'')+'" '+(start?'disabled':'')+'>'+icon499(j)+t+'</button>').join('')
+ $$('#types499 button').forEach((b,j)=>b.onclick=()=>{i=j;r=i===2?2:0;choices()})
+ $('#repeat499').innerHTML='⟳ 重复 '+cycles499.map((t,j)=>'<button class="'+(r===j?'picked':'')+'" '+(start?'disabled':'')+'>'+t+'</button>').join('')
+ $$('#repeat499 button').forEach((b,j)=>b.onclick=()=>{r=j;choices()})
+ }
+ choices()
+ $('#pick499').hidden=start
+ $('#pick499').onclick=()=>{tray.hidden=!tray.hidden;if(!tray.hidden)tray.scrollIntoView({block:'nearest'})}
+ tray.innerHTML='<button>不贴</button>'+keepsakes.map((t,j)=>'<button>'+decal(j)+'</button>').join('')+'<button>'+icon499(5)+'</button>'
+ tray.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{s=j-1;art();tray.hidden=true})
+ $('#save499').onclick=async function(){
+ if(!title.value.trim()){title.focus();return}
+ if(!date.value||!date.validity.valid){date.showPicker?.();return}
+ const key=kinds499[i],kind=start?'relationship_start':(x.kind&&meta.i===i&&meta.r===r&&meta.s===s?x.kind:s<0&&r===(i===0||i===2?2:0)?key:key+'|'+r+(s>=0?'|'+s:''))
+ resetDateForm();state.editDateId=x.id||''
+ $('#dateTitle').value=title.value;$('#dateValue').value=date.value
+ $('#dateNote').value=note.innerText;$('#dateRemind').value=x.remind_days??3
+ $('#dateMarkedBy').value=x.marked_by||'user';$('#dateMarkStyle').value=x.mark_style||['heart','star','circle','flag'][i]
+ this.disabled=true;this.animate([{transform:'scale(1)'},{transform:'scale(.9)'},{transform:'scale(1)'}],250)
+ if(await addDate(kind)){dlg.close();jump499(date.value)}else this.disabled=false
+ }
+ }
+ if(!dlg.open)dlg.showModal()
+ dlg.scrollTop=0
 }
 
-function showCalendarRecord(ds){
- const panel=$('#calendarRecordCard'),search=$('#calendarSearchPanel');if(search)search.hidden=true;
- const hits=(state.dates||[]).filter(x=>x.date===ds || ((x.kind==='anniversary'||x.kind==='relationship_start')&&x.date?.slice(5)===ds.slice(5)));
- if(!panel)return;
- panel.hidden=false;
- panel.innerHTML='<div class="dateMeta">'+esc(ds)+'</div>'+(hits.length?hits.map(x=>'<div style="padding:12px 0;border-bottom:1px solid rgba(120,120,140,.12)"><b>'+esc(x.title||'重要日期')+'</b><div style="white-space:pre-wrap;margin:9px 0;font-size:13px">'+esc(x.note||'')+'</div><button class="softBtn" data-record-edit="'+esc(x.id)+'">编辑</button></div>').join(''):'<div class="meta" style="margin:12px 0">这一天还没有记录。</div>')+'<button class="softBtn" id="calendarRecordAdd" style="margin-top:12px">＋ 添加记录</button><button class="softBtn" id="calendarRecordClose" style="margin-left:8px">收起</button>';
- panel.querySelectorAll('[data-record-edit]').forEach(b=>b.onclick=()=>{setDateModalMode(false);resetDateForm();editDate(b.dataset.recordEdit);renderDates();show('#dateModal')});
- $('#calendarRecordAdd').onclick=()=>{setDateModalMode(false);resetDateForm();$('#dateValue').value=ds;renderDates();show('#dateModal')};
- $('#calendarRecordClose').onclick=()=>panel.hidden=true;
-}
 async function searchCalendarRecords(){
  const q=($('#calendarSearchInput')?.value||'').trim().toLocaleLowerCase(),root=$('#calendarSearchResults');if(!root)return;
  if(!q){root.innerHTML='<div class="meta" style="margin-top:12px">输入关键词，可搜索所有年份。</div>';return}
  let hits=(state.dates||[]).filter(x=>[x.title,x.note,x.date].some(v=>String(v||'').toLocaleLowerCase().includes(q))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));try{const remote=await nativeRequest('GET','/api/littlephone/dates/search?q='+encodeURIComponent(q));if(($('#calendarSearchInput')?.value||'').trim().toLocaleLowerCase()!==q)return;if(Array.isArray(remote.dates)){const all=new Map([...hits,...remote.dates].map(x=>[String(x.id),x]));hits=[...all.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date)))}}catch{}
  root.innerHTML=hits.length?hits.map(x=>'<button class="glass contentGlass" data-record-date="'+esc(x.date)+'" style="display:block;width:100%;text-align:left;margin-top:9px;padding:12px"><b>'+esc(x.title||'重要日期')+'</b><small style="display:block;margin-top:4px">'+esc(x.date)+'</small><span style="display:block;white-space:pre-wrap;margin-top:5px;font-size:12px">'+esc((x.note||'').slice(0,110))+'</span></button>').join(''):'<div class="meta" style="margin-top:12px">没有找到相关记录</div>';
- root.querySelectorAll('[data-record-date]').forEach(b=>b.onclick=()=>{const ds=b.dataset.recordDate,d=new Date(ds+'T12:00:00');if(!isNaN(d)){const now=new Date();state.appCalendarOffset=(d.getFullYear()-now.getFullYear())*12+d.getMonth()-now.getMonth();renderCalendarApp()}showCalendarRecord(ds)});
+ root.querySelectorAll('[data-record-date]').forEach((b,i)=>b.onclick=()=>{jump499(b.dataset.recordDate);sheet499(hits[i],true)});
 }
 function renderTodoApp(){
   const root=$('#todoAppList');if(!root)return;if(!state.conn.connected&&!state.todos.length){root.innerHTML='<div class="glass appEmpty">连接后显示待办。</div>';return}
@@ -5222,7 +5366,7 @@ function openStatusDetail(actor){const st=state.statuses?.[actor]||{},name=actor
 function renderUs(){renderStatuses();renderHealth();renderFootprints();renderNative();renderReminderSummary();renderGateSummary();applyIdentityTheme();const dn=$('#daddyStatusName'),un=$('#userStatusName');if(dn)dn.textContent=actorName('daddy');if(un)un.textContent=actorName('user')}
 
 
-function renderHomeCalendar(){const view=monthContext(state.homeMonthOffset||0),root=$('#homeDateCalendar');if(!root)return;$('#homeDateMonthTitle').textContent=`${view.getFullYear()}年 ${view.getMonth()+1}月`;root.innerHTML=calendarCells(view,(ds)=>{const hits=state.dates.filter(x=>{if(x.kind==='anniversary'||x.kind==='relationship_start')return x.date?.slice(5)===ds.slice(5);return x.date===ds});if(!hits.length)return{};const h=hits[0],style=h.mark_style||'circle',actor=h.marked_by==='daddy'?'daddy':'user',symbol={star:'★',heart:'♡',flag:'⚑'}[style]||'';return{cls:`mark mark-${style} mark-${actor}`,title:hits.map(x=>x.title||x.note||'标记').join('、'),symbol,style:`--mark-color:${identityColor(actor)}`}});$$('#homeDateCalendar [data-cal-date]').forEach(cell=>cell.onclick=()=>openDateQuick(cell.dataset.calDate))}
+function renderHomeCalendar(){const view=monthContext(state.homeMonthOffset||0),root=$('#homeDateCalendar');if(!root)return;$('#homeDateMonthTitle').textContent=`${view.getFullYear()}年 ${view.getMonth()+1}月`;root.innerHTML=calendarCells(view,(ds)=>{const hits=state.dates.filter(x=>{return occurs499(x,ds)});if(!hits.length)return{};const h=hits[0],style=h.mark_style||'circle',actor=h.marked_by==='daddy'?'daddy':'user',symbol={star:'★',heart:'♡',flag:'⚑'}[style]||'';return{cls:`mark mark-${style} mark-${actor}`,title:hits.map(x=>x.title||x.note||'标记').join('、'),symbol,style:`--mark-color:${identityColor(actor)}`}});$$('#homeDateCalendar [data-cal-date]').forEach(cell=>cell.onclick=()=>openDateQuick(cell.dataset.calDate))}
 const BG_KEY='lp_v072_backgrounds';const BG_KEYS=['global','diary','traces','home','mail','status'];
 const GLASS_KEY='lp_v076_glass_prefs_hotfix9';
 const glassPrefs={alpha:.55,blur:14,highlight:.45,tone:255};
@@ -5311,7 +5455,7 @@ $$('[data-presence]').forEach(b=>b.onclick=()=>{state.statusPresence=b.dataset.p
 if($('#connectionButton'))$('#connectionButton').onclick=()=>{if(hasNative())window.LittlePhoneNative.openConnectionSettings()};$('#offlineBanner').onclick=async()=>{if(!state.conn.connected){if(hasNative())window.LittlePhoneNative.openConnectionSettings();return}toast('正在重新测试连接…');await loadRemote();toast(state.remoteError?`还是没连上：${friendlyRemoteError(state.lastRemoteError)}`:'server 已重新连上')};
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)hide('#'+m.id)}));if($('#journalBack'))$('#journalBack').onclick=()=>go('home');
 document.addEventListener('visibilitychange',()=>{if(document.hidden){state.hiddenAt=Date.now()}else if(state.hiddenAt&&Date.now()-state.hiddenAt>=600000){selectPaper(true);renderTraceHub();state.hiddenAt=0}});setInterval(()=>{const now=Date.now(),changed=Number(localStorage.getItem('lp_v051_paper_changed')||0);if(state.papers.length&&now-changed>=600000){selectPaper(true);renderTraceHub()}},60000);
-function handleBack(){
+function handleBack(){if($('#sheet499').open){$('#sheet499').close();return true}
  if(document.querySelector('#year497[open]')){document.querySelector('#year497 .back497').click();return true}
  if(document.querySelector('#more490[open]')){document.querySelector('#more490').close();return true}
  if(document.querySelector('#leaves489[open]')){document.querySelector('#leaves489').close();return true}

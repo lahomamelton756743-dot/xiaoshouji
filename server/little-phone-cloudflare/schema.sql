@@ -267,3 +267,9 @@ CREATE TABLE IF NOT EXISTS lp_annual_letters (
   title TEXT NOT NULL, content TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS lp_annual_extra (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, year INTEGER NOT NULL REFERENCES lp_annual_letters(year),
+ title TEXT NOT NULL, content TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1,
+ created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(year,title)
+);

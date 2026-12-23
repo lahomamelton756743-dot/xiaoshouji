@@ -1,4 +1,4 @@
-import { annual, annualSchema, annualTools, dailyWithAnnual, importAnnual } from "./annual.mjs";
+import { annual, extraSchema, annualSchema, annualTools, dailyWithAnnual, importAnnual } from "./annual.mjs";
 import { listGifts, openGift, createGift, deleteGift, creatorListGifts, creatorReadGift, updateGift, giftVersions, restoreGiftVersion, restoreGift, addGiftDesignNote, listGiftDesignNotes } from "./gifts.mjs";
 import { searchLittlePhoneMemory, buildLittlePhoneMemorySea } from "./memory-search.mjs";
 import { buildChatPrompt, chatApiConfig, requestChatCompletion } from "./chat-service.mjs";
@@ -72,8 +72,8 @@ async function handle(request, env) {
     const update=path.endsWith("/update");
     let result;
     if(request.method==="GET"&&!update){
-      const year=url.searchParams.get("year");
-      result=await annual(env.DB,year===null?"list":"read",{year:/^[0-9]{4}$/.test(year)?Number(year):null});
+      const year=url.searchParams.get("year"),key=url.searchParams.get("id");
+      result=await annual(env.DB,year===null?"list":"read",{year:/^[0-9]{4}$/.test(year)?Number(year):null,id:key===null?0:/^[0-9]+$/.test(key)?Number(key):null});
     }else if(request.method==="POST"){
       result=await annual(env.DB,update?"update":"write",await readJson(request));
     }else return json({ok:false,error:"method_not_allowed"},405);
@@ -485,7 +485,7 @@ function clientId(body) {
 async function ensureSchema(env) {
   if (!env.DB) throw new Error("missing D1 binding: DB");
   if (!schemaReady) {
-    const ddl = [annualSchema,
+    const ddl = [annualSchema,extraSchema,
       `CREATE TABLE IF NOT EXISTS lp_commands (
         id TEXT PRIMARY KEY, device_id TEXT NOT NULL, action TEXT NOT NULL,
         command_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending',

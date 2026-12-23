@@ -48,7 +48,7 @@ const letter={year:2027,title:'下一年',content:'测试'};
 assert.ok((await call('write_annual_letter',letter)).ok);
 assert.equal((await req(path,{method:'POST',body:letter})).status,409);
 assert.equal((await call('write_annual_letter',{...letter,content:' '})).error,'invalid_letter');
-assert.equal((await call('write_annual_letter',{...letter,year:2026})).error,'annual_letter_exists');
+assert.equal((await call('write_annual_letter',{...letter,year:2026,title:'我们相遇的这一年'})).error,'annual_letter_exists');
 const list=await call('list_annual_letters');
 assert.deepEqual(list.letters.map(l=>l.year),[2027,2026]);
 assert.ok(!('content' in list.letters[0]));
@@ -61,3 +61,14 @@ assert.equal((await req('/api/littlephone/dailybook')).data.entries[0].content,'
 assert.equal(env.DB.db.prepare('SELECT content FROM lp_dailybook').get().content,long);
 assert.equal((await req(path+'?year=2027')).data.letter.content,'测试');
 console.log('annual passed');
+const second={year:2026,title:'另一封',content:'第二篇'};
+const {id}=(await call('write_annual_letter',second)).letter;
+assert.ok(id>0);
+assert.equal((await req(path+'?year=2026&id='+id)).data.letter.content,'第二篇');
+assert.equal((await req(path+'?year=2027&id='+id)).status,404);
+assert.equal((await call('update_annual_letter',{...second,id,revision:1,content:'新内容'})).letter.revision,2);
+assert.equal((await call('update_annual_letter',{...second,id,revision:1})).error,'revision_conflict');
+assert.equal((await call('update_annual_letter',{...second,revision:2})).error,'letter_id_required');
+assert.equal((await call('read_annual_letter',{year:2026,id:0})).letter.content,'新版');
+assert.equal((await call('list_annual_letters')).letters.length,3);
+console.log('multi passed')

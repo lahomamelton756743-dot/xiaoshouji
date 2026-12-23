@@ -1,3 +1,4 @@
+import { annual, annualSchema, annualTools, dailyWithAnnual, importAnnual } from "./annual.mjs";
 import { listGifts, openGift, createGift, deleteGift, creatorListGifts, creatorReadGift, updateGift, giftVersions, restoreGiftVersion, restoreGift, addGiftDesignNote, listGiftDesignNotes } from "./gifts.mjs";
 import { searchLittlePhoneMemory, buildLittlePhoneMemorySea } from "./memory-search.mjs";
 import { buildChatPrompt, chatApiConfig, requestChatCompletion } from "./chat-service.mjs";
@@ -67,6 +68,17 @@ async function handle(request, env) {
 
   if (!tokenOk(request, env, url)) return json({ ok: false, error: "LINJIAN_ERR_BAD_TOKEN" }, 403);
 
+  if (path === "/api/littlephone/annual-letters" || path === "/api/littlephone/annual-letters/update") {
+    const update=path.endsWith("/update");
+    let result;
+    if(request.method==="GET"&&!update){
+      const year=url.searchParams.get("year");
+      result=await annual(env.DB,year===null?"list":"read",{year:/^[0-9]{4}$/.test(year)?Number(year):null});
+    }else if(request.method==="POST"){
+      result=await annual(env.DB,update?"update":"write",await readJson(request));
+    }else return json({ok:false,error:"method_not_allowed"},405);
+    return json(result.data,result.status);
+  }
   if (request.method === "GET") {
     if (path === "/api/poll") return pollCommand(env, url);
     if (path === "/api/command/status") return commandStatus(env, url);
@@ -473,7 +485,7 @@ function clientId(body) {
 async function ensureSchema(env) {
   if (!env.DB) throw new Error("missing D1 binding: DB");
   if (!schemaReady) {
-    const ddl = [
+    const ddl = [annualSchema,
       `CREATE TABLE IF NOT EXISTS lp_commands (
         id TEXT PRIMARY KEY, device_id TEXT NOT NULL, action TEXT NOT NULL,
         command_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
@@ -618,6 +630,7 @@ async function ensureSchema(env) {
     ];
     const statements = ddl.map(sql => env.DB.prepare(sql));
     schemaReady = (typeof env.DB.batch === "function" ? env.DB.batch(statements) : Promise.all(statements.map(stmt => stmt.run()))).then(async () => {
+      await importAnnual(env.DB);
       const alters = [
         "ALTER TABLE lp_papers ADD COLUMN reply_to TEXT NOT NULL DEFAULT ''",
         "ALTER TABLE lp_chat_messages ADD COLUMN thinking TEXT NOT NULL DEFAULT ''",
@@ -1247,7 +1260,7 @@ async function addDailybook(env,body){
 }
 function rowDaily(r){return {id:r.id,author:r.author,title:r.title,mood:r.mood,content:r.content,date:r.event_date,created_at:r.created_at,images:safeJson(r.images_json,[])};}
 async function addDailybookApi(env,body){const item=await addDailybook(env,body);return item.error?json({ok:false,error:item.error},400):json({ok:true,entry:item});}
-async function listDailybook(env,limit=100){const rows=await env.DB.prepare("SELECT * FROM lp_dailybook ORDER BY event_date ASC,created_at ASC LIMIT ?").bind(limit).all();return (rows.results||[]).map(rowDaily);}
+async function listDailybook(env,limit=100){const rows=await env.DB.prepare(dailyWithAnnual).bind(limit).all();return (rows.results||[]).map(rowDaily);}
 async function listDailybookApi(env,url){return json({ok:true,entries:await listDailybook(env,asLimit(url,100,300))});}
 async function updateDailybook(env,body,editor="user"){
   const id=clip(body.id||"",100);const old=await env.DB.prepare("SELECT * FROM lp_dailybook WHERE id=?").bind(id).first();if(!old)return {error:"not_found"};
@@ -1705,6 +1718,7 @@ async function deviceReportApi(env,report){
 
 // ---------- MCP ----------
 const MCP_TOOLS = [
+  ...annualTools(tool),
   tool("read_marriage_documents","查看指定婚姻篇章的婚书和结婚纪念证",{key:{type:"string"}}),
   tool("save_marriage_document","创建或更新共同珍藏的婚书或结婚纪念证；仅修改传入字段",{key:{type:"string"},kind:{type:"string",enum:["letter","certificate"]},name1:{type:"string"},name2:{type:"string"},date:{type:"string"},text:{type:"string"}},["kind"]),
   tool("list_marriage_records","读取归栖婚姻册中双方真实保存的初婚、月月新婚与周年记录（不代替另一方确认）。",{}),
@@ -1800,6 +1814,10 @@ const MCP_TOOLS = [
   tool("list_screen_break_apps","请求 Android 返回可用于门禁的应用列表。返回 command id 后，可用 get_little_phone_command_status 读取 Android 回传结果。",{device_id:{type:"string",default:DEFAULT_DEVICE},max:{type:"integer",minimum:1,maximum:500,default:200}})
 ];
 function inferToolAnnotations(name){
+  if(name==="read_annual_letter"||name==="update_annual_letter"){
+    const read=name==="read_annual_letter";
+    return {readOnlyHint:read,destructiveHint:!read,idempotentHint:read,openWorldHint:false};
+  }
   const readOnly = name === "little_phone_status" || name.startsWith("get_") || name.startsWith("list_");
   return {
     readOnlyHint: readOnly,
@@ -1932,6 +1950,11 @@ async function handleMcp(request,env,url){
   return mcpJson(rpcError(id,-32601,`Method not found: ${method}`),200,responseProtocol);
 }
 async function callTool(name,args,env){
+  const annualActions=new Map([["write_annual_letter","write"],["read_annual_letter","read"],["list_annual_letters","list"],["update_annual_letter","update"]]);
+  if(annualActions.has(name)){
+    const result=await annual(env.DB,annualActions.get(name),args);
+    return mcpText(result.data,!result.data.ok);
+  }
   switch(name){
     case "read_marriage_documents": return mcpText(await marriageDocuments(env,args));
     case "save_marriage_document": {const out=await marriageDocuments(env,args,true);return mcpText(out,!out.ok);}

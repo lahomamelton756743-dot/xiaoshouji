@@ -261,3 +261,9 @@ CREATE TABLE IF NOT EXISTS lp_gifts (
  content_type TEXT NOT NULL DEFAULT 'text/html', deleted INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_lp_gifts_created ON lp_gifts(created_at DESC);
+
+CREATE TABLE IF NOT EXISTS lp_annual_letters (
+  year INTEGER PRIMARY KEY CHECK(year BETWEEN 2026 AND 9999),
+  title TEXT NOT NULL, content TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);

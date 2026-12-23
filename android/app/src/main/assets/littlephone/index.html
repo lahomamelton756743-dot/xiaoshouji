@@ -3057,7 +3057,20 @@ body .slip494:after{content:'';display:block;position:absolute;inset:auto 0 0 au
 .slip494 .paperRoot{background:none!important;padding:0!important}
 .slip494 .tape494{background:linear-gradient(#ffffffe0,#fffae7cf),url(fiber495.webp) center/155px!important;opacity:.9;clip-path:polygon(0 0,100% 0,98% 13%,100% 25%,98% 36%,100% 51%,98% 70%,100% 85%,99% 100%,0 100%,2% 82%,0 65%,2% 46%,0 29%,2% 18%)}
 .slip494.user .tape494{background:linear-gradient(#ffeae3cc,#fff0e6cf),url(fiber495.webp) center/155px!important}
-</style></head>
+</style><style>
+#year497{position:fixed;inset:0;margin:auto;padding:0;border:none;border-radius:0;width:min(100vw,65dvh);height:100dvh;max-height:100%;max-width:100%;background:#f8e6d2 center/100% 100% no-repeat;color:#4d2e20;overflow:hidden;font-family:serif}
+#year497::backdrop{background:#33261d}
+#year497 button,#year497 strong{position:absolute;background:none;color:inherit;border:0;box-shadow:none;text-align:center;font:inherit;padding:0;outline-offset:-3px}
+#year497 strong{top:2%;left:20%;width:60%;font-size:3.1dvh;letter-spacing:.1em;z-index:2}
+#year497 .back497{left:2%;top:1%;width:46px;height:46px;font-size:36px;z-index:3}
+#year497 .cover497{inset:10% 0 6%;width:100%;height:84%;padding-top:72dvh;font-size:min(6vw,3.2dvh)}
+#year497 small{display:block;font-size:1.95dvh;color:#845523;margin-top:1.5dvh}
+#year497 .swap497{bottom:.7%;left:25%;width:50%;height:5.5%;font-size:max(13px,1.7dvh);color:#694735}
+#year497 article{position:absolute;inset:0;z-index:1;background:linear-gradient(#fffaefe6,#fff9edce),url(fiber495.webp) center/190px;padding:3vh 8% 10vh;border-top:8dvh solid #fff8ed;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain;font:17px/2 serif;touch-action:pan-y}
+#year497:has(article:not([hidden])) button:not(.back497){visibility:hidden}
+#page-app-mail #annualQuick{display:block;padding:0;background:none;border:0;color:#805538;font:13px/22px serif}
+</style>
+</head>
 <body>
 <div class="aurora"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <div class="shell">
@@ -3300,7 +3313,7 @@ body .slip494:after{content:'';display:block;position:absolute;inset:auto 0 0 au
  <dialog id="giftViewer" aria-label="全屏礼物"><button type="button" class="giftDismiss" aria-label="关闭礼物" data-gift-back="detail" autofocus><span aria-hidden="true">×</span></button><iframe id="giftFrame" title="礼物内容" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></dialog>
 </section>
 <section class="page phoneAppPage" id="page-app-mail">
-      <div class="miniAppHead"><div class="miniAppTitle">信箱<small>普通信与未来信</small></div><div class="miniAppActions"><button class="softBtn" data-compose="capsule">未来信</button><button class="softBtn" data-compose="mail">写信</button></div></div>
+      <div class="miniAppHead"><div class="miniAppTitle">信箱<button id="annualQuick">年度情书 ›</button></div><div class="miniAppActions"><button class="softBtn" data-compose="capsule">未来信</button><button class="softBtn" data-compose="mail">写信</button></div></div>
       <div class="mailKindTabs appMailKindTabs" role="tablist" aria-label="信件分类"><button type="button" class="mailKindTab active" data-app-mail-kind="normal" aria-selected="true">普通信</button><button type="button" class="mailKindTab" data-app-mail-kind="future" aria-selected="false">未来信</button><button type="button" class="appSearchIcon" data-search-toggle="mail" aria-label="搜索信件" title="搜索信件">⌕</button></div>
       <div class="appSearchBar" data-search-bar="mail" hidden><input type="search" data-search-input="mail" placeholder="搜索普通信和未来信内容、日期…" autocomplete="off"><button type="button" data-search-close="mail">取消</button></div>
       <div class="appMailKindPanel active" data-app-mail-panel="normal"><div id="mailAppNormal"></div></div>
@@ -3582,6 +3595,8 @@ function mountNavigation(){
   const btn=document.createElement('button');btn.className='gMenu';btn.ariaLabel='打开归栖菜单';btn.innerHTML=symbolFor('menu');btn.onclick=()=>showDrawer();head.prepend(btn);
  }
  const drawer=$('#gDrawer');
+ drawer.querySelector('[data-route="memory"]').insertAdjacentHTML('afterend','<button id="annualEntry">'+symbolFor('mail')+'年度情书</button>');
+ drawer.querySelector('#annualEntry').onclick=()=>{drawer.close();show497()};
  drawer.onclick=e=>{
   const b=e.target.closest('[data-route]');
   if(b){drawer.close();const k=b.dataset.route;if(['appearance','connection'].includes(k))openSettingsSection(k);else openMiniApp(k)}
@@ -4617,7 +4632,34 @@ function datedWax(m){
 function formalLetterHtml(m){
  return '<article class="realLetterPaper heirloom cotton '+stationerySide(m)+'"><div class="cottonArt"></div><header>'+datedWax(m)+'</header><div class="handText">'+esc(m.content||'')+'</div></article>';
 }
-function rootMailItems(){const ids=new Set((state.mail||[]).map(x=>String(x.id)));return (state.mail||[]).filter(m=>!String(m.reply_to||'').startsWith('capsule:')&&(!m.reply_to||!ids.has(String(m.reply_to))))}
+function annual497(m){return m.id==='7f4dc1ee-3ba1-4e46-aed8-4516ab84d1ea'||/^写给瑞安，写在我们相遇的这一年。\s*2026 年 12 月 23 日/.test(m.content||'')}
+function show497(){
+ const d=document.createElement('dialog')
+ d.id='year497'
+ d.innerHTML='<button class="back497" aria-label="返回">‹</button><strong></strong><button class="cover497"></button><button class="swap497"></button><article hidden></article>'
+ document.body.append(d)
+ const [back,title,cover,swap,page]=d.children
+ let box=localStorage.annual497==='box'
+ function render(){
+  d.style.backgroundImage='url('+(box?'box':'book')+'497.webp)'
+  title.textContent=box?'情书匣':'情书集'
+  swap.textContent='⇄  '+(box?'换成情书集':'换成情书匣')
+  cover.innerHTML='我们相遇的这一年<small>✧　'+(box?'取出这封信':'翻开情书集')+'　✧</small>'
+ }
+ swap.onclick=()=>{box=!box;localStorage.annual497=box?'box':'book';render()}
+ cover.onclick=async()=>{
+  const m=(state.mail||[]).find(annual497)
+  page.textContent=m?mailThread(m.id).map(x=>x.content).join('\n\n✧\n\n'):'信还没同步到这台手机，请连接归栖刷新后再来。'
+  page.hidden=false;page.scrollTop=0
+  title.textContent='2026 · 年度情书'
+  if(m){postOpened(m,false);if(!seenState(m,'user')&&state.conn.connected)try{await nativeRequest('POST','/api/mail/read',{id:m.id,actor:'user'});m.user_seen=true;saveCache()}catch{}}
+ }
+ back.onclick=()=>{if(page.hidden)d.close();else{page.hidden=true;render()}}
+ d.oncancel=e=>{e.preventDefault();back.click()}
+ d.onclose=()=>d.remove()
+ render();d.showModal()
+}
+function rootMailItems(){const ids=new Set((state.mail||[]).map(x=>String(x.id)));return (state.mail||[]).filter(m=>!annual497(m)&&!String(m.reply_to||'').startsWith('capsule:')&&(!m.reply_to||!ids.has(String(m.reply_to))))}
 function unifiedMailItems(){return rootMailItems().map(x=>({...x,_kind:'mail',future:false})).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))}
 function mailThread(rootId){return (state.mail||[]).filter(m=>String(m.id)===String(rootId)||String(m.reply_to||'')===String(rootId)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))}
 function mailCanPreview(m){return !m.locked&&seenState(m,'user')&&String(m.content||'').trim()}
@@ -4853,7 +4895,7 @@ document.addEventListener('input',function(event){
  miniSearchState[kind]=input.value;miniApplySearch(kind);
 },true);
 function miniRefreshSearch(){miniSearchKinds.forEach(kind=>{if(miniSearchValue(kind))miniApplySearch(kind);});}
-function renderMailApp(){
+function renderMailApp(){document.getElementById('annualQuick').onclick=show497;
  if(togetherMode){renderPost();return}
  $('#mailAppNormal').onclick=null;$('#mailAppFuture').onclick=null;
  $$('[data-app-mail-kind]').forEach(b=>b.textContent=b.dataset.appMailKind==='normal'?'普通信':'未来信');
@@ -5247,6 +5289,7 @@ if($('#connectionButton'))$('#connectionButton').onclick=()=>{if(hasNative())win
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)hide('#'+m.id)}));if($('#journalBack'))$('#journalBack').onclick=()=>go('home');
 document.addEventListener('visibilitychange',()=>{if(document.hidden){state.hiddenAt=Date.now()}else if(state.hiddenAt&&Date.now()-state.hiddenAt>=600000){selectPaper(true);renderTraceHub();state.hiddenAt=0}});setInterval(()=>{const now=Date.now(),changed=Number(localStorage.getItem('lp_v051_paper_changed')||0);if(state.papers.length&&now-changed>=600000){selectPaper(true);renderTraceHub()}},60000);
 function handleBack(){
+ if(document.querySelector('#year497[open]')){document.querySelector('#year497 .back497').click();return true}
  if(document.querySelector('#more490[open]')){document.querySelector('#more490').close();return true}
  if(document.querySelector('#leaves489[open]')){document.querySelector('#leaves489').close();return true}
  if($('#openingStage')?.open){$('#openingStage').close();return true}

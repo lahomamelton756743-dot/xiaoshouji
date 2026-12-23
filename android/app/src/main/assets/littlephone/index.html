@@ -3142,6 +3142,70 @@ body.miniAppMode .shell>main>#page-app-calendar.active{position:fixed!important;
 #sheet499 #art499{margin-left:auto}
 #calendarSearchInput{padding:12px;border-radius:18px;background:#fffcf4;outline:none;color:#54371c;overflow-wrap:anywhere;font-size:16px;min-height:44px;user-select:text!important}
 #calendarSearchInput:empty:before{content:attr(aria-label);color:#94775b;font-size:14px}
+</style><style>body.miniAppMode .shell>main>#page-app-gift.active{position:fixed!important;inset:0!important;padding:0!important;margin:0!important;width:100%!important;max-width:none!important;height:100dvh!important;display:block!important;overflow:auto!important;scrollbar-width:none;overscroll-behavior:contain;background:#fbefda url(fiber495.webp) center/440px!important;color:#522e1c}
+#page-app-gift [hidden]{display:none!important}
+#page-app-gift>.miniAppHead{position:sticky!important;top:0!important;z-index:10;display:flex!important;justify-content:center!important;align-items:center;height:78px!important;background:linear-gradient(100deg,#fae7c9,#fff8e9,#f6dfc1)!important;box-shadow:0 2px 6px #54280942;margin:0!important;padding:0!important}
+#page-app-gift .miniAppTitle{position:absolute;left:50%;transform:translateX(-50%);font-size:26px!important;color:#562f1a!important;letter-spacing:3px;text-align:center;white-space:nowrap}
+#page-app-gift .miniAppTitle small{display:block;font-size:12px!important;letter-spacing:0;color:#875539!important;margin-top:3px}
+#tools501{position:absolute;right:2%;display:flex;align-items:center}
+#tools501 button,#page-app-gift .item501,#page-app-gift .giftBack,#page-app-gift .opts501 button{border:0;background:none;box-shadow:none;color:#562f1a;padding:0}
+#tools501 button{width:34px;height:44px;font-size:23px}
+#giftGallery{max-width:620px;margin:auto}
+#giftList{display:grid;gap:0;margin:0;padding:0 0 max(40px,env(safe-area-inset-bottom));container-type:inline-size}
+#giftList.wood501{grid-template-columns:repeat(2,minmax(0,1fr));background:url(oak501.webp) center top/100% min(61vw,378.2px) repeat-y}
+#giftList .item501{position:relative;height:61cqw;display:flex;align-items:center;justify-content:end;flex-direction:column;min-width:0;border-radius:0}
+#giftList .obj501{width:43cqw;position:absolute;bottom:15cqw;transition:transform .2s}
+#giftList .item501:nth-child(odd) .obj501{margin-left:3cqw}
+#giftList .item501:nth-child(even) .obj501{margin-right:3cqw}
+.pic501{display:block;aspect-ratio:1;width:100%;background:url(treasures501.webp) 0 0/500% 400% no-repeat;filter:drop-shadow(0px 5px 3px #421c0938)}
+#giftList .item501:active .obj501{transform:translateY(-6px)}
+#giftList .tag501{position:absolute;bottom:.7cqw;display:grid;align-content:center;text-align:center;width:44cqw;height:12.4cqw;border-radius:4px;box-shadow:0 2px 4px #592b1142,inset 0 0 0 1px #b389544d;background:radial-gradient(circle at 4% 50%,#97602b 1px,transparent 2px),radial-gradient(circle at 96% 50%,#97602b 1px,transparent 2px),linear-gradient(120deg,#f9e7c9,#fff8e9,#f6e1c3);padding:0 3cqw}
+.tag501 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:3.65cqw;letter-spacing:.03em;line-height:1.4}
+.tag501 small{font-size:3cqw;color:#804926}
+.lock501{position:absolute;top:54%;left:44%;width:13%;height:12%;background:linear-gradient(125deg,#b8772f,#ffe49b,#b5702c);border:1px solid #94561a;border-radius:15%;box-shadow:0 2px 4px #412c19aa}
+.lock501:before,.lock501:after{content:'';position:absolute;left:16%;top:-70%;width:68%;height:70%;border-radius:9px 9px 0 0;border:2px solid #dbab5e;border-bottom:none;box-sizing:border-box}
+.lock501:after{background:#784420;border:0;top:25%;left:39%;width:22%;height:50%;border-radius:50%}
+#giftList.flat501 .item501{height:auto;flex-direction:row;justify-content:start;gap:12px;margin:0 16px;padding:10px 0;border-bottom:1px solid #b58f5a55}
+#giftList.flat501 .item501 .obj501{position:relative;width:21%;margin:0;bottom:auto;flex-shrink:0}
+#giftList.flat501 .tag501{position:static;background:none;box-shadow:none;text-align:left;height:auto;width:auto;flex:1;padding:0}
+.flat501 .tag501 b{white-space:normal;overflow-wrap:anywhere;font-size:16px}
+.none501{grid-column:1/-1;text-align:center;margin:20vw auto}
+#giftGallery .appSearchBar:not([hidden]){display:flex;gap:10px;margin:0;background:#faeedb;padding:12px}
+#giftGallery [data-search-input]{flex:1;outline:none;background:#fff8ef;border-radius:20px;padding:10px;font-size:15px;overflow-wrap:anywhere;user-select:text!important}
+#giftGallery [data-search-input]:empty:before{content:'搜索礼物、留言或日期';opacity:.6}
+#giftDetail{padding:16px 6% 55px;max-width:530px;margin:auto}
+#giftDetail .giftBack{font-size:16px;margin:0 0 8px}
+#giftDetailBody{text-align:center;overflow-wrap:anywhere}
+.stage501{position:relative;width:min(58vw,254px);margin:4px auto 25px}
+#giftDetailBody h2{font-size:21px;margin:8px 0}
+#giftDetailBody small{font-size:13px;color:#896445}
+#giftDetailBody p{white-space:pre-wrap;line-height:1.8;font-size:16px;text-align:left;background:#fffcf4aa;padding:16px;border-radius:5px}
+#giftDetailBody .open501{display:block;margin:20px auto;padding:12px 42px;border-radius:30px;background:#7d392e;color:#fff4dc;font-size:17px;border:1px solid #cbab6c}
+.open501:disabled{opacity:.55}
+.edit501 details{border-top:1px solid #b5845344;padding:14px 0;font-size:15px}
+.opts501{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+#giftDetailBody .opts501 button{font-size:12px;min-height:60px;padding:5px;border-radius:8px}
+#giftDetailBody .opts501 .on501{background:#e6c59e77;box-shadow:inset 0 0 0 1px #ba8646}
+.opts501 i{margin-bottom:6px}
+.unwrap501{position:relative;aspect-ratio:1}
+.unwrap501 i{position:absolute;inset:0;animation:rise501 1.1s both}
+.unwrap501 i:nth-child(2){clip-path:inset(0 0 46%);animation:lid501 1s both}
+.unwrap501 i:last-of-type{clip-path:inset(54% 0 0);animation:base501 1s both}
+@keyframes lid501{30%{transform:rotate(-4deg)}85%,100%{transform:translate(-15%,-55%) rotate(-18deg);opacity:0}}
+@keyframes base501{45%{transform:none}90%,100%{transform:translateY(28%);opacity:0}}
+@keyframes rise501{0%,32%{opacity:0;transform:scale(.35)}85%{transform:scale(1.06)}100%{opacity:1}}
+@layer guiqiSystem{#page-app-gift .miniAppTitle,#page-app-gift .tag501 *,#giftDetailBody h2{font-family:Georgia,'Noto Serif CJK SC',serif!important}}
+body.miniAppMode .shell>main>#page-app-gift.active{background:linear-gradient(#ffeed0cf,#fff5e7cb),url(fiber495.webp) center/460px!important}
+#page-app-gift .miniAppTitle{line-height:1.25!important}
+#page-app-gift .miniAppTitle small{margin-top:6px!important;font-size:13px!important}
+#exit501{position:absolute;left:3%;border:none;background:none;box-shadow:none;font-size:32px;color:#693b21;width:40px}
+#giftList .extra501{display:grid;place-items:end center;padding-bottom:15cqw;height:61cqw}
+.extra501 i{width:28cqw}
+#giftGallery{background:#d9b288}
+#giftList.flat501{background:#fff5e7}
+#giftList.wood501{padding-bottom:0}
+.unwrap501 span{position:absolute;top:47%;left:6%;width:88%;height:5%;background:linear-gradient(#bf8a40,#fff2ba,#ba7733);animation:ribbon501 .45s both;border-radius:5px}
+@keyframes ribbon501{0%{opacity:0}15%{opacity:1}100%{transform:translateX(80%) rotate(24deg);opacity:0}}
 </style></head>
 <body>
 <div class="aurora"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
@@ -3374,14 +3438,9 @@ body.miniAppMode .shell>main>#page-app-calendar.active{position:fixed!important;
     </section>
 
     <section class="page phoneAppPage" id="page-app-gift">
- <div class="miniAppHead"><div class="miniAppTitle">礼物<small>知归送来的小小惊喜</small></div></div>
- <div id="giftGallery">
-  <div class="giftSummary glass"><span>收藏的礼物</span><strong id="giftCount">00</strong><small id="giftWaiting">份礼物 · 0 份等待开启</small></div>
-  <div class="giftListHead"><b>全部礼物</b><button class="appSearchIcon" type="button" data-search-toggle="gift" aria-label="搜索礼物">⌕</button></div>
-  <div class="appSearchBar" data-search-bar="gift" hidden><input type="search" data-search-input="gift" placeholder="搜索礼物名称、留言、日期…" autocomplete="off"><button type="button" data-search-close="gift">取消</button></div>
-  <div id="giftList" class="appList"></div>
- </div>
- <div id="giftDetail" hidden><button type="button" class="giftBack" data-gift-back="gallery">‹ 返回礼物馆</button><div id="giftDetailBody"></div></div>
+ <div class="miniAppHead"><button id="exit501" aria-label="返回">‹</button><div class="miniAppTitle">礼物馆<small>共 <span id="giftCount"></span> 份珍藏 · <span id="giftWaiting"></span> 份待开启</small></div><div id="tools501"><button data-search-toggle="gift" aria-label="搜索"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button><button id="layout501">☷</button></div></div>
+<div id="giftGallery"><div class="appSearchBar" data-search-bar="gift" hidden><div role="searchbox" aria-label="搜索礼物" contenteditable="true" data-search-input="gift"></div><button data-search-close="gift">取消</button></div><div id="giftList"></div></div>
+<div id="giftDetail" hidden><button type="button" class="giftBack" data-gift-back="gallery">‹ 返回礼物馆</button><div id="giftDetailBody"></div></div>
  <dialog id="giftViewer" aria-label="全屏礼物"><button type="button" class="giftDismiss" aria-label="关闭礼物" data-gift-back="detail" autofocus><span aria-hidden="true">×</span></button><iframe id="giftFrame" title="礼物内容" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></dialog>
 </section>
 <section class="page phoneAppPage" id="page-app-mail">
@@ -4816,7 +4875,7 @@ function renderDesktopSystemBar(){
 function renderDesktopShell(){renderDesktopSystemBar();applyAvatars();applyIdentityTheme()}
 
 /* Gift app: metadata is read from the server, never unlocked on the client. */
-const giftStore={items:[],selected:null,query:'',loading:false,loaded:false,view:'gallery'};
+const giftStore={flat:localDataGet('flat501')==='1',items:[],selected:null,query:'',loading:false,loaded:false,view:'gallery'};
 /* Gift HTML is stored in persistent WebView IndexedDB, not transient HTTP cache.
    Only server-unlocked HTML is cached; drafts and future-locked content never enter it. */
 const giftLocalDb=(()=>{let pending;return ()=>{if(!('indexedDB' in window))return Promise.reject(Error('本机不支持离线存储'));if(!pending)pending=new Promise((resolve,reject)=>{const req=indexedDB.open('guiqi-gift-library',2);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('gifts'))db.createObjectStore('gifts',{keyPath:'id'});if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);}).catch(err=>{pending=null;throw err});return pending}})();
@@ -4828,7 +4887,7 @@ async function giftLocalMetadata(){try{const db=await giftLocalDb();return await
 async function giftSaveMetadata(items){try{const db=await giftLocalDb();await new Promise((resolve,reject)=>{const tx=db.transaction('meta','readwrite');const store=tx.objectStore('meta');store.clear();items.filter(g=>g&&g.id!=null).forEach(g=>store.put({id:String(g.id),title:g.title||g.name||'',message:g.message||'',preview_message:g.preview_message||'',created_at:g.created_at||'',unlock_at:g.unlock_at||'',unlocked:giftPublic(g),status:g.status||'',updated_at:g.updated_at||''}));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}catch(e){console.warn('gift metadata cache unavailable',e)}}
 function giftSafeDate(v){if(!v)return '';const d=new Date(v);return Number.isNaN(d.getTime())?String(v).slice(0,24):d.toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'});}
 function giftPublic(g){return g&&g.unlocked!==false&&g.status!=='locked'&&g.locked!==true;}
-function giftAllowedText(g){return [g.title,g.name,g.message,g.preview_message,g.created_at,g.unlock_at].filter(Boolean).join(' ');}
+function giftAllowedText(g){return [g.title,g.name,g.message,g.preview_message,g.created_at,g.unlock_at,date501(g)].filter(Boolean).join(' ');}
 function renderGiftApp(){
  const gallery=$('#giftGallery'),detail=$('#giftDetail'),viewer=$('#giftViewer');if(!gallery||!detail||!viewer)return;
  gallery.hidden=giftStore.view!=='gallery';detail.hidden=giftStore.view!=='detail';const full=giftStore.view==='viewer';
@@ -4836,25 +4895,86 @@ function renderGiftApp(){
  if(!full&&viewer.open)viewer.close();
  document.documentElement.classList.toggle('giftViewing',full);
  const list=$('#giftList');const items=giftStore.items;
- $('#giftCount').textContent=String(items.length).padStart(2,'0');$('#giftWaiting').textContent='份礼物 · '+items.filter(g=>!giftPublic(g)).length+' 份等待开启';
+ $('#giftCount').textContent=items.length;$('#giftWaiting').textContent=items.filter(g=>!giftPublic(g)).length;
  const q=giftStore.query.trim().toLocaleLowerCase();const found=items.filter(g=>giftAllowedText(g).toLocaleLowerCase().includes(q));
- list.innerHTML=found.length?found.map(g=>{const unlocked=giftPublic(g);const name=g.title||g.name||(unlocked?'未命名的礼物':'神秘礼物');return '<button type="button" class="giftCard" data-gift-id="'+esc(g.id)+'"><span class="giftIcon">'+(unlocked?'✧':'♧')+'</span><span class="giftCardText"><b>'+esc(name)+'</b><small>'+esc(giftSafeDate(g.created_at||g.unlock_at))+'</small><small>'+(unlocked?'已经可以打开':'等待开启')+'</small></span><span class="giftArrow">›</span></button>'}).join(''):'<div class="glass appEmpty">'+(giftStore.loading?'正在读取礼物…':q?'没有找到这份礼物':giftStore.loaded?'还没有收到礼物。':'连接后查看礼物。')+'</div>';
+ cabinet501(found);
  if(giftStore.view==='detail')renderGiftDetail();
 }
-function renderGiftDetail(){const g=giftStore.selected;if(!g)return;const unlocked=giftPublic(g);const title=g.title||g.name||(unlocked?'未命名的礼物':'神秘礼物');const note=g.message||g.preview_message||'知归还没有留下可展示的留言。';const date=giftSafeDate(unlocked?g.created_at:g.unlock_at);
- $('#giftDetailBody').innerHTML='<div class="giftCover">'+(unlocked?'✧':'♧')+'</div><div class="giftTitle">'+esc(title)+'</div><div class="giftStatus">'+(unlocked?'已经解锁':'等待开启')+'</div><div class="giftInfo"><div class="giftInfoRow"><span>赠送者</span><span>知归</span></div><div class="giftInfoRow"><span>'+(unlocked?'收到时间':'解锁时间')+'</span><span>'+esc(date||'暂不公开')+'</span></div><div>知归的话</div><div>'+esc(note)+'</div></div><button class="giftAction" data-gift-open '+(unlocked?'':'disabled')+'>'+(unlocked?'打开礼物':'尚未解锁')+'</button>';
+const treasures501=['留声盒','玻璃心','松绿礼盒','象牙礼盒','银色对戒','银狼与小猫','标本盒','三盏灯','记忆篮子','灯火小屋','金边相框','纪念相册','月蓝礼盒','蔷薇礼盒','星月水晶球','酒红书卷','月蓝书卷','森林书卷','珍珠书卷']
+const boxes501=[2,3,12,13],arts501=[15,16,17,18,10,11,0,14,5,1,4,6,7,8,9]
+function pref501(g){return parse(localDataGet('gift501.'+g.id)||'{}',{})||{}}
+function remember501(g,opt){localDataSet('gift501.'+g.id,JSON.stringify({...pref501(g),...opt}))}
+function pic501(i){return '<i aria-hidden="true" class="pic501" style="background-position:'+i%5*25+'% '+Math.floor(i/5)*100/3+'%"></i>'}
+function guess501(g){
+ const t=g.title||g.name||'',p=pref501(g),seed=[...String(g.id)].reduce((n,c)=>n+c.charCodeAt(0),0)%4
+ const tag=String(g.message||'').match(/【礼装：([^】]+)】$/)?.[1]?.split('／')||[]
+ const a=treasures501.indexOf(tag[0]),b=treasures501.indexOf(tag[1])
+ const box=boxes501.includes(p.box)?p.box:boxes501.includes(a)?a:/圣诞/.test(t)?(/第二/.test(t)?2:3):boxes501[seed]
+ if(!giftPublic(g))return {id:box,box}
+ const type=[/留声|音乐|音频|录音/,/一颗心/,null,null,/对戒/,/银狼/,/标本盒/,/三盏灯/,/G-001|记忆篮/,/沿着灯光回家/,/照片|图片|合照|画像/,/相册|画册/].findIndex(r=>r&&r.test(t))
+ const auto=arts501.includes(b)?b:type>=0?type:p.detect??(/诗|童话|文字|故事|承诺/.test(t)?15+seed:14)
+ const id=arts501.includes(p.art)?p.art:auto
+ return {box,id:arts501.includes(id)?id:14}
 }
-async function loadGiftApp(){if(giftStore.loading)return;giftStore.loading=true;renderGiftApp();try{const cached=await giftLocalMetadata();if(cached.length){giftStore.items=cached;giftStore.loaded=true;renderGiftApp();}if(!state.conn.connected)return;const d=await nativeRequest('GET','/api/littlephone/gifts');giftStore.items=(Array.isArray(d)?d:Array.isArray(d.gifts)?d.gifts:[]).filter(g=>g&&g.id!=null);giftStore.items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));const liveIds=new Set(giftStore.items.filter(g=>giftPublic(g)).map(g=>String(g.id)));const obsolete=cached.filter(g=>!liveIds.has(String(g.id)));for(const g of obsolete)await giftLocalDelete(g.id);if(giftStore.selected&&!giftStore.items.some(g=>String(g.id)===String(giftStore.selected.id)&&giftPublic(g))){giftStore.selected=null;giftStore.view='gallery';const frame=$('#giftFrame');if(frame)frame.removeAttribute('srcdoc');}giftStore.loaded=true;await giftSaveMetadata(giftStore.items);}catch(e){console.warn('gift list unavailable',e);if(!giftStore.loaded)giftStore.loaded=false;}finally{giftStore.loading=false;renderGiftApp();}}
+function sniff501(html){
+ const mime=html.match(/<meta\s+name=["']guiqi-art["']\s+content=["']([^"']+)/i)?.[1]
+ const n=treasures501.indexOf(mime)
+ if(arts501.includes(n))return n
+ const count=(html.match(/<img\b/ig)||[]).length
+ return /<audio\b/i.test(html)?0:/<(canvas|script|iframe|video)\b/i.test(html)?14:count>1?11:count?10:15
+}
+function date501(g){
+ const ok=giftPublic(g),v=ok?g.created_at:g.unlock_at
+ if(!v)return ok?'已解锁':'等待开启'
+ const d=giftSafeDate(v).replaceAll('/','.')
+ return ok?d:d+' 开启'
+}
+function shelf501(g){
+ const ok=giftPublic(g),title=g.title||g.name||'神秘礼物',t=title.replace(/^G-\d+[^｜]*｜/,'').replace('给瑞安的圣诞礼物','圣诞礼物').replace('冬至留声盒｜第100天','冬至留声盒')
+ return '<button class="item501" data-gift-id="'+esc(g.id)+'" aria-label="'+esc(title+' '+date501(g))+'"><span class="obj501">'+pic501(guess501(g).id)+(ok?'':'<i class="lock501"></i>')+'</span><span class="tag501"><b>'+esc(giftStore.flat?title:t)+'</b><small>'+esc(date501(g))+'</small></span></button>'
+}
+function cabinet501(found){
+ clearTimeout(giftStore.timer501)
+ const upcoming=giftStore.items.filter(g=>!giftPublic(g)&&Date.parse(g.unlock_at)>Date.now()).map(g=>Date.parse(g.unlock_at))
+ if(upcoming.length)giftStore.timer501=setTimeout(()=>{if(state.page==='app-gift'&&giftStore.view!=='viewer')loadGiftApp()},Math.min(2147480000,Math.max(500,Math.min(...upcoming)-Date.now()+800)))
+ $('#exit501').onclick=()=>{if(!handleBack())go('desktop',false)}
+ const list=$('#giftList')
+ list.className=giftStore.flat?'flat501':'wood501'
+ $('#layout501').textContent=giftStore.flat?'⊞':'☷'
+ $('#layout501').ariaLabel=giftStore.flat?'切换到收藏柜':'切换到列表'
+ $('#layout501').onclick=()=>{giftStore.flat=!giftStore.flat;localDataSet('flat501',giftStore.flat?'1':'0');renderGiftApp();$('#page-app-gift').scrollTop=0}
+ $('#tools501').hidden=giftStore.view!=='gallery'
+ list.innerHTML=found.length?found.map(shelf501).join('')+(!giftStore.flat&&!giftStore.query&&found.length%2?'<div class="extra501" aria-hidden="true">'+pic501(5)+'</div>':''):'<p class="none501">'+(giftStore.loading?'正在读取礼物…':giftStore.query?'没有找到这份礼物':giftStore.loaded?'柜子还空着':'连接后查看礼物')+'</p>'
+}
+function renderGiftDetail(){
+ const g=giftStore.selected;if(!g)return
+ const ok=giftPublic(g),t=g.title||g.name||'神秘礼物',note=String(g.message||g.preview_message||'').replace(/【礼装：[^】]+】$/,'')
+ const {id,box}=guess501(g),root=$('#giftDetailBody'),p=pref501(g)
+ const choice=(k,set,title)=>'<details><summary>'+title+' · '+(set.includes(p[k])?treasures501[p[k]]:'自动')+'</summary><div class="opts501">'+[-1,...set].map(i=>'<button data-choice="'+k+'" data-n="'+i+'" class="'+((set.includes(p[k])?p[k]:-1)===i?'on501':'')+'">'+(i<0?'自动':pic501(i)+treasures501[i])+'</button>').join('')+'</div></details>'
+ root.innerHTML='<div class="stage501">'+pic501(id)+(ok?'':'<i class="lock501"></i>')+'</div><h2>'+esc(t)+'</h2><small>'+esc(date501(g))+'</small>'+(note?'<p>'+esc(note)+'</p>':'')+'<button class="open501" data-gift-open '+(ok?'':'disabled')+'>'+(ok?'打开礼物':'等待开启')+'</button><div class="edit501">'+choice('box',boxes501,'礼盒包装')+(ok?choice('art',arts501,'收藏摆件'):'')+'<small>外观仅在本机保存</small></div>'
+ root.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{const k=b.dataset.choice;remember501(g,{[k]:+b.dataset.n});renderGiftApp();const el=root.querySelectorAll('details')[k==='box'?0:1];el.open=true;el.scrollIntoView({block:'nearest'})})
+}
+async function unwrap501(g){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const el=$('#giftDetailBody .stage501');if(!el)return
+ const {box,id}=guess501(g)
+ el.innerHTML='<div class="unwrap501">'+pic501(id)+pic501(box)+pic501(box)+'<span></span></div>'
+ await new Promise(resolve=>setTimeout(resolve,1150))
+ if(el.isConnected)el.innerHTML=pic501(id)
+}
+
+async function loadGiftApp(){if(giftStore.loading)return;giftStore.loading=true;renderGiftApp();try{const cached=await giftLocalMetadata();if(cached.length){giftStore.items=cached.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));giftStore.loaded=true;renderGiftApp();}if(!state.conn.connected)return;const d=await nativeRequest('GET','/api/littlephone/gifts');giftStore.items=(Array.isArray(d)?d:Array.isArray(d.gifts)?d.gifts:[]).filter(g=>g&&g.id!=null);giftStore.items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));if(giftStore.selected&&giftStore.view==='detail'&&!giftStore.busy501)giftStore.selected=giftStore.items.find(x=>String(x.id)===String(giftStore.selected.id))||giftStore.selected;const liveIds=new Set(giftStore.items.filter(g=>giftPublic(g)).map(g=>String(g.id)));const obsolete=cached.filter(g=>!liveIds.has(String(g.id)));for(const g of obsolete)await giftLocalDelete(g.id);if(giftStore.selected&&!giftStore.items.some(g=>String(g.id)===String(giftStore.selected.id)&&(giftPublic(g)||!giftPublic(giftStore.selected)))){giftStore.selected=null;giftStore.view='gallery';const frame=$('#giftFrame');if(frame)frame.removeAttribute('srcdoc');}giftStore.loaded=true;await giftSaveMetadata(giftStore.items);}catch(e){console.warn('gift list unavailable',e);if(!giftStore.loaded)giftStore.loaded=false;}finally{giftStore.loading=false;renderGiftApp();}}
+$('#giftGallery [data-search-input]').onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}
 $('#giftViewer').addEventListener('cancel',e=>{e.preventDefault();giftCloseViewer();});
 function giftCloseViewer(){const frame=$('#giftFrame');if(frame){frame.removeAttribute('src');frame.removeAttribute('srcdoc');}giftStore.view='detail';renderGiftApp();}
 document.addEventListener('click',async function(e){
  const toggle=e.target.closest('[data-search-toggle="gift"]');if(toggle){e.preventDefault();const bar=$('[data-search-bar="gift"]');bar.hidden=false;$('[data-search-input="gift"]').focus();return;}
- const cancel=e.target.closest('[data-search-close="gift"]');if(cancel){e.preventDefault();giftStore.query='';$('[data-search-input="gift"]').value='';$('[data-search-bar="gift"]').hidden=true;renderGiftApp();return;}
- const card=e.target.closest('[data-gift-id]');if(card){giftStore.selected=giftStore.items.find(g=>String(g.id)===card.dataset.giftId)||null;giftStore.view='detail';renderGiftApp();return;}
- const back=e.target.closest('[data-gift-back]');if(back){if(giftStore.view==='viewer')giftCloseViewer();else{giftStore.view='gallery';renderGiftApp();}return;}
+ const cancel=e.target.closest('[data-search-close="gift"]');if(cancel){e.preventDefault();giftStore.query='';$('[data-search-input="gift"]').textContent='';$('[data-search-bar="gift"]').hidden=true;renderGiftApp();return;}
+ const card=e.target.closest('[data-gift-id]');if(card){giftStore.scroll501=$('#page-app-gift').scrollTop;$('#page-app-gift').scrollTop=0;giftStore.selected=giftStore.items.find(g=>String(g.id)===card.dataset.giftId)||null;giftStore.view='detail';renderGiftApp();return;}
+ const back=e.target.closest('[data-gift-back]');if(back){if(giftStore.view==='viewer')giftCloseViewer();else{giftStore.view='gallery';renderGiftApp();$('#page-app-gift').scrollTop=giftStore.scroll501||0;}return;}
  const open=e.target.closest('[data-gift-open]');
  if(open&&giftStore.selected&&giftPublic(giftStore.selected)){
-  const g=giftStore.selected;
+  const g=giftStore.selected;if(giftStore.busy501)return;giftStore.busy501=true;open.disabled=true;
   try{
    const cached=await giftLocalRead(g.id);
    const hasCache=!!(cached&&typeof cached.html==='string');
@@ -4873,14 +4993,17 @@ document.addEventListener('click',async function(e){
    }
    if(typeof html!=='string')throw Error('礼物尚未保存到本机，请联网打开');
    if(state.page!=='app-gift'||giftStore.view!=='detail'||giftStore.selected!==g)return;
+   remember501(g,{detect:sniff501(html)})
+   await unwrap501(g)
+   if(state.page!=='app-gift'||giftStore.view!=='detail'||giftStore.selected!==g||!giftPublic(giftStore.items.find(x=>x.id===g.id)))return;
    const frame=$('#giftFrame');// Apply the same visual preference inside sandboxed gifts without changing stored HTML.
    const rails='<style>html,body,*{scrollbar-width:none!important;scrollbar-gutter:auto!important}::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>';
    frame.srcdoc=html.replace(/^(\s*(?:<!doctype[^>]*>)?)/i,'$1'+rails);
    giftStore.view='viewer';renderGiftApp();
-  }catch(err){toast(err.message||'礼物打开失败');}
+  }catch(err){toast(err.message||'礼物打开失败');}finally{giftStore.busy501=false;open.disabled=false}
  }
 });
-document.addEventListener('input',function(e){if(e.target.matches('[data-search-input="gift"]')){giftStore.query=e.target.value;renderGiftApp();}});
+document.addEventListener('input',function(e){if(e.target.matches('[data-search-input="gift"]')){giftStore.query=e.target.textContent;renderGiftApp();}});
 
 function renderMiniApps(){
   // Health is intentionally lazy: the cached Xiaomi payload can be large.
@@ -5465,7 +5588,8 @@ function handleBack(){if($('#sheet499').open){$('#sheet499').close();return true
  if(document.querySelector('#leaves489[open]')){document.querySelector('#leaves489').close();return true}
  if($('#openingStage')?.open){$('#openingStage').close();return true}
  if($('#gDrawer')?.open){$('#gDrawer').close();return true}
- if(giftStore.view==="viewer"){giftCloseViewer();return true}if(window.GuiqiChatApiBack?.())return true;if(closeTopOverlay())return true;
+ if(giftStore.view==="viewer"){giftCloseViewer();return true}
+ if(state.page==='app-gift'){if(giftStore.view==='detail'){$('#giftDetail .giftBack').click();return true}if(!$('#giftGallery .appSearchBar').hidden){$('#giftGallery [data-search-close]').click();return true}}if(window.GuiqiChatApiBack?.())return true;if(closeTopOverlay())return true;
 
  if(togetherMode&&state.page==='diary'&&(!state.journalCoverOpen||pickedVolume)){returnShelf();return true}
  if(togetherMode&&rootPages.includes(state.page)){if(state.page==='app-chat')return false;go('app-chat',false);return true}

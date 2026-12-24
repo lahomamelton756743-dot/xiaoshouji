@@ -27,8 +27,8 @@ final class ChatGPTLoopback implements Closeable {
     }
 
     static final class Result {
-        final String code, verifier;
-        Result(String code, String verifier) { this.code = code; this.verifier = verifier; }
+        final String code, verifier, clientId;
+        Result(String code, String verifier, String clientId) { this.code = code; this.verifier = verifier; this.clientId = clientId; }
     }
 
     private static String line(InputStream in) throws IOException {
@@ -69,6 +69,7 @@ final class ChatGPTLoopback implements Closeable {
                     Uri uri = Uri.parse("http://127.0.0.1" + request[1]);
                     if (!path.equals(uri.getPath()) || uri.getQueryParameters("state").size() != 1 ||
                         uri.getQueryParameters("code").size() != 1 ||
+                        uri.getQueryParameters("client_id").size() > 1 ||
                         uri.getQueryParameter("error") != null) {
                         reply(socket, false); continue;
                     }
@@ -78,7 +79,7 @@ final class ChatGPTLoopback implements Closeable {
                     try { verifier = proof.consume(uri.getQueryParameter("state")); }
                     catch (IllegalStateException invalid) { reply(socket, false); continue; }
                     try { reply(socket, true); } catch (IOException ignored) {}
-                    return new Result(code, verifier);
+                    return new Result(code, verifier, uri.getQueryParameter("client_id"));
                 } catch (SocketTimeoutException | EOFException ignored) {
                     // Ignore incomplete local requests until the overall deadline.
                 }
